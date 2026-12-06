@@ -62,6 +62,8 @@ const PAGE_SIZE = 10;
  * @throws {Error} se la rete non funziona o la risposta non è valida
  */
 async function fetchPage(pageNumber) {
+  // sortBy serve al backend per dividere le carte in pagine sempre nello stesso ordine
+  // (senza ripeterle né saltarle); l'ordine per la lingua della pagina lo fa cards.js
   const url =
     CATALOG_URL +
     '?pageNumber=' + pageNumber +

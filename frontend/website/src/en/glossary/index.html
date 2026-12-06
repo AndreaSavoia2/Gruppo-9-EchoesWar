@@ -34,7 +34,7 @@
 </head>
 <body>
   <!-- page content -->
-  <load src="_partials/header-en.html"/>
+  <load src="_partials/header-en.html" pathIt="/glossario/"/>
   <main id="content">
 
     <!-- page header: breadcrumb, title and introduction -->
@@ -58,7 +58,10 @@
     </form>
     <!-- numero di risultati: lo scrive il JS ("3 risultati"); vuoto finché non si cerca -->
     <p id="results-count" role="status"></p>
-    <p class="no-results" role="status" hidden>No results found.</p>
+    <!-- il contenitore con role="status" è sempre nella pagina: quando il JS mostra il messaggio, lo screen reader lo annuncia -->
+    <div role="status">
+      <p class="no-results" hidden>No results found.</p>
+    </div>
 
     <!-- terms grouped by letter -->
     <section id="terms">

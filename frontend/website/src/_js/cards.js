@@ -3,7 +3,7 @@
 // collega i filtri (filters.js), la paginazione (pagination.js) e il dettaglio (card-detail.js).
 
 import { fetchAllCards } from './api.js';
-import { createCard, createLabel, getLanguage } from './card.js';
+import { createCard, createLabel, getLanguage, pickText } from './card.js';
 import { setupDetail } from './card-detail.js';
 import { setupFilters } from './filters.js';
 import { setupPagination } from './pagination.js';
@@ -27,7 +27,8 @@ const MESSAGES = {
  * Gli elementi della pagina Carte.
  * @typedef {Object} PageElements
  * @property {HTMLElement} list - la lista #card-list
- * @property {HTMLElement} status - il contenitore #cards-status (messaggi di stato)
+ * @property {HTMLElement} status - il contenitore #cards-status (messaggio di caricamento)
+ * @property {HTMLElement} error - il contenitore #cards-error (errore e bottone "Riprova")
  * @property {HTMLElement} noResults - il messaggio .no-results
  * @property {HTMLFormElement} filters - il form #filters
  * @property {HTMLElement} pagination - il <nav id="pagination">
@@ -35,32 +36,34 @@ const MESSAGES = {
  */
 
 /**
- * Crea il contenitore dei messaggi di stato (caricamento o errore) e lo mette prima della lista.
- * @param {HTMLElement} list - la lista #card-list
- * @returns {HTMLDivElement} il contenitore creato
+ * Mostra un messaggio in uno dei due contenitori, togliendo quello che c'era prima.
+ * I contenitori sono già nell'HTML, vuoti, con il loro ruolo: gli screen reader li "ascoltano"
+ * fin dall'inizio, quindi annunciano il testo appena cambia. #cards-status (role="status")
+ * viene letto con calma, #cards-error (role="alert") subito. Il focus non si sposta.
+ * @param {HTMLElement} container - #cards-status oppure #cards-error
+ * @param {string} text - il testo da mostrare
  */
-function createStatus(list) {
-  const status = document.createElement('div');
-  status.id = 'cards-status';
-  list.before(status);
-  return status;
+function showMessage(container, text) {
+  const message = document.createElement('p');
+  message.textContent = text;
+  container.replaceChildren(message);
 }
 
 /**
- * Mostra nel contenitore un messaggio, togliendo quello che c'era prima.
- * role="status" (caricamento) viene letto dagli screen reader con calma;
- * role="alert" (errore) viene letto subito. Il focus non si sposta.
- * @param {HTMLElement} status - il contenitore #cards-status
- * @param {string} text - il testo da mostrare
- * @param {'status'|'alert'} role - il tipo di messaggio
- * @returns {HTMLParagraphElement} il paragrafo creato
+ * Ordina le carte per nome, in ordine alfabetico nella lingua della pagina.
+ * Serve perché il backend le manda ordinate per nome italiano anche alla pagina EN.
+ * localeCompare confronta i nomi con le regole della lingua (maiuscole e lettere accentate comprese).
+ * @param {import('./api.js').Card[]} cards - le carte arrivate dal backend
+ * @param {'it'|'en'} lang - la lingua della pagina
+ * @returns {import('./api.js').Card[]} una nuova lista ordinata (quella ricevuta non cambia)
  */
-function showMessage(status, text, role) {
-  const message = document.createElement('p');
-  message.textContent = text;
-  status.setAttribute('role', role);
-  status.replaceChildren(message);
-  return message;
+function sortByName(cards, lang) {
+  return [...cards].sort((cardA, cardB) => {
+    // se un nome manca usiamo '' (la carta finisce in cima) invece di far fallire l'ordinamento
+    const nameA = pickText(cardA, 'name', lang) ?? '';
+    const nameB = pickText(cardB, 'name', lang) ?? '';
+    return nameA.localeCompare(nameB, lang);
+  });
 }
 
 /**
@@ -105,7 +108,8 @@ function showCards(cards, list, openDetail) {
  */
 async function loadCards(page, messages) {
   // durante il caricamento: messaggio visibile, lista "occupata", filtri e paginazione nascosti
-  showMessage(page.status, messages.loading, 'status');
+  page.error.replaceChildren();
+  showMessage(page.status, messages.loading);
   page.list.setAttribute('aria-busy', 'true');
   page.noResults.hidden = true;
   page.filters.hidden = true;
@@ -119,20 +123,21 @@ async function loadCards(page, messages) {
     console.error('Errore nel caricamento delle carte:', error.message);
     page.list.setAttribute('aria-busy', 'false');
 
-    showMessage(page.status, messages.error, 'alert');
+    // il caricamento è finito (male): via il suo messaggio, al suo posto l'errore
+    page.status.replaceChildren();
+    showMessage(page.error, messages.error);
     const retryButton = document.createElement('button');
     retryButton.type = 'button';
     retryButton.textContent = messages.retry;
     retryButton.addEventListener('click', () => {
       loadCards(page, messages);
     });
-    page.status.append(retryButton);
+    page.error.append(retryButton);
     return;
   }
 
-  // caricamento finito: togliamo il messaggio di stato
+  // caricamento finito: svuotiamo il messaggio (il contenitore resta, pronto per un'altra volta)
   page.status.replaceChildren();
-  page.status.removeAttribute('role');
   page.list.setAttribute('aria-busy', 'false');
 
   // nessuna carta: mostriamo il messaggio .no-results (nell'HTML è nascosto con hidden)
@@ -143,7 +148,8 @@ async function loadCards(page, messages) {
 
   // le carte sono nella pagina: la paginazione ne mostra 12 alla volta, i filtri
   // (che mostrano il form) le restringono e la paginazione riparte dalla prima pagina
-  const items = showCards(cards, page.list, page.openDetail);
+  const sortedCards = sortByName(cards, getLanguage());
+  const items = showCards(sortedCards, page.list, page.openDetail);
   const pagination = setupPagination(page.pagination, items, page.noResults, page.list);
   pagination.update(items);
   setupFilters(page.filters, items, pagination.update);
@@ -158,7 +164,8 @@ function init() {
 
   const page = {
     list: list,
-    status: createStatus(list),
+    status: document.getElementById('cards-status'),
+    error: document.getElementById('cards-error'),
     noResults: document.querySelector('.no-results'),
     filters: document.getElementById('filters'),
     pagination: document.getElementById('pagination'),
