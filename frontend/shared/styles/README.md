@@ -10,7 +10,8 @@ I valori vengono dal Figma (colori e testi) o sono stati definiti per lo svilupp
 | `main.scss` | Importa font, reset e tipografia | Sì |
 | `_fonts.scss` | Cinzel e Inter da `shared/assets/fonts/` | Sì |
 | `_reset.scss` | Reset comune, immagini responsive, focus visibile, `.visually-hidden`, riduzione delle animazioni per chi la richiede | Sì |
-| `_typography.scss` | Variabili dei testi + stili di `body`, `h1`–`h6`, classi di testo | Sì |
+| `_typography.scss` | Stili di `body`, `h1`–`h6`, classi di testo (si importa solo da `main.scss`) | Sì |
+| `_typography-vars.scss` | Variabili dei testi: font, dimensioni, pesi, interlinea, font della carta | No |
 | `_colors.scss` | Variabili dei colori | No |
 | `_spacing.scss` | Scala delle spaziature, raggi, mixin responsive | No |
 | `_breakpoints.scss` | Breakpoint | No |
@@ -31,7 +32,7 @@ I valori vengono dal Figma (colori e testi) o sono stati definiti per lo svilupp
 @use "../../../shared/styles/colors" as c;
 @use "../../../shared/styles/spacing" as sp;
 @use "../../../shared/styles/breakpoints" as bp;
-@use "../../../shared/styles/typography" as t;
+@use "../../../shared/styles/typography-vars" as t;
 ```
 
 Il percorso dipende da dove si trova il tuo file (qui: `website/src/styles/`).
@@ -45,6 +46,7 @@ Il percorso dipende da dove si trova il tuo file (qui: `website/src/styles/`).
 3. **px solo** per bordi (1–2px), ombre e contorni del focus.
 4. **Breakpoint in em**, sempre tramite le variabili `bp.$bp-…`.
 5. Un valore usato da **almeno due parti** va aggiunto qui, con una PR `fe-shared/…`.
+6. **Variabili in `typography-vars`, CSS in `typography`.** Nei componenti si importa `typography-vars` (non genera CSS); `typography` lo importa solo `main.scss`, così gli stili dei testi non vengono ripetuti.
 
 ## 4. Colori (`c.`)
 
@@ -92,7 +94,15 @@ Classi pronte:
 | `.text-strong` | Corpo forte (semibold) |
 | `.text-caption` | Didascalia (14px) |
 
-Variabili utili nei componenti: `t.$font-title`, `t.$font-body`, `t.$font-size-button`, `t.$font-weight-medium`, `t.$font-weight-bold`, ecc.
+Variabili utili nei componenti (da `typography-vars`): `t.$font-title`, `t.$font-body`, `t.$font-size-button`, `t.$font-weight-medium`, `t.$font-weight-bold`, `t.$font-weight-black` (900), ecc.
+
+Font della carta (ripiego Georgia finché i file non sono caricati):
+
+| Variabile | Font | Uso |
+| --- | --- | --- |
+| `t.$font-card-name` | Cormorant Garamond | Nome della carta |
+| `t.$font-card-text` | EB Garamond | Testi sulla carta |
+| `t.$font-card-number` | Playfair Display | Numeri (costo, ATK, DEF), con `t.$font-weight-black` |
 
 ## 6. Spaziature (`sp.`)
 
