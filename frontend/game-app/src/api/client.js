@@ -59,11 +59,13 @@ async function request(method, path, { body, retry = true } = {}) {
   // 500 and above = server problem → kind 'server'
   if (!response.ok) {
     const error = makeError(
-      `Errore ${response.status} su ${path}`,
+      `Error ${response.status} on ${path}`,
       response.status >= 500 ? 'server' : 'request',
       response.status,
     )
-    error.message = json?.message ?? null // backend text, e.g. "Deck name already exists."
+    // Backend text, e.g. "Deck name already exists." In its own field: error.message
+    // stays the text of the Error (useful in the console), it is never replaced with null
+    error.backendMessage = json?.message ?? null
     error.fields = json?.errors ?? null // errors per field, e.g. { "name": "must not be blank" }
     throw error
   }
@@ -153,6 +155,9 @@ function refreshToken() {
  *   kind:   'network' (server off / no internet), 'server' (error 500...),
  *           'request' (error 400, 404...)
  *   status: the HTTP code (404, 500...)
+ * For 'request' and 'server' errors request() adds two more:
+ *   backendMessage: the text of the backend (in English), e.g. "Deck name already exists."
+ *   fields:         errors per field, e.g. { name: "must not be blank" }
  * @param {string} message
  * @param {string} kind
  * @param {number} [status]

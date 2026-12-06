@@ -25,15 +25,6 @@ import { EFFECTS } from '../data/cards'
 import { translate, translateValue } from '../i18n/translate'
 
 /**
- * true if the data is a replay produced by the game engine (and not already in the page format).
- * @param {any} data
- * @returns {boolean}
- */
-export function isEngineReplay(data) {
-  return Boolean(data?.replay?.rounds && data?.replay?.initialState)
-}
-
-/**
  * Turns an engine match result into the replay format of the battle page.
  * @param {object} result - engine result (with "replay")
  * @param {object} [options]
