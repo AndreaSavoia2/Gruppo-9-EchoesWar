@@ -265,7 +265,7 @@ export default function PackOpening({ packs, summary, onDone, onBack }) {
 
   return (
     <div className="opening-screen" role="dialog" aria-modal="true" aria-label={t('packOpening.packOpening')}>
-      <div className={`opening-stage ${shaking ? 'opening-tremble' : ''}`}>
+      <div className={`opening-stage ${shaking ? 'opening-tremble' : ''} ${phase === 'cards' && mobile ? 'opening-fit' : ''}`}>
         <div className={`opening-rays ${open ? 'opening-lit' : ''}`} />
 
         {/* More packs: which one is being opened */}
@@ -308,7 +308,7 @@ export default function PackOpening({ packs, summary, onDone, onBack }) {
             <>
               {/* Mobile: one big card at a time. key = the card: every card comes in with its animation */}
               <p className="opening-pill" aria-live="polite">{t('packOpening.cardOf', { value: current + 1, total: cardList.length })}</p>
-              <ul ref={handRef} key={current} className="opening-hand" aria-label={t('packOpening.cardsFound')}>
+              <ul ref={handRef} key={current} className="opening-hand opening-hand-single" aria-label={t('packOpening.cardsFound')}>
                 {renderCard(cardList[current], current, true)}
               </ul>
             </>

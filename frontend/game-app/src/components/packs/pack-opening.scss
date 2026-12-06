@@ -277,11 +277,22 @@
   .opening-new { font-size: 10px; padding: 0 6px; }
 }
 
-/* Mobile: ONE big card at a time (it wins over the small sizes above) */
+/* Mobile: ONE big card at a time (it wins over the small sizes above).
+   The stage is as high as the screen; the card takes the space left
+   by the pills and the buttons (100cqh = the height of .opening-hand-single),
+   so it never makes the screen scroll, whatever the screen size. */
+.opening-stage.opening-fit { height: 100%; }
+.opening-hand.opening-hand-single {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  padding-top: 0;
+  align-items: center;
+  container-type: size;
+}
 .opening-card.opening-single {
-  /* As big as possible, but the card (height = width × 1.4) and the texts around it
-     must fit in the screen without scrolling: 16rem = pills, buttons and spaces */
-  --opening-width: min(78vw, 22rem, calc((100dvh - 16rem) * 0.714));
+  /* height = width × 1.4, so width = height × 0.714 */
+  --opening-width: min(78vw, 22rem, 100cqh * 0.714);
 }
 
 /* Mobile summary: all the cards found, small, 3 per row */
