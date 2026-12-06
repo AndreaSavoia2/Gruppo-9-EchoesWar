@@ -6,7 +6,7 @@ import './CardImage.scss'
  *   - complete ready-made image (string, or object with "image") → shows it as before
  *   - otherwise, object with the values (atk, def, echo...) → draws it in layers with <GameCard>
  * This way the pages work both with the old data and with the new data.
- * className: the sizes (e.g. "h-43.5 w-31"). For positions (absolute, rotate...)
+ * className: a class that gives the sizes (width and height). For positions (absolute, rotate...)
  * wrap it in a <div>.
  *
  * @param {object} props - the component props

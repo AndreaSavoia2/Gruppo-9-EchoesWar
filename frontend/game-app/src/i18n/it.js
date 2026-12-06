@@ -470,8 +470,6 @@ export default {
   'deckEditor.zoom': 'Ingrandisci {name}',
   'deckEditor.inTheDeck': 'Nel mazzo {copies}',
   'deckEditor.youWentOverThe': 'Hai superato il costo massimo. Togli una carta o scegline una che costa meno.',
-  'deckEditor.missing': 'Mancano {missing}',
-  'deckEditor.toCompleteTheDeck': 'per completare il mazzo.',
   'deckEditor.deckCompleteYouCan': '✓ Mazzo completo: puoi salvarlo.',
 
   // decks

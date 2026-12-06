@@ -470,8 +470,6 @@ export default {
   'deckEditor.zoom': 'Enlarge {name}',
   'deckEditor.inTheDeck': 'In the deck {copies}',
   'deckEditor.youWentOverThe': 'You went over the maximum cost. Remove a card or choose one that costs less.',
-  'deckEditor.missing': '{missing} missing',
-  'deckEditor.toCompleteTheDeck': 'to complete the deck.',
   'deckEditor.deckCompleteYouCan': '✓ Deck complete: you can save it.',
 
   // decks
