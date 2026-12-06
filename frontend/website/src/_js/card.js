@@ -176,7 +176,6 @@ export function createCard(card, large = false) {
   const iconSize = large ? ICON_SIZE_DETAIL : ICON_SIZE;
 
   const element = createElement('div', 'card');
-  element.classList.add('card--tier-' + toClassName(card.tierCode));
   element.classList.add('card--echo-' + toClassName(card.echoesCode));
   element.setAttribute('aria-hidden', 'true');
 
