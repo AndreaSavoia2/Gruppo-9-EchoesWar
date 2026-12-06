@@ -118,6 +118,8 @@ export default {
   'verify.invalidSubtitle': 'Write your email: we will send you a new link to activate your profile.',
   'verify.invalid': 'The link is not valid, has expired or has already been used.',
   'verify.noToken': 'Incomplete link: open the link from the email again or ask for a new one.',
+  'verify.expiredTitle': 'Link expired',
+  'verify.expired': 'The confirmation link has expired: it lasts 24 hours and works only once.',
   'verify.submit': 'Send a new link',
   'reset.kicker': 'New password',
   'reset.title': 'Set your password',
