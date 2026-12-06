@@ -90,8 +90,7 @@
 .packs__amount-button {
   display: grid;
   place-items: center;
-  width: sp.$touch-target-mobile; // 44px
-  height: sp.$touch-target-mobile;
+  @include sp.touch-target; // 44px, 48px on desktop
   border: 1px solid c.$color-border;
   border-radius: sp.$radius-pill;
   background-color: c.$color-bg-primary;
@@ -100,8 +99,10 @@
   color: c.$color-text-primary;
   cursor: pointer;
 
+  // Fewer than 1 or more than the packs owned: disabled, as the Pagination buttons
   &:disabled {
-    opacity: 0.4;
+    border-color: c.$color-disabled;
+    color: c.$color-disabled;
     cursor: not-allowed;
   }
 }
