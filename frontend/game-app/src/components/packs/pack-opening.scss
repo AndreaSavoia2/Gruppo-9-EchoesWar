@@ -1,4 +1,5 @@
 @use "../../../../shared/styles/colors" as c;
+@use "../../../../shared/styles/spacing" as sp;
 @use "../../styles/text" as t;
 @use "../../styles/variables" as v;
 @use "../../../../shared/styles/breakpoints" as bp;
@@ -38,7 +39,7 @@
 /* Texts on a dark pill: readable on the bright sky too */
 .opening-pill {
   padding: 6px 16px;
-  border-radius: 999px;
+  border-radius: sp.$radius-pill;
   background: rgba(c.$color-text-primary, 0.7);
   text-align: center;
 }
@@ -186,7 +187,7 @@
   z-index: 2;
   transform: translateX(-50%);
   padding: 0 6px;
-  border-radius: 999px;
+  border-radius: sp.$radius-pill;
   background: v.$color-gold;
   color: c.$color-text-primary;
   font-size: 10px;
@@ -215,7 +216,7 @@
 .opening-button {
   min-height: 44px;
   padding: 0 22px;
-  border-radius: 999px;
+  border-radius: sp.$radius-pill;
   border: 1.5px solid c.$color-text-primary;
   background: c.$color-bg-primary;
   color: c.$color-text-primary;
