@@ -8,6 +8,7 @@
 @use "../../../shared/styles/spacing" as s;
 @use "../../../shared/styles/breakpoints" as bp;
 @use "../../../shared/styles/typography" as t;
+@use "page-sections";
 
 // Dimensioni del logo (da verificare sul Figma: qui solo l'altezza,
 // la larghezza si calcola da sola con width: auto)
@@ -24,10 +25,6 @@ $header-blur: 8px;
 $header-shadow:
   0 1px 0 c.$color-border,
   0 4px 12px color.change(c.$color-text-secondary, $alpha: 0.18);
-
-// Icona dei rombi (file in public/images/icons), usata come ornamento
-// sotto la voce del menu della pagina attiva
-$icon-diamonds: url("/images/icons/icon-diamonds.svg");
 
 // Spazio interno a sinistra e a destra: stessi valori di s.page-container,
 // ma senza larghezza massima, così l'header resta largo quanto lo schermo.
@@ -207,7 +204,8 @@ body > header {
         left: 0;
         width: 1rem; // 16px
         height: 0.5rem; // 8px
-        background: $icon-diamonds center / contain no-repeat;
+        // rombi: la stessa icona degli ornamenti dei titoli (_page-sections.scss)
+        background: page-sections.$icon-diamonds center / contain no-repeat;
       }
     }
   }
