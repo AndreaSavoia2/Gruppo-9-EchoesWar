@@ -74,6 +74,7 @@ export default function PackOpening({ packs, summary, notice = '', onDone, onBac
   const dragRef = useRef(null)
   const packRef = useRef(null)
   const handRef = useRef(null)
+  const controlsRef = useRef(null) // the buttons at the bottom
   const timersRef = useRef([]) // ids of the timers still running
   const [flippingAll, setFlippingAll] = useState(false) // "Gira tutte" already pressed
 
@@ -113,6 +114,12 @@ export default function PackOpening({ packs, summary, notice = '', onDone, onBac
     if (phase === 'closed') packRef.current?.focus()
     if (phase === 'cards' || phase === 'summary') handRef.current?.querySelector('button')?.focus()
   }, [phase, current, packIndex])
+
+  // Desktop: after "Gira tutte" its button disappears and the focus would leave the window;
+  // when all the cards are flipped, it goes on the first button at the bottom
+  useEffect(() => {
+    if (phase === 'cards' && allFlipped && flippingAll) controlsRef.current?.querySelector('button')?.focus()
+  }, [phase, allFlipped, flippingAll])
 
   /** Opens the pack: shake → strip flying away + light → cards. */
   function openPack() {
@@ -363,7 +370,7 @@ export default function PackOpening({ packs, summary, notice = '', onDone, onBac
         )}
 
         {/* Hints and controls at the bottom */}
-        <div className="opening-controls" aria-live="polite">
+        <div ref={controlsRef} className="opening-controls" aria-live="polite">
           {phase === 'closed' && hint && <p className="opening-pill">{t(hint)}</p>}
           {/* Mobile: flip the card, then the next one; "Salta" goes straight to the summary */}
           {phase === 'cards' && mobile && !flippedSet.has(current) && (
