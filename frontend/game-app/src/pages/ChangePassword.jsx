@@ -134,7 +134,7 @@ export default function ChangePassword() {
  */
 function errorMessage(error) {
   if (error.status === 401) return translate('changePassword.wrongCurrent')
-  if (error.status === 400 && /differ/i.test(error.message ?? '')) return translate('changePassword.theNewPasswordMust')
+  if (error.status === 400 && /differ/i.test(error.backendMessage ?? '')) return translate('changePassword.theNewPasswordMust')
   if (error.status === 400) return translate('changePassword.notValid', { min: MIN_LENGTH })
   return translate('changePassword.failed')
 }

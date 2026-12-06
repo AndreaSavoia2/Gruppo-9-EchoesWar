@@ -41,11 +41,12 @@ export default function SearchOpponent() {
   }, [id])
 
   // Still searching → ask again in 2 seconds. "return" stops the timer if the page closes.
+  // After a network error it tries again too (error is a new object every time, so the effect runs again).
   useEffect(() => {
-    if (search?.status !== 'SEARCHING') return
+    if (search?.status !== 'SEARCHING' && !error) return
     const timer = setTimeout(load, WAIT_MS)
     return () => clearTimeout(timer)
-  }, [search])
+  }, [search, error])
 
   // Opponent found → open the match (replace = this page does not stay in the browser history)
   useEffect(() => {
@@ -65,8 +66,9 @@ export default function SearchOpponent() {
   }
 
   const nobody = search?.status === 'EXPIRED' || search?.status === 'CANCELLED'
-  // While searching the menu is locked: leaving this page would lose the match
-  const searching = !nobody
+  // While searching the menu is locked: leaving this page would lose the match.
+  // Only when the backend really said SEARCHING (not while loading or after an error)
+  const searching = search?.status === 'SEARCHING'
 
   return (
     <AppLayout activePage="play" mobileBackground="/images/play-background.png" hideMobileMenu lockMenu={searching}>

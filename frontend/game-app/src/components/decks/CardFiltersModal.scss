@@ -110,7 +110,7 @@
   cursor: pointer;
   align-items: center;
   gap: sp.$space-xs;
-  border-radius: 14px;
+  border-radius: sp.$radius-md;
   padding-inline: sp.$space-2xs;
 
   &--is-selected {

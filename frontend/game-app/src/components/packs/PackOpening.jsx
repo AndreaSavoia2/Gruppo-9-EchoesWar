@@ -42,6 +42,21 @@ export default function PackOpening({ cardList, summary, onDone }) {
   const dragRef = useRef(null)
   const packRef = useRef(null)
   const handRef = useRef(null)
+  const timersRef = useRef([]) // ids of the timers still running
+  const [flippingAll, setFlippingAll] = useState(false) // "Gira tutte" already pressed
+
+  /**
+   * setTimeout that is cancelled when the opening closes:
+   * a timer must never change the state of a component that is no longer on screen.
+   * @param {Function} action
+   * @param {number} ms
+   * @returns {void}
+   */
+  function later(action, ms) {
+    timersRef.current.push(setTimeout(action, ms))
+  }
+  // Cleanup: when the component leaves the screen, all the timers still running are cancelled
+  useEffect(() => () => timersRef.current.forEach(clearTimeout), [])
 
   const allFlipped = flippedSet.size === cardList.length
   const fan = cardList.length <= 5
@@ -58,8 +73,8 @@ export default function PackOpening({ cardList, summary, onDone }) {
     setPhase('opening')
     setHint('')
     const reduced = reducedMotion()
-    setTimeout(() => setOpen(true), reduced ? 0 : SHAKE_MS)
-    setTimeout(() => setPhase('cards'), reduced ? 150 : SHAKE_MS + TEAR_MS)
+    later(() => setOpen(true), reduced ? 0 : SHAKE_MS)
+    later(() => setPhase('cards'), reduced ? 150 : SHAKE_MS + TEAR_MS)
   }
 
   // ---- Tearing with the finger or the mouse ----
@@ -109,16 +124,18 @@ export default function PackOpening({ cardList, summary, onDone }) {
     if (flippedSet.has(i)) return
     setFlippedSet((before) => new Set(before).add(i))
     if (cardList[i].rarity === 'Leggendaria') {
-      setAnnouncement('Leggendaria!')
+      setAnnouncement(t('packOpening.legendary'))
       setShaking(true)
-      setTimeout(() => setShaking(false), 400)
+      later(() => setShaking(false), 400)
     }
   }
 
-  /** Flips the remaining cards, one after the other. */
+  /** Flips the remaining cards, one after the other. Only once: the button is then disabled. */
   function flipAll() {
+    if (flippingAll) return
+    setFlippingAll(true)
     cardList.forEach((_, i) => {
-      if (!flippedSet.has(i)) setTimeout(() => flip(i), i * 220)
+      if (!flippedSet.has(i)) later(() => flip(i), i * 220)
     })
   }
 
@@ -194,7 +211,7 @@ export default function PackOpening({ cardList, summary, onDone }) {
           {phase === 'cards' && !allFlipped && (
             <>
               <p className="opening-pill">{t('packOpening.tapACardTo')}</p>
-              <button type="button" className="opening-button" onClick={flipAll}>{t('packOpening.flipAll')}</button>
+              <button type="button" className="opening-button" onClick={flipAll} disabled={flippingAll}>{t('packOpening.flipAll')}</button>
             </>
           )}
           {phase === 'cards' && allFlipped && (
