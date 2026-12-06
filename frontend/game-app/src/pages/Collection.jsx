@@ -134,7 +134,7 @@ export default function Collection() {
 
         {loading && (
           <div className="collection__grid">
-            {[1, 2, 3, 4, 5, 6].map((n) => (
+            {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
               <Skeleton key={n} className="collection__skeleton-2" />
             ))}
           </div>

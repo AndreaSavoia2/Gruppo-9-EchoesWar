@@ -124,7 +124,7 @@
 
 .collection__grid {
   display: grid;
-  // Cards per row: 2 on mobile, 3 on tablet, 5 on desktop
+  // Cards per row: 2 on mobile, 3 on tablet, 4 on desktop (as the Cards page of the website)
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: sp.$space-sm;
 
@@ -133,7 +133,7 @@
   }
 
   @media (min-width: bp.$bp-desktop) {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 1.25rem; // 20px
   }
 }
@@ -145,7 +145,7 @@
 
 .collection__list {
   display: grid;
-  // Cards per row: 2 on mobile, 3 on tablet, 5 on desktop
+  // Cards per row: 2 on mobile, 3 on tablet, 4 on desktop (as the Cards page of the website)
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: sp.$space-sm;
 
@@ -154,7 +154,7 @@
   }
 
   @media (min-width: bp.$bp-desktop) {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 1.25rem; // 20px
   }
 }
