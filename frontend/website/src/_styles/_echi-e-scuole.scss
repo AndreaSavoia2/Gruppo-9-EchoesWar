@@ -11,7 +11,7 @@
 @use "../../../shared/styles/colors" as c;
 @use "../../../shared/styles/spacing" as s;
 @use "../../../shared/styles/breakpoints" as bp;
-@use "../../../shared/styles/typography" as t;
+@use "../../../shared/styles/typography-vars" as t;
 @use "../../../shared/styles/buttons" as b;
 @use "page-sections";
 
@@ -32,7 +32,6 @@ $echo-colors: (
 // in _page-sections.scss)
 $star-size: 1.25rem; // 20px
 $icon-star: url("/images/decorations/decoration-star.webp");
-$icon-diamonds: page-sections.$icon-diamonds;
 $ornament-height: page-sections.$ornament-height;
 $ornament-line: page-sections.$ornament-line;
 
@@ -187,7 +186,7 @@ main > .page-index:has(> #index-echoes) {
       flex: 1;
       height: $ornament-height;
       background:
-        $icon-diamonds right center / 1rem $ornament-height no-repeat,
+        b.$icon-diamonds right center / 1rem $ornament-height no-repeat,
         $ornament-line left center / calc(100% - 1.25rem) 1px no-repeat;
     }
 
