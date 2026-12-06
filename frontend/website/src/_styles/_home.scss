@@ -214,7 +214,7 @@ main:has(> section > h1) {
         height: page-sections.$ornament-height;
         margin: s.$space-xs auto 0;
         background:
-          page-sections.$icon-diamonds center / 1rem page-sections.$ornament-height no-repeat,
+          b.$icon-diamonds center / 1rem page-sections.$ornament-height no-repeat,
           page-sections.$ornament-line left center / calc(50% - 1.25rem) 1px no-repeat,
           page-sections.$ornament-line right center / calc(50% - 1.25rem) 1px no-repeat;
       }
