@@ -89,7 +89,7 @@ function normalizePath(path) {
  */
 function markCurrentPage() {
   const currentPath = normalizePath(window.location.pathname);
-  const links = document.querySelectorAll('#menu-principale a');
+  const links = document.querySelectorAll('#main-menu a');
 
   for (const link of links) {
     if (normalizePath(link.pathname) === currentPath) {

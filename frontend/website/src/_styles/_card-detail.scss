@@ -11,6 +11,7 @@
 @use "../../../shared/styles/breakpoints" as bp;
 @use "../../../shared/styles/spacing" as s;
 @use "../../../shared/styles/typography" as t;
+@use "cards";
 
 $close-size: 2.75rem; // 44px: area cliccabile minima
 $close-bar-length: 1.25rem; // 20px: lunghezza dei due trattini della "x"
@@ -90,7 +91,7 @@ main > dialog#card-detail {
     margin-inline: auto;
 
     .card {
-      font-size: calc(100cqw / 46.875);
+      font-size: calc(100cqw / #{cards.$card-width-em});
     }
   }
 

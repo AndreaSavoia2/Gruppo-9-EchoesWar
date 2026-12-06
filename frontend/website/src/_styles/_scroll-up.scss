@@ -7,6 +7,7 @@
 
 @use "../../../shared/styles/colors" as c;
 @use "../../../shared/styles/spacing" as s;
+@use "../../../shared/styles/breakpoints" as bp;
 @use "../../../shared/styles/buttons" as b;
 
 $icon-up: url("/images/icons/icon-chevron-up-brown.svg");
@@ -37,7 +38,7 @@ body > button.scroll-up {
     display: none;
   }
 
-  @media (min-width: 48em) {
+  @media (min-width: bp.$bp-tablet) {
     right: s.$space-md; // 24px
     bottom: s.$space-md;
   }
