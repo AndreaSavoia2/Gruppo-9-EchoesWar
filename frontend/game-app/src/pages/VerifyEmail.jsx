@@ -62,7 +62,7 @@ export default function VerifyEmail() {
       navigate('/login?reason=verified', { replace: true })
       return
     }
-    const timer = setTimeout(() => setSecondsLeft((seconds) => (seconds === null ? null : seconds - 1)), 1000)
+    const timer = setTimeout(() => setSecondsLeft((seconds) => seconds - 1), 1000)
     return () => clearTimeout(timer)
   }, [step, secondsLeft, navigate])
 
