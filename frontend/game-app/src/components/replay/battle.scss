@@ -127,7 +127,7 @@
 /* ---------- 7 · HP lost: the heart pulses, under 3 HP the pill lights up ---------- */
 .battle-hp-hit { animation: battle-hp calc(0.45s / var(--battle-speed, 1)) ease-out; animation-delay: calc(1.2s / var(--battle-speed, 1)); }
 @keyframes battle-hp { 50% { scale: 1.35; filter: brightness(1.5); } }
-.battle-hp-low { box-shadow: 0 0 0 3px rgb(255 91 122 / 0.6); }
+.battle-hp-low { box-shadow: 0 0 0 3px rgba(c.$color-error, 0.6); }
 
 /* Outcome message appearing */
 .battle-outcome { animation: battle-pop calc(0.35s / var(--battle-speed, 1)) ease-out both; }

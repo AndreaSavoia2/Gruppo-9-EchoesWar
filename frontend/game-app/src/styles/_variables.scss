@@ -6,4 +6,6 @@
 
 // Colours used only by the game app
 $color-neutral: #5f6b7a;                 // neutral-strong (Common rarity, draw)
-$color-gold-active: rgba(242, 177, 52, 0.4); // active menu entry
+$color-gold: #f2b134;                    // legendary glow, "new" label, pack opening
+$color-gold-active: rgba($color-gold, 0.4); // active menu entry
+$color-glow-rare: #4a8fe0;               // light blue glow of the rare cards (on the dark background)
