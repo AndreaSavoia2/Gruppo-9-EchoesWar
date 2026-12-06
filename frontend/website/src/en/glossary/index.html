@@ -51,14 +51,14 @@
     </header>
 
     <!-- search: the JS filters the terms -->
-    <form id="index" role="search">
+    <form id="search-form" role="search">
       <label for="search" class="visually-hidden">Search for a term</label>
       <input type="search" id="search" name="search" placeholder="Search for a term" autocomplete="off">
       <button type="submit">Search</button>
     </form>
     <!-- numero di risultati: lo scrive il JS ("3 risultati"); vuoto finché non si cerca -->
     <p id="results-count" role="status"></p>
-    <p id="no-results" role="status" hidden>No terms found. Try another word.</p>
+    <p class="no-results" role="status" hidden>No results found.</p>
 
     <!-- terms grouped by letter -->
     <section id="terms">

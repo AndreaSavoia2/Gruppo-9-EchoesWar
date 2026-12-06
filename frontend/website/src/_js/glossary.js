@@ -1,6 +1,6 @@
 // glossary.js: ricerca nella pagina Glossario (IT ed EN).
 // Mentre si scrive nel campo #search si nascondono i termini che non corrispondono
-// e le lettere rimaste senza termini; se non resta niente compare il messaggio #no-results.
+// e le lettere rimaste senza termini; se non resta niente compare il messaggio .no-results.
 // Il confronto non guarda maiuscole né accenti ("e" trova anche "è") e cerca solo nel
 // nome del termine (<dt>), non nella definizione. Sotto il campo, un testo dice quanti risultati ci sono
 // ("1 risultato", "5 risultati"): è un role="status", quindi lo leggono anche gli screen reader.
@@ -50,7 +50,7 @@ function collectTerms(terms) {
  * @param {string} query - il testo scritto nel campo di ricerca
  * @param {Term[]} items - tutti i termini
  * @param {HTMLElement} terms - la <section id="terms">
- * @param {HTMLElement} noResults - il messaggio #no-results
+ * @param {HTMLElement} noResults - il messaggio .no-results
  * @param {HTMLElement} count - il testo #results-count ("3 risultati")
  */
 function filterTerms(query, items, terms, noResults, count) {
@@ -72,7 +72,7 @@ function filterTerms(query, items, terms, noResults, count) {
 
   noResults.hidden = visibleCount > 0;
 
-  // il numero si scrive solo se si sta cercando e c'è almeno un risultato (senza risultati parla #no-results)
+  // il numero si scrive solo se si sta cercando e c'è almeno un risultato (senza risultati parla .no-results)
   const text = document.documentElement.lang === 'en' ? COUNT_TEXT.en : COUNT_TEXT.it;
   if (words.length === 0 || visibleCount === 0) {
     count.textContent = '';
@@ -89,10 +89,10 @@ function filterTerms(query, items, terms, noResults, count) {
  * Prepara la pagina: collega il campo di ricerca e il form.
  */
 function init() {
-  const form = document.getElementById('index');
+  const form = document.getElementById('search-form');
   const input = document.getElementById('search');
   const terms = document.getElementById('terms');
-  const noResults = document.getElementById('no-results');
+  const noResults = document.querySelector('.no-results');
   const count = document.getElementById('results-count');
   if (!form || !input || !terms || !noResults || !count) {
     return;

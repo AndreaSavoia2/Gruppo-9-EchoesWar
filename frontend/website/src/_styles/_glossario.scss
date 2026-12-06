@@ -1,7 +1,7 @@
 // =============================================================
 // Pagina Glossario (/glossario/ e /en/glossary/)
 // Si usano gli id che esistono solo in questa pagina:
-//   form#index (ricerca), #no-results, #terms con le lettere dentro
+//   form#search-form (ricerca), #terms con le lettere dentro
 // Riquadro, titolo con ornamento sono
 // in _page-sections.scss.
 // =============================================================
@@ -16,7 +16,6 @@
 
 // Icone (file in public/images/icons)
 $icon-search: url("/images/icons/icon-search.svg");
-$icon-info: url("/images/icons/icon-info.svg");
 
 $icon-size: 1.25rem; // 20px
 // Campo di ricerca: bordo scuro (contrasto almeno 3:1, dal Figma) e spazio per la lente
@@ -26,7 +25,7 @@ $field-padding-left: 2.75rem; // 44px: 14px + lente 20px + 10px
 // ---------------------------------------------------------------
 // Ricerca: riquadro con etichetta, campo e bottone sulla stessa riga
 // ---------------------------------------------------------------
-main > form#index {
+main > form#search-form {
   @include l.content-width(l.$column-width);
   @include s.card-padding;
   @include page-sections.panel;
@@ -80,29 +79,6 @@ main > p#results-count {
 
   &:empty {
     display: none;
-  }
-}
-
-// ---------------------------------------------------------------
-// Nessun risultato: messaggio informativo (il JS toglie "hidden")
-// ---------------------------------------------------------------
-main > p#no-results:not([hidden]) {
-  @include l.content-width(l.$column-width);
-  @include s.inline-gap;
-  display: flex;
-  align-items: center;
-  padding: s.$space-xs;
-  border-left: 4px solid c.$color-info;
-  border-radius: s.$radius-md;
-  background-color: c.$color-info-bg;
-
-  // Icona "i" decorativa
-  &::before {
-    content: "";
-    flex-shrink: 0;
-    width: $icon-size;
-    height: $icon-size;
-    background: $icon-info center / contain no-repeat;
   }
 }
 
