@@ -11,12 +11,11 @@
 @use "../../../shared/styles/colors" as c;
 @use "../../../shared/styles/spacing" as s;
 @use "../../../shared/styles/breakpoints" as bp;
-@use "../../../shared/styles/typography" as t;
+@use "../../../shared/styles/typography-vars" as t;
 @use "../../../shared/styles/buttons" as b;
 @use "page-layout" as l;
 
-// Icone (file in public/images/icons)
-$icon-diamonds: url("/images/icons/icon-diamonds.svg");
+// Icone (file in public/images/icons; i rombi sono b.$icon-diamonds, in shared)
 $icon-info: url("/images/icons/icon-info.svg");
 $icon-info-size: 1.25rem; // 20px
 
@@ -158,7 +157,7 @@ main > section > h2 {
     height: $ornament-height;
     margin: s.$space-xs auto 0;
     background:
-      $icon-diamonds center / 1rem $ornament-height no-repeat,
+      b.$icon-diamonds center / 1rem $ornament-height no-repeat,
       $ornament-line left center / calc(50% - 1.25rem) 1px no-repeat,
       $ornament-line right center / calc(50% - 1.25rem) 1px no-repeat;
   }

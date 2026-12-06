@@ -7,8 +7,8 @@
 @use "../../../shared/styles/colors" as c;
 @use "../../../shared/styles/spacing" as s;
 @use "../../../shared/styles/breakpoints" as bp;
-@use "../../../shared/styles/typography" as t;
-@use "page-sections";
+@use "../../../shared/styles/typography-vars" as t;
+@use "../../../shared/styles/buttons" as b;
 
 // Dimensioni del logo (da verificare sul Figma: qui solo l'altezza,
 // la larghezza si calcola da sola con width: auto)
@@ -204,8 +204,8 @@ body > header {
         left: 0;
         width: 1rem; // 16px
         height: 0.5rem; // 8px
-        // rombi: la stessa icona degli ornamenti dei titoli (_page-sections.scss)
-        background: page-sections.$icon-diamonds center / contain no-repeat;
+        // rombi: la stessa icona del bottone oro e degli ornamenti dei titoli (shared/styles/_buttons.scss)
+        background: b.$icon-diamonds center / contain no-repeat;
       }
     }
   }
