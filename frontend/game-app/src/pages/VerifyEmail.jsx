@@ -7,6 +7,9 @@ import { authErrorText, resendVerification, verifyEmail } from '../api/auth'
 import { useLanguage } from '../i18n/LanguageContext'
 import '../components/AuthForm.scss'
 
+// Seconds before going back to the Login page by itself, after the account is activated
+const REDIRECT_SECONDS = 10
+
 /**
  * Email confirmation page: /verify-email?token=...
  * The link of the email opens the app, and the app sends the token to the backend.
@@ -18,9 +21,6 @@ import '../components/AuthForm.scss'
  *
  * @returns {JSX.Element}
  */
-// Seconds before going back to the Login page by itself, after the account is activated
-const REDIRECT_SECONDS = 10
-
 export default function VerifyEmail() {
   const { t } = useLanguage()
   const [params] = useSearchParams()
