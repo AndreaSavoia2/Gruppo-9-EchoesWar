@@ -3,7 +3,7 @@
 // collega i filtri (filters.js), la paginazione (pagination.js) e il dettaglio (card-detail.js).
 
 import { fetchAllCards } from './api.js';
-import { createCard, createLabel, getLanguage } from './card.js';
+import { createCard, createLabel, getLanguage, pickText } from './card.js';
 import { setupDetail } from './card-detail.js';
 import { setupFilters } from './filters.js';
 import { setupPagination } from './pagination.js';
@@ -61,6 +61,23 @@ function showMessage(status, text, role) {
   status.setAttribute('role', role);
   status.replaceChildren(message);
   return message;
+}
+
+/**
+ * Ordina le carte per nome, in ordine alfabetico nella lingua della pagina.
+ * Serve perché il backend le manda ordinate per nome italiano anche alla pagina EN.
+ * localeCompare confronta i nomi con le regole della lingua (maiuscole e lettere accentate comprese).
+ * @param {import('./api.js').Card[]} cards - le carte arrivate dal backend
+ * @param {'it'|'en'} lang - la lingua della pagina
+ * @returns {import('./api.js').Card[]} una nuova lista ordinata (quella ricevuta non cambia)
+ */
+function sortByName(cards, lang) {
+  return [...cards].sort((cardA, cardB) => {
+    // se un nome manca usiamo '' (la carta finisce in cima) invece di far fallire l'ordinamento
+    const nameA = pickText(cardA, 'name', lang) ?? '';
+    const nameB = pickText(cardB, 'name', lang) ?? '';
+    return nameA.localeCompare(nameB, lang);
+  });
 }
 
 /**
@@ -143,7 +160,8 @@ async function loadCards(page, messages) {
 
   // le carte sono nella pagina: la paginazione ne mostra 12 alla volta, i filtri
   // (che mostrano il form) le restringono e la paginazione riparte dalla prima pagina
-  const items = showCards(cards, page.list, page.openDetail);
+  const sortedCards = sortByName(cards, getLanguage());
+  const items = showCards(sortedCards, page.list, page.openDetail);
   const pagination = setupPagination(page.pagination, items, page.noResults, page.list);
   pagination.update(items);
   setupFilters(page.filters, items, pagination.update);
