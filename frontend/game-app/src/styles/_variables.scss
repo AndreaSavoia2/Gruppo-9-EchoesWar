@@ -9,8 +9,3 @@ $color-neutral: #5f6b7a;                 // neutral-strong (Common rarity, draw)
 $color-gold: #f2b134;                    // legendary glow, "new" label, pack opening
 $color-gold-active: rgba($color-gold, 0.4); // active menu entry
 $color-glow-rare: #4a8fe0;               // light blue glow of the rare cards (on the dark background)
-
-// Shadow of the pill buttons and filters. Same value as $pill-shadow in
-// shared/styles/_buttons.scss: it is copied because @use of _buttons.scss
-// also writes the typography CSS (body, h1...) in every file that uses it.
-$pill-shadow: 0 6px 8px rgba(0, 0, 0, 0.15);

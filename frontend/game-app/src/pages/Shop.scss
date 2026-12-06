@@ -2,8 +2,8 @@
 @use "../../../shared/styles/colors" as c;
 @use "../../../shared/styles/spacing" as sp;
 @use "../../../shared/styles/breakpoints" as bp;
+@use "../../../shared/styles/buttons" as b;
 @use "../../../shared/styles/typography-vars" as t;
-@use "../styles/variables" as v;
 
 .shop__column {
   display: flex;
@@ -146,7 +146,7 @@
   @media (min-width: bp.$bp-desktop) {
     width: auto;
     align-self: flex-start;
-    box-shadow: v.$pill-shadow;
+    box-shadow: b.$pill-shadow;
   }
 }
 

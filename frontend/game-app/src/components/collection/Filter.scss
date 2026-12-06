@@ -2,8 +2,8 @@
 @use "../../../../shared/styles/colors" as c;
 @use "../../../../shared/styles/spacing" as sp;
 @use "../../../../shared/styles/breakpoints" as bp;
+@use "../../../../shared/styles/buttons" as b;
 @use "../../../../shared/styles/typography-vars" as t;
-@use "../../styles/variables" as v;
 
 .filter {
   @media (min-width: bp.$bp-desktop) {
@@ -161,7 +161,7 @@
   padding-inline: sp.$space-lg;
   padding-block: sp.$space-xs;
   font-weight: t.$font-weight-medium;
-  box-shadow: v.$pill-shadow;
+  box-shadow: b.$pill-shadow;
 }
 
 .filter__button-3 {
