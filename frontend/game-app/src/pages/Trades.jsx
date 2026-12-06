@@ -53,20 +53,52 @@ export default function Trades() {
   // Then again every 30 seconds while the page is open (new proposals)
   useAutoRefresh(load, 30)
   const [toCancel, setToCancel] = useState(null)
-  const closeCancel = () => setToCancel(null)
-
-  /** Declines a received proposal. */
-  async function decline(id) {
-    await declineTrade(id)
-    load()
-    reloadNotifications()
+  // Request in progress: the id of the proposal being declined or cancelled (null = none).
+  // While it is set the buttons are disabled, so a double click sends only one request.
+  const [sending, setSending] = useState(null)
+  const [actionError, setActionError] = useState(null) // the last decline / cancel that failed
+  const closeCancel = () => {
+    setToCancel(null)
+    setActionError(null)
   }
 
-  /** Cancels the proposal chosen in the confirmation window. */
+  /**
+   * Declines a received proposal.
+   * @param {number|string} id - the proposal
+   * @returns {Promise<void>}
+   */
+  async function decline(id) {
+    if (sending) return
+    setSending(id)
+    setActionError(null)
+    try {
+      await declineTrade(id)
+      load()
+      reloadNotifications()
+    } catch {
+      setActionError(t('trades.declineFailed'))
+    } finally {
+      setSending(null)
+    }
+  }
+
+  /**
+   * Cancels the proposal chosen in the confirmation window.
+   * @returns {Promise<void>}
+   */
   async function cancel() {
-    await cancelProposal(toCancel.id)
-    setToCancel(null)
-    load()
+    if (sending) return
+    setSending(toCancel.id)
+    setActionError(null)
+    try {
+      await cancelProposal(toCancel.id)
+      setToCancel(null)
+      load()
+    } catch {
+      setActionError(t('trades.cancelFailed')) // shown in the window, which stays open
+    } finally {
+      setSending(null)
+    }
   }
 
   // 10a · Echo Market still locked
@@ -123,6 +155,7 @@ export default function Trades() {
 
             {loading && <Skeleton className="trades__skeleton" />}
             {error && <ErrorMessage />}
+            {actionError && !toCancel && <Notice kind="error">{actionError}</Notice>}
             {data && itemList.length === 0 && <p>{t(emptyText[tab])}</p>}
 
             {itemList.length > 0 && (
@@ -130,7 +163,7 @@ export default function Trades() {
                 {itemList.map((proposal) => (
                   <li key={proposal.id}>
                     {tab === 'received' && (
-                      <ReceivedProposal proposal={proposal} isPaused={isPaused} onDecline={() => decline(proposal.id)} />
+                      <ReceivedProposal proposal={proposal} isPaused={isPaused} declining={sending === proposal.id} onDecline={() => decline(proposal.id)} />
                     )}
                     {tab === 'sent' && <SentProposal proposal={proposal} onCancel={() => setToCancel(proposal)} />}
                     {tab === 'history' && <PastProposal proposal={proposal} />}
@@ -159,7 +192,10 @@ export default function Trades() {
       {toCancel && (
         <Modal title={t('trades.cancelTheProposal')} onClose={closeCancel}>
           <p className="trades__text">{t('trades.theProposalToWill', { name: toCancel.friend.name, name2: toCancel.offered.name })}</p>
-          <Button variant="destructive" onClick={cancel}>{t('trades.cancelProposal')}</Button>
+          {actionError && <Notice kind="error">{actionError}</Notice>}
+          <Button variant="destructive" onClick={cancel} disabled={sending !== null}>
+            {sending !== null ? t('trades.cancelling') : t('trades.cancelProposal')}
+          </Button>
           <Button variant="secondary" onClick={closeCancel}>{t('trades.keepTheProposal')}</Button>
         </Modal>
       )}
@@ -181,10 +217,11 @@ const panel = 'trades__panel'
  * @param {object} props - the component props
  * @param {object} props.proposal
  * @param {boolean} props.isPaused - true while the 48-hour pause is active
+ * @param {boolean} props.declining - true while the decline request is being sent
  * @param {Function} props.onDecline
  * @returns {JSX.Element}
  */
-function ReceivedProposal({ proposal, isPaused, onDecline }) {
+function ReceivedProposal({ proposal, isPaused, declining, onDecline }) {
   const { t } = useLanguage()
   const navigate = useNavigate()
   return (
@@ -200,7 +237,9 @@ function ReceivedProposal({ proposal, isPaused, onDecline }) {
       />
       <div className="trades__received-proposal-row-2">
         <Button onClick={() => navigate(`/trades/${proposal.id}`)} disabled={isPaused} className="trades__received-proposal-button">{t('trades.accept')}</Button>
-        <Button variant="secondary" onClick={onDecline} className="trades__received-proposal-button-2">{t('trades.decline')}</Button>
+        <Button variant="secondary" onClick={onDecline} disabled={declining} className="trades__received-proposal-button-2">
+          {declining ? t('trades.declining') : t('trades.decline')}
+        </Button>
       </div>
     </article>
   )

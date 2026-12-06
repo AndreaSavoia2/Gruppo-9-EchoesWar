@@ -264,6 +264,7 @@ export default {
   'packOpening.new': 'New!',
   'packOpening.tapACardTo': 'Tap a card to flip it',
   'packOpening.flipAll': 'Flip all',
+  'packOpening.legendary': 'Legendary!',
   'packOpening.seeTheCards': 'See the cards',
 
   // fieldCard
@@ -473,8 +474,6 @@ export default {
   'deckEditor.zoom': 'Enlarge {name}',
   'deckEditor.inTheDeck': 'In the deck {copies}',
   'deckEditor.youWentOverThe': 'You went over the maximum cost. Remove a card or choose one that costs less.',
-  'deckEditor.missing': '{missing} missing',
-  'deckEditor.toCompleteTheDeck': 'to complete the deck.',
   'deckEditor.deckCompleteYouCan': '✓ Deck complete: you can save it.',
 
   // decks
@@ -671,6 +670,10 @@ export default {
   'trades.wants': 'Wants',
   'trades.accept': 'Accept',
   'trades.decline': 'Decline',
+  'trades.declining': 'Declining...',
+  'trades.declineFailed': 'The proposal could not be declined: try again in a moment.',
+  'trades.cancelling': 'Cancelling...',
+  'trades.cancelFailed': 'The proposal could not be cancelled: try again in a moment.',
   'trades.waitingExpiresIn': '⏳ Waiting · expires in {value}',
   'trades.youOffer': 'You offer',
   'trades.youAsk': 'You ask',

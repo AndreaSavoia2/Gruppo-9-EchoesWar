@@ -47,12 +47,13 @@ export default function ChallengeWaiting() {
   const pending = challenge?.status === 'pending'
   const accepted = challenge?.status === 'accepted'
 
-  // While it is pending, ask every 2 seconds whether the friend has answered
+  // While it is pending, ask every 2 seconds whether the friend has answered.
+  // After a network error it tries again too (error is a new object every time, so the effect runs again).
   useEffect(() => {
     if (!pending) return
     const timer = setTimeout(load, WAIT_MS)
     return () => clearTimeout(timer) // stops the timer if the page closes
-  }, [challenge, pending])
+  }, [challenge, pending, error])
 
   /** Cancels the challenge and goes back to the friend list. */
   async function cancel() {

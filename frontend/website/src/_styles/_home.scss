@@ -150,11 +150,11 @@ main:has(> section > h1) {
 
     > h1 {
       max-width: l.$text-width;
+    }
 
-      // Il nome del gioco in grassetto
-      > span {
-        font-weight: t.$font-weight-bold;
-      }
+    // Il nome del gioco in grassetto
+    > h1 > span {
+      font-weight: t.$font-weight-bold;
     }
 
     > p > a {
@@ -225,11 +225,45 @@ main:has(> section > h1) {
       text-align: center;
     }
 
-    // Pulsante dentro il riquadro (stesso dorato di "Gioca")
-    > p:last-child {
-      > a {
-        @include b.gold-button;
+    // Ventaglio di carte (sezione Carte): immagine decorativa centrata sotto il testo; da desktop
+    // sta a destra, come nel Figma, e il testo e il pulsante restano nella colonna di sinistra
+    > img {
+      display: block;
+      width: min(100%, 18rem); // 288px
+      height: auto;
+      margin-inline: auto;
+    }
+
+    @media (min-width: bp.$bp-desktop) {
+      &:has(> img) {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        // le righe vuote sopra e sotto (1fr) tengono titolo, testo e pulsante al centro
+        // dell'altezza dell'immagine, che occupa tutte le righe
+        grid-template-rows: 1fr auto auto auto 1fr;
+        column-gap: s.$space-xl;
+
+        > h3 {
+          grid-area: 2 / 1;
+        }
+
+        > p:first-of-type {
+          grid-area: 3 / 1;
+        }
+
+        > p:last-child {
+          grid-area: 4 / 1;
+        }
+
+        > img {
+          grid-area: 1 / 2 / -1;
+        }
       }
+    }
+
+    // Pulsante dentro il riquadro (stesso dorato di "Gioca")
+    > p:last-child > a {
+      @include b.gold-button;
     }
 
     // ---------- Echi: quattro schede, come nella pagina Echi e Scuole ----------
@@ -251,111 +285,118 @@ main:has(> section > h1) {
       @media (min-width: bp.$bp-desktop) {
         grid-template-columns: repeat(4, 1fr);
       }
+    }
 
-      > li {
-        @extend %info-card;
-        @include s.stack(sm);
-        align-items: center;
-        // Il cerchio sporge sopra la scheda: si lascia lo spazio
-        margin-top: $echo-badge-mobile * 0.5;
-        padding-top: 0;
-        // Su mobile meno margine ai lati, per dare spazio al testo
-        padding-inline: s.$space-xs;
-        border-width: 2px;
-        border-top-width: 0;
-        background-image: linear-gradient(to bottom, transparent, b.$button-light);
-        font-family: t.$font-title;
-        font-size: t.$font-size-h3;
-        font-weight: 900;
-        text-align: center;
+    // Scheda dell'Eco
+    > ul.echoes > li {
+      @extend %info-card;
+      @include s.stack(sm);
+      align-items: center;
+      // Il cerchio sporge sopra la scheda: si lascia lo spazio
+      margin-top: $echo-badge-mobile * 0.5;
+      padding-top: 0;
+      // Su mobile meno margine ai lati, per dare spazio al testo
+      padding-inline: s.$space-xs;
+      border-width: 2px;
+      border-top-width: 0;
+      background-image: linear-gradient(to bottom, transparent, b.$button-light);
+      font-family: t.$font-title;
+      font-size: t.$font-size-h3;
+      font-weight: 900;
+      text-align: center;
 
-        @media (min-width: bp.$bp-tablet) {
-          margin-top: e.$badge-size * 0.5;
-          padding-inline: s.$space-md;
-        }
+      @media (min-width: bp.$bp-tablet) {
+        margin-top: e.$badge-size * 0.5;
+        padding-inline: s.$space-md;
+      }
+    }
 
-        // Nome dell'Eco (h4) e frase di presentazione sotto
-        > h4 {
-          font: inherit;
-        }
+    // Nome dell'Eco (h4) e frase di presentazione sotto
+    > ul.echoes > li > h4 {
+      font: inherit;
+    }
 
-        > p {
-          color: c.$color-text-primary;
-          font-family: t.$font-body;
-          font-size: t.$font-size-body;
-          font-weight: t.$font-weight-regular;
-        }
+    > ul.echoes > li > p {
+      color: c.$color-text-primary;
+      font-family: t.$font-body;
+      font-size: t.$font-size-body;
+      font-weight: t.$font-weight-regular;
+    }
 
-        > img {
-          width: $echo-badge-mobile;
-          height: auto;
-          margin-top: $echo-badge-mobile * -0.5;
-          padding: s.$space-xs;
-          border: 2px solid c.$color-border;
-          border-radius: s.$radius-pill;
-          background: radial-gradient(circle at 50% 40%, e.$badge-center, c.$color-bg-decorative);
+    > ul.echoes > li > img {
+      width: $echo-badge-mobile;
+      height: auto;
+      margin-top: $echo-badge-mobile * -0.5;
+      padding: s.$space-xs;
+      border: 2px solid c.$color-border;
+      border-radius: s.$radius-pill;
+      background: radial-gradient(circle at 50% 40%, e.$badge-center, c.$color-bg-decorative);
 
-          @media (min-width: bp.$bp-tablet) {
-            width: e.$badge-size;
-            margin-top: e.$badge-size * -0.5;
-            padding: s.$space-md;
-          }
-        }
+      @media (min-width: bp.$bp-tablet) {
+        width: e.$badge-size;
+        margin-top: e.$badge-size * -0.5;
+        padding: s.$space-md;
+      }
+    }
+
+    // Colore di ogni Eco (stesso ordine dell'elenco: Dominio, Sapienza,
+    // Inganno, Oblio): bordo e cerchio, come nella pagina Echi e Scuole
+    $position: 1;
+
+    @each $id, $color in e.$echo-colors {
+      > ul.echoes > li:nth-child(#{$position}) {
+        border-color: $color;
       }
 
-      // Colore di ogni Eco (stesso ordine dell'elenco: Dominio, Sapienza,
-      // Inganno, Oblio): bordo e cerchio, come nella pagina Echi e Scuole
-      $position: 1;
-
-      @each $id, $color in e.$echo-colors {
-        > li:nth-child(#{$position}) {
-          border-color: $color;
-
-          > img {
-            background: radial-gradient(
-              circle at 50% 40%,
-              color.mix(c.$color-bg-primary, $color, 12%),
-              $color 55%,
-              color.scale($color, $lightness: -40%)
-            );
-          }
-        }
-
-        $position: $position + 1;
+      > ul.echoes > li:nth-child(#{$position}) > img {
+        background: radial-gradient(
+          circle at 50% 40%,
+          color.mix(c.$color-bg-primary, $color, 12%),
+          $color 55%,
+          color.scale($color, $lightness: -40%)
+        );
       }
+
+      $position: $position + 1;
     }
   }
 
   // ---------- Regolamento: i tre passi ----------
   > section:has(> ol.steps) {
-    // I tre passi: uno sotto l'altro, testo a sinistra
+    // I tre passi: uno sotto l'altro su mobile, affiancati in tre colonne da desktop.
+    // Ogni passo è centrato: titolo e testo
     > ol.steps {
-      @include s.stack(md);
+      @include s.stack(lg);
       padding: 0;
       list-style: none;
 
-      > li {
-        @include s.stack(sm);
-        text-align: left;
+      @media (min-width: bp.$bp-desktop) {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        column-gap: s.$space-lg;
       }
+    }
 
-      // Titolo del passo (h4, ma nel carattere dei titoli) con la stella
-      // decorativa davanti (come in Echi e Scuole)
-      > li > h4 {
-        display: flex;
-        font-family: t.$font-title;
-        font-size: t.$font-size-h3;
-        font-weight: t.$font-weight-regular;
-        align-items: center;
-        gap: s.$space-xs;
+    > ol.steps > li {
+      @include s.stack(sm);
+      align-items: center;
+      text-align: center;
+    }
 
-        &::before {
-          content: "";
-          flex-shrink: 0;
-          width: e.$star-size;
-          height: e.$star-size;
-          background: e.$icon-star center / contain no-repeat;
-        }
+    // Titolo del passo (h4, ma nel carattere dei titoli) con la stella
+    // decorativa sotto, da sola su una riga e centrata
+    > ol.steps > li > h4 {
+      font-family: t.$font-title;
+      font-size: t.$font-size-h3;
+      font-weight: t.$font-weight-regular;
+
+      &::after {
+        content: "";
+        display: block;
+        width: e.$star-size;
+        height: e.$star-size;
+        margin: s.$space-xs auto 0;
+        background: e.$icon-star center / contain no-repeat;
       }
     }
   }
