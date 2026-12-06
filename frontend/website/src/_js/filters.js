@@ -2,6 +2,8 @@
 // Riempie le opzioni dei filtri con i dati delle carte già scaricate (nessuna chiamata in più),
 // gestisce l'apertura dei menu, "Applica" e "Azzera" e nasconde le carte che non corrispondono.
 
+import { getLanguage } from './card.js';
+
 // I quattro filtri. name = name delle caselle nell'HTML (e id del menu: "filter-" + name);
 // codeField / nameField = campi della carta nel backend (il nome ha il suffisso It o En);
 // orderField = campo con cui ordinare le opzioni (se manca, si ordina per nome).
@@ -25,14 +27,6 @@ const NO_ABILITY_LABEL = {
  * @property {import('./api.js').Card} card - la carta come arriva dal backend
  * @property {HTMLLIElement} element - l'elemento della lista che la contiene
  */
-
-/**
- * Legge la lingua della pagina dall'attributo lang di <html>.
- * @returns {'it'|'en'} 'en' se la pagina è in inglese, altrimenti 'it'
- */
-function getLanguage() {
-  return document.documentElement.lang === 'en' ? 'en' : 'it';
-}
 
 /**
  * Restituisce il codice che una carta ha per un filtro (es. 'ROGUE' per la scuola).

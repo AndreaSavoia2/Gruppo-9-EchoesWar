@@ -154,7 +154,7 @@ async function loadCards(page, messages) {
  */
 function init() {
   const list = document.getElementById('card-list');
-  const lang = document.documentElement.lang === 'en' ? 'en' : 'it';
+  const lang = getLanguage();
 
   const page = {
     list: list,

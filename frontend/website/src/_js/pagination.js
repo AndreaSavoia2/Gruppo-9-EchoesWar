@@ -3,6 +3,8 @@
 // massimo 10), quindi scarichiamo tutte le carte e le impaginiamo qui: 12 carte per pagina.
 // Così i filtri lavorano su tutto il catalogo (vedi CLAUDE.md, "Paginazione").
 
+import { getLanguage } from './card.js';
+
 // Quante carte si vedono in una pagina (3 righe da 4 su desktop, 6 righe da 2 su mobile)
 const PAGE_SIZE = 12;
 
@@ -24,7 +26,7 @@ const STATUS_TEXT = {
  *   prima pagina con le carte da mostrare (tutte, oppure quelle scelte dai filtri)
  */
 export function setupPagination(nav, items, noResults, list) {
-  const lang = document.documentElement.lang === 'en' ? 'en' : 'it';
+  const lang = getLanguage();
   // i due bottoni sono il primo e l'ultimo <button> del nav (in mezzo c'è il testo dello stato)
   const previousButton = nav.querySelector('button:first-of-type');
   const nextButton = nav.querySelector('button:last-of-type');
