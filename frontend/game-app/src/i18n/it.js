@@ -260,6 +260,7 @@ export default {
   'packOpening.new': 'Nuova!',
   'packOpening.tapACardTo': 'Tocca una carta per girarla',
   'packOpening.flipAll': 'Gira tutte',
+  'packOpening.legendary': 'Leggendaria!',
   'packOpening.seeTheCards': 'Vedi le carte',
 
   // fieldCard

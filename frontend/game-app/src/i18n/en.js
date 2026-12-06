@@ -260,6 +260,7 @@ export default {
   'packOpening.new': 'New!',
   'packOpening.tapACardTo': 'Tap a card to flip it',
   'packOpening.flipAll': 'Flip all',
+  'packOpening.legendary': 'Legendary!',
   'packOpening.seeTheCards': 'See the cards',
 
   // fieldCard
