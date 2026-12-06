@@ -1,10 +1,10 @@
 import './AuthLayout.scss'
 
 /**
- * Layout of the Login and Register pages.
+ * Layout of the access pages: Login, Register, forgotten and new password, email confirmation.
  *   Mobile:  only the form, on the cream background.
  *   Desktop: background image + the form in a card in the middle.
- *   No navbar: on these pages the user has only to log in or sign up.
+ *   No navbar: on these pages the user has only to get into the account.
  *
  * @param {object} props - the component props
  * @param {'login'|'register'} props.variant - the two pages have different titles and card colours

@@ -24,7 +24,7 @@ const bytes = (password) => new TextEncoder().encode(password).length
  * The rules, in the order they are shown to the user.
  * key: text key in i18n ("password.rule.<key>") · test: true when the rule is met
  *   \p{Lu} = any upper case letter (also À, É…) · \p{Ll} = any lower case letter
- *   \p{Nd} = a digit 0-9 · \p{P} \p{S} = punctuation and symbols (e.g. ! ? @ # . - € +)
+ *   \p{Nd} = a digit (0-9, but also the digits of other alphabets, e.g. Arabic ٣) · \p{P} \p{S} = punctuation and symbols (e.g. ! ? @ # . - € +)
  *   noSpaces: the backend refuses spaces (it is already ticked while the field is empty)
  */
 export const PASSWORD_RULES = [
