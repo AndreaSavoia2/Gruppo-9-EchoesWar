@@ -46,7 +46,7 @@
 .opening-announcement {
   min-height: 44px;
   font-family: t.$font-title;
-  font-size: 26px;
+  font-size: t.$font-size-h2;
   color: v.$color-gold;
 }
 .opening-announcement:empty { visibility: hidden; }
@@ -190,8 +190,8 @@
   border-radius: sp.$radius-pill;
   background: v.$color-gold;
   color: c.$color-text-primary;
-  font-size: 10px;
-  font-weight: 700;
+  font-size: 0.625rem; // 10px, small label on the card
+  font-weight: t.$font-weight-bold;
   white-space: nowrap;
 }
 
@@ -221,7 +221,7 @@
   background: c.$color-bg-primary;
   color: c.$color-text-primary;
   font: inherit;
-  font-weight: 500;
+  font-weight: t.$font-weight-medium;
   cursor: pointer;
 }
 .opening-button.opening-primary { background: c.$color-bg-decorative; }
@@ -269,7 +269,7 @@
 @media (min-width: bp.$bp-tablet) {
   .opening-card { --opening-width: 112px; }
   .opening-hand.opening-fan .opening-card { margin-inline: -8px; }
-  .opening-new { font-size: 12px; padding: 1px 8px; }
+  .opening-new { font-size: 0.75rem; padding: 1px 8px; }
 }
 @media (min-width: bp.$bp-desktop) {
   .opening-card { --opening-width: 140px; }
