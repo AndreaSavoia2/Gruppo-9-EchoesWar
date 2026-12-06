@@ -127,7 +127,7 @@
   padding-top: 12px;
 }
 /* Up to 5 cards: in a fan, slightly overlapping and rotated */
-.opening-hand.opening-fan { flex-wrap: nowrap; gap: 0; padding-bottom: 24px; } /* room for the edge cards, that drop lower */
+.opening-hand.opening-fan { flex-wrap: nowrap; gap: 0; padding-bottom: sp.$space-md; } /* room for the edge cards, that drop lower */
 .opening-hand.opening-fan .opening-card { margin-inline: -4px; }
 .opening-hand.opening-fan .opening-card {
   /* --opening-pos = position in the fan (-2 … 2), --opening-y = how far it drops (edges lower) */
@@ -298,7 +298,7 @@
 }
 
 /* Mobile summary: all the cards found, small, 3 per row */
-.opening-summary { justify-content: flex-start; padding-top: 32px; }
+.opening-summary { justify-content: flex-start; padding-top: sp.$space-lg; }
 .opening-summary-title {
   font-family: t.$font-title;
   font-size: t.$font-size-h2;
@@ -308,7 +308,7 @@
 .opening-summary-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
+  gap: sp.$space-xs;
   width: min(100%, 22rem);
   padding: 0;
   list-style: none;
@@ -325,9 +325,9 @@
 
 /* Short screens (small phones, phone turned sideways): less space, smaller cards */
 @media (max-height: 40em) {
-  .opening-stage { gap: 8px; padding: 12px 16px 16px; }
+  .opening-stage { gap: sp.$space-2xs; padding: sp.$space-xs sp.$space-sm sp.$space-sm; }
   .opening-announcement { min-height: 0; }
-  .opening-card { --opening-width: 84px; }
+  .opening-card { --opening-width: 5.25rem; } /* 84px */
 }
 
 /* Whoever asked for "reduce motion": no flying and shaking, only fades */
