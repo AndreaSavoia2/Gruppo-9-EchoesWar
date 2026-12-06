@@ -56,7 +56,7 @@
   width: 12.5rem; // 200px
   border-radius: 0.75rem;
   object-fit: cover;
-  box-shadow: 0 8px 28px rgba(184,138,66,0.45);
+  box-shadow: 0 8px 28px rgba(c.$color-border, 0.45);
 
   &--no-available-items {
     opacity: 40%;

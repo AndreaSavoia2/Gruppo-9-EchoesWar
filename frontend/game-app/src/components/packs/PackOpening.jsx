@@ -69,6 +69,21 @@ export default function PackOpening({ packs, summary, onDone, onBack }) {
   const dragRef = useRef(null)
   const packRef = useRef(null)
   const handRef = useRef(null)
+  const timersRef = useRef([]) // ids of the timers still running
+  const [flippingAll, setFlippingAll] = useState(false) // "Gira tutte" already pressed
+
+  /**
+   * setTimeout that is cancelled when the opening closes:
+   * a timer must never change the state of a component that is no longer on screen.
+   * @param {Function} action
+   * @param {number} ms
+   * @returns {void}
+   */
+  function later(action, ms) {
+    timersRef.current.push(setTimeout(action, ms))
+  }
+  // Cleanup: when the component leaves the screen, all the timers still running are cancelled
+  useEffect(() => () => timersRef.current.forEach(clearTimeout), [])
 
   const mobile = useIsMobile()
   const [current, setCurrent] = useState(0) // mobile: the card shown
@@ -100,8 +115,8 @@ export default function PackOpening({ packs, summary, onDone, onBack }) {
     setPhase('opening')
     setHint('')
     const reduced = reducedMotion()
-    setTimeout(() => setOpen(true), reduced ? 0 : SHAKE_MS)
-    setTimeout(() => setPhase('cards'), reduced ? 150 : SHAKE_MS + TEAR_MS)
+    later(() => setOpen(true), reduced ? 0 : SHAKE_MS)
+    later(() => setPhase('cards'), reduced ? 150 : SHAKE_MS + TEAR_MS)
   }
 
   // ---- Tearing with the finger or the mouse ----
@@ -151,21 +166,27 @@ export default function PackOpening({ packs, summary, onDone, onBack }) {
     if (flippedSet.has(i)) return
     setFlippedSet((before) => new Set(before).add(i))
     if (cardList[i].rarity === 'Leggendaria') {
-      setAnnouncement('Leggendaria!')
+      setAnnouncement(t('packOpening.legendary'))
       setShaking(true)
-      setTimeout(() => setShaking(false), 400)
+      later(() => setShaking(false), 400)
     }
   }
 
-  /** Flips the remaining cards, one after the other. */
+  /** Flips the remaining cards, one after the other. Only once: the button is then disabled. */
   function flipAll() {
+    if (flippingAll) return
+    setFlippingAll(true)
     cardList.forEach((_, i) => {
-      if (!flippedSet.has(i)) setTimeout(() => flip(i), i * 220)
+      if (!flippedSet.has(i)) later(() => flip(i), i * 220)
     })
   }
 
   /** Brings the next pack, closed: the player has to tear it open too. */
   function nextPack() {
+    // The timers of the previous pack (e.g. "Gira tutte") must not flip the cards of the new one
+    timersRef.current.forEach(clearTimeout)
+    timersRef.current = []
+    setFlippingAll(false)
     setPackIndex(packIndex + 1)
     setPhase('closed')
     setOpen(false)
@@ -340,7 +361,7 @@ export default function PackOpening({ packs, summary, onDone, onBack }) {
           {phase === 'cards' && !mobile && !allFlipped && (
             <>
               <p className="opening-pill">{t('packOpening.tapACardTo')}</p>
-              <button type="button" className="opening-button" onClick={flipAll}>{t('packOpening.flipAll')}</button>
+              <button type="button" className="opening-button" onClick={flipAll} disabled={flippingAll}>{t('packOpening.flipAll')}</button>
             </>
           )}
           {/* Desktop: one pack only → the buttons at the end; more packs → next pack, then the summary page */}
