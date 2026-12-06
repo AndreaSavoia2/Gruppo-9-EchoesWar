@@ -57,12 +57,13 @@ export default function Match() {
   const inProgress = match?.status === 'in_progress'
   const finished = match?.status === 'finished'
 
-  // While the match is in progress, ask for the status every 2 seconds
+  // While the match is in progress, ask for the status every 2 seconds.
+  // After a network error it tries again too (error is a new object every time, so the effect runs again).
   useEffect(() => {
     if (!inProgress) return
     const timer = setTimeout(load, WAIT_MS)
     return () => clearTimeout(timer) // stops the timer if the page closes
-  }, [match, inProgress])
+  }, [match, inProgress, error])
 
   // New match and ready → off we go with the animated battle.
   // replace = the matchmaking page does not stay in the browser history
