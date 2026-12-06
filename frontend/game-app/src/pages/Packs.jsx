@@ -103,7 +103,7 @@ export default function Packs() {
             {availableItems > 1 && (
               <div className="packs__amount" role="group" aria-label={t('packs.howMany')}>
                 <button type="button" className="packs__amount-button" onClick={() => setAmount(chosen - 1)} disabled={chosen <= 1 || sending.inProgress} aria-label={t('packs.fewer')}>−</button>
-                <output className="packs__amount-value" aria-live="polite">{chosen}</output>
+                <output className="packs__amount-value">{chosen}</output>
                 <button type="button" className="packs__amount-button" onClick={() => setAmount(chosen + 1)} disabled={chosen >= availableItems || sending.inProgress} aria-label={t('packs.more')}>+</button>
               </div>
             )}

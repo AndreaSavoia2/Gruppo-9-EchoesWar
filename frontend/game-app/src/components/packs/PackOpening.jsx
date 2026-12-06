@@ -369,8 +369,16 @@ export default function PackOpening({ packs, summary, notice = '', onDone, onBac
           )
         )}
 
+        {/* Messages for the screen reader: only the hint of the closed pack (it changes after a short drag)
+            and the sentence of the pack when all its cards are flipped. Not on the whole controls box:
+            on mobile it would read all its texts again at every card. */}
+        <p className="visually-hidden" aria-live="polite">
+          {phase === 'closed' && hint ? t(hint) : ''}
+          {phase === 'cards' && allFlipped ? packSummary : ''}
+        </p>
+
         {/* Hints and controls at the bottom */}
-        <div ref={controlsRef} className="opening-controls" aria-live="polite">
+        <div ref={controlsRef} className="opening-controls">
           {phase === 'closed' && hint && <p className="opening-pill">{t(hint)}</p>}
           {/* Mobile: flip the card, then the next one; "Salta" goes straight to the summary */}
           {phase === 'cards' && mobile && !flippedSet.has(current) && (
