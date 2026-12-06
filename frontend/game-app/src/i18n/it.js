@@ -118,8 +118,6 @@ export default {
   'verify.invalidSubtitle': 'Scrivi la tua email: ti mandiamo un link nuovo per attivare il profilo.',
   'verify.invalid': 'Il link non è valido, è scaduto o è già stato usato.',
   'verify.noToken': 'Link incompleto: apri di nuovo il link dall’email oppure chiedine uno nuovo.',
-  'verify.expiredTitle': 'Link scaduto',
-  'verify.expired': 'Il link di conferma è scaduto: vale 24 ore e si può usare una volta sola.',
   'verify.submit': 'Invia un nuovo link',
   'reset.kicker': 'Nuova password',
   'reset.title': 'Imposta la password',

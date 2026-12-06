@@ -59,9 +59,6 @@ export default function App() {
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/verify-email" element={<VerifyEmail />} />
-        {/* The backend sends the user here after checking the link of the email */}
-        <Route path="/verify-email/success" element={<VerifyEmail result="success" />} />
-        <Route path="/verify-email/expired" element={<VerifyEmail result="expired" />} />
         {/* "/*" = any other address: it goes to the logged part of the app */}
         <Route path="/*" element={<LoggedApp />} />
       </Routes>
