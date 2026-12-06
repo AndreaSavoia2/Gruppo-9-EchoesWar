@@ -14,7 +14,9 @@
   position: fixed;
   inset: 0;
   z-index: 50;
-  overflow-y: auto;
+  overflow-x: hidden; /* the light rays are wider than a phone: no sideways scroll */
+  overflow-y: auto; /* only if the content really does not fit (e.g. summary of many cards) */
+  overscroll-behavior: contain; /* the scroll never goes on to the page underneath */
   color: c.$color-bg-primary;
   /* Sky and magic circle: the circle on the ground ends up under the pack.
      Only a light shadow on the edges, because the image is already bright. */
@@ -34,6 +36,7 @@
   gap: 18px;
   padding: 24px 16px 40px;
   isolation: isolate;
+  overflow: hidden; /* the light rays stay inside: they do not make the screen scroll */
 }
 
 /* Texts on a dark pill: readable on the bright sky too */
@@ -55,7 +58,7 @@
 .opening-pack {
   position: relative;
   width: 200px;
-  max-width: 60vw;
+  max-width: min(60vw, 38dvh); /* fits in the height too (phone turned sideways) */
   aspect-ratio: 400 / 533;
   padding: 0;
   border: 0;
@@ -124,7 +127,7 @@
   padding-top: 12px;
 }
 /* Up to 5 cards: in a fan, slightly overlapping and rotated */
-.opening-hand.opening-fan { flex-wrap: nowrap; gap: 0; }
+.opening-hand.opening-fan { flex-wrap: nowrap; gap: 0; padding-bottom: sp.$space-md; } /* room for the edge cards, that drop lower */
 .opening-hand.opening-fan .opening-card { margin-inline: -4px; }
 .opening-hand.opening-fan .opening-card {
   /* --opening-pos = position in the fan (-2 … 2), --opening-y = how far it drops (edges lower) */
@@ -274,6 +277,57 @@
 @media (min-width: bp.$bp-desktop) {
   .opening-card { --opening-width: 140px; }
   .opening-pack { width: 230px; }
+}
+
+/* Mobile: ONE big card at a time (it wins over the small sizes above).
+   The stage is as high as the screen; the card takes the space left
+   by the pills and the buttons (100cqh = the height of .opening-hand-single),
+   so it never makes the screen scroll, whatever the screen size. */
+.opening-stage.opening-fit { height: 100%; }
+.opening-hand.opening-hand-single {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  padding-top: 0;
+  align-items: center;
+  container-type: size;
+}
+.opening-card.opening-single {
+  /* height = width × 1.4, so width = height × 0.714 */
+  --opening-width: min(78vw, 22rem, 100cqh * 0.714);
+}
+
+/* Mobile summary: all the cards found, small, 3 per row */
+.opening-summary { justify-content: flex-start; padding-top: sp.$space-lg; }
+.opening-summary-title {
+  font-family: t.$font-title;
+  font-size: t.$font-size-h2;
+  text-align: center;
+  text-shadow: 0 2px 6px rgb(0 0 0 / 0.6);
+}
+.opening-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: sp.$space-xs;
+  width: min(100%, 22rem);
+  padding: 0;
+  list-style: none;
+}
+.opening-summary-card {
+  position: relative;
+  aspect-ratio: 750 / 1050;
+}
+
+/* Desktop (after more packs): 5 cards per row */
+@media (min-width: bp.$bp-desktop) {
+  .opening-summary-grid { grid-template-columns: repeat(5, 1fr); width: min(100%, 50rem); }
+}
+
+/* Short screens (small phones, phone turned sideways): less space, smaller cards */
+@media (max-height: 40em) {
+  .opening-stage { gap: sp.$space-2xs; padding: sp.$space-xs sp.$space-sm sp.$space-sm; }
+  .opening-announcement { min-height: 0; }
+  .opening-card { --opening-width: 5.25rem; } /* 84px */
 }
 
 /* Whoever asked for "reduce motion": no flying and shaking, only fades */

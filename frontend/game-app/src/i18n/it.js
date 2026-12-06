@@ -263,6 +263,16 @@ export default {
   'packOpening.flipAll': 'Gira tutte',
   'packOpening.legendary': 'Leggendaria!',
   'packOpening.seeTheCards': 'Vedi le carte',
+  'packOpening.tapTheCard': 'Tocca la carta per girarla',
+  'packOpening.cardOf': 'Carta {value} di {total}',
+  'packOpening.nextCard': 'Carta successiva',
+  'packOpening.seeSummary': 'Vedi il resoconto',
+  'packOpening.skip': 'Salta al resoconto',
+  'packOpening.summaryTitle': 'Hai trovato {count} carte',
+  'packOpening.backToPacks': 'Torna alle buste',
+  'packOpening.packOf': 'Busta {value} di {total}',
+  'packOpening.nextPack': 'Busta successiva',
+  'packOpening.skipPack': 'Salta alla busta successiva',
 
   // fieldCard
 
@@ -587,7 +597,11 @@ export default {
   'packs.packs': 'buste',
   'packs.opening': 'Apertura…',
   'packs.openPack': 'Apri busta',
-  'packs.openAll': 'Apri tutte ({availableItems})',
+  'packs.openPacks': 'Apri {value} buste',
+  'packs.chooseAll': 'Scegli tutte ({availableItems})',
+  'packs.howMany': 'Quante buste aprire',
+  'packs.fewer': 'Una busta in meno',
+  'packs.more': 'Una busta in più',
 
   // profile
   'profile.profile': 'Profilo',
