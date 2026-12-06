@@ -114,8 +114,9 @@ export default function VerifyEmail() {
           </Link>
           {secondsLeft !== null && (
             <>
-              {/* aria-live: the screen reader announces the countdown */}
-              <p aria-live="polite" className="auth-form__note">
+              {/* No aria-live: the text changes every second and the screen reader
+                  would read it every time. The title "Profilo attivato" is enough. */}
+              <p className="auth-form__note">
                 {t('verify.redirect', { seconds: secondsLeft })}
               </p>
               <button type="button" onClick={() => setSecondsLeft(null)} className="auth-form__secondary">
