@@ -10,7 +10,8 @@
 @use "../../../shared/styles/colors" as c;
 @use "../../../shared/styles/breakpoints" as bp;
 @use "../../../shared/styles/spacing" as s;
-@use "../../../shared/styles/typography" as t;
+@use "../../../shared/styles/typography-vars" as t;
+@use "cards";
 
 $close-size: 2.75rem; // 44px: area cliccabile minima
 $close-bar-length: 1.25rem; // 20px: lunghezza dei due trattini della "x"
@@ -90,7 +91,7 @@ main > dialog#card-detail {
     margin-inline: auto;
 
     .card {
-      font-size: calc(100cqw / 46.875);
+      font-size: calc(100cqw / #{cards.$card-width-em});
     }
   }
 
@@ -112,14 +113,14 @@ main > dialog#card-detail {
       grid-template-columns: auto 1fr;
       gap: s.$space-3xs s.$space-sm;
       margin: 0;
+    }
 
-      > dt {
-        font-weight: t.$font-weight-semibold;
-      }
+    > dl > dt {
+      font-weight: t.$font-weight-semibold;
+    }
 
-      > dd {
-        margin: 0;
-      }
+    > dl > dd {
+      margin: 0;
     }
 
     // descrizione delle carte senza effetto: corsivo, come sulla carta

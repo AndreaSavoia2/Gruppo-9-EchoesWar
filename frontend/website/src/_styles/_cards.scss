@@ -12,18 +12,12 @@
 @use "../../../shared/styles/breakpoints" as bp;
 @use "../../../shared/styles/spacing" as s;
 @use "../../../shared/styles/buttons" as b;
-@use "../../../shared/styles/typography" as t;
+@use "../../../shared/styles/typography-vars" as t;
 @use "page-layout" as l;
 
 // Misure di riferimento della carta
 $ref-width: 750;
 $ref-height: 1050;
-
-// Font usati solo dentro la carta (i @font-face sono in shared/styles/_fonts.scss);
-// il ripiego è Georgia finché i file non sono caricati
-$font-card-name: "Cormorant Garamond", Georgia, "Times New Roman", serif;
-$font-card-text: "EB Garamond", Georgia, "Times New Roman", serif;
-$font-card-number: "Playfair Display", Georgia, "Times New Roman", serif;
 
 // Colore dei numeri (costo, ATK, DEF) e delle scritte sulla fascia: crema della palette.
 // Se il contrasto sul colore dell'Eco non bastasse, i numeri passano al bianco #fff.
@@ -80,9 +74,9 @@ $text-shadow-color: color.change(c.$color-oblivion, $alpha: 0.67);
 // numeri grandi (costo, ATK, DEF): Playfair Display nero 900, fissi (non si riducono)
 %big-number {
   @extend %centered-text;
-  font-family: $font-card-number;
+  font-family: t.$font-card-number;
   font-size: ref-em(88);
-  font-weight: 900;
+  font-weight: t.$font-weight-black;
   line-height: 1;
   font-variant-numeric: tabular-nums;
   color: $light-text;
@@ -113,7 +107,7 @@ $text-shadow-color: color.change(c.$color-oblivion, $alpha: 0.67);
   isolation: isolate;
   width: ref-em($ref-width);
   aspect-ratio: #{$ref-width} / #{$ref-height};
-  font-family: $font-card-text;
+  font-family: t.$font-card-text;
   // i testi sulla pergamena e il nome ereditano questo colore (scuro: sono sul chiaro)
   color: c.$color-text-primary;
   user-select: none;
@@ -153,7 +147,7 @@ $text-shadow-color: color.change(c.$color-oblivion, $alpha: 0.67);
         c.$color-text-secondary,
         c.$color-text-primary 80%
       );
-      font-family: $font-card-name;
+      font-family: t.$font-card-name;
       font-size: ref-em(26);
       font-weight: t.$font-weight-bold;
       letter-spacing: 0.2em;
@@ -213,7 +207,7 @@ $text-shadow-color: color.change(c.$color-oblivion, $alpha: 0.67);
   &__name {
     @include place(190, 43, 640, 105);
     @extend %centered-text;
-    font-family: $font-card-name;
+    font-family: t.$font-card-name;
     font-size: ref-em(40);
     font-weight: t.$font-weight-bold;
     white-space: nowrap;

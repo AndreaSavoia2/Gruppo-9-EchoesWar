@@ -77,6 +77,29 @@ export default defineConfig({
     },
   },
 
+  // SERVER DI SVILUPPO (npm run dev): porta fissa 3000.
+  // Di default Vite userebbe 5173, ma quella porta è della game-app React:
+  // i link "Accedi" del sito puntano a http://localhost:5173/login, quindi
+  // le due app non potrebbero girare insieme. Il sito sta su 3000, che è già
+  // tra gli indirizzi accettati dal CORS del backend (serve per il catalogo
+  // della pagina Carte).
+  server: {
+    port: 3000,
+
+    // STRICT PORT: se la 3000 è occupata Vite si ferma con un errore invece di
+    // scegliere un'altra porta in silenzio. Con una porta diversa il CORS del
+    // backend bloccherebbe il catalogo e non sapremmo perché.
+    strictPort: true,
+  },
+
+  // PREVIEW (npm run preview): mostra il sito già costruito (dist/).
+  // Stessa porta e stessa regola del server di sviluppo, così l'indirizzo
+  // del sito è sempre lo stesso e resta valido per il CORS.
+  preview: {
+    port: 3000,
+    strictPort: true,
+  },
+
   // PLUGIN: capacità in più per Vite.
   plugins: [
     injectHTML(), // abilita <load src="partials/..." /> nelle pagine

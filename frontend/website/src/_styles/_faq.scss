@@ -8,7 +8,7 @@
 @use "../../../shared/styles/colors" as c;
 @use "../../../shared/styles/spacing" as s;
 @use "../../../shared/styles/breakpoints" as bp;
-@use "../../../shared/styles/typography" as t;
+@use "../../../shared/styles/typography-vars" as t;
 
 // Frecce dell'accordion (file in public/images/icons, dal Figma)
 $icon-chevron-down: url("/images/icons/icon-chevron-down.svg");
