@@ -113,14 +113,14 @@ main > dialog#card-detail {
       grid-template-columns: auto 1fr;
       gap: s.$space-3xs s.$space-sm;
       margin: 0;
+    }
 
-      > dt {
-        font-weight: t.$font-weight-semibold;
-      }
+    > dl > dt {
+      font-weight: t.$font-weight-semibold;
+    }
 
-      > dd {
-        margin: 0;
-      }
+    > dl > dd {
+      margin: 0;
     }
 
     // descrizione delle carte senza effetto: corsivo, come sulla carta
