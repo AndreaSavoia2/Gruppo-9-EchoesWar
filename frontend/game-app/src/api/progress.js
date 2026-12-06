@@ -1,10 +1,9 @@
 import { apiGet } from './client'
 import { capitalize, readableDate } from '../utils/text'
 import { translate } from '../i18n/translate'
-import { chosenLanguage } from '../utils/language'
+import { localized } from '../utils/language'
 
-// The backend sends the missions in Italian and English: we use the chosen language
-const english = () => chosenLanguage().code === 'en'
+// The backend sends the missions in Italian and English: localized() picks the chosen language
 
 /**
  * Echo Trials (missions), in the format of the Trials page.
@@ -17,8 +16,8 @@ export async function getTrials() {
   const missions = (await apiGet('/private/missions')) ?? []
   const trials = missions.map((m) => ({
     id: m.id,
-    title: english() ? m.nameEn ?? m.nameIt : m.nameIt,
-    description: english() ? m.descriptionEn ?? m.descriptionIt : m.descriptionIt,
+    title: localized(m.nameIt, m.nameEn),
+    description: localized(m.descriptionIt, m.descriptionEn),
     reward: translate('api.credits', { count: m.rewardCredits }),
     progress: Math.min(m.progress, m.targetProgress),
     total: m.targetProgress,

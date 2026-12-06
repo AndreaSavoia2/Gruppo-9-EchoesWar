@@ -20,13 +20,12 @@ export function LanguageProvider({ children }) {
   const [language, setLanguage] = useState(chosenLanguage().code)
 
   /**
-   * Changes the language: saves it in the browser and redraws the pages.
+   * Changes the language: saves it in the browser and redraws the pages, without reloading.
    * @param {string} code - "it" or "en"
    * @returns {void}
    */
   function changeLanguage(code) {
-    saveLanguage(code)
-    setLanguage(code)
+    if (saveLanguage(code)) setLanguage(chosenLanguage().code) // only "it" or "en"
   }
 
   /**

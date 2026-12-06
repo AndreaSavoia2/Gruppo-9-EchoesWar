@@ -1,7 +1,7 @@
 import { apiGet, apiPost } from './client'
 import { getPacks } from './packs'
 import { translate } from '../i18n/translate'
-import { chosenLanguage } from '../utils/language'
+import { localized } from '../utils/language'
 
 // STILL MISSING IN THE BACKEND: the price is not in the pack list.
 // In the database the "Pacchetto Base" (basic pack) costs 300 credits: we use it until the backend sends it.
@@ -16,13 +16,12 @@ const TEMPORARY_PRICE = 300
  */
 export async function getShop() {
   const [bundles, packs] = await Promise.all([apiGet('/private/packs'), getPacks()])
-  const english = chosenLanguage().code === 'en'
   return {
     products: (bundles ?? []).map((p) => ({
       id: p.id,
-      name: english ? (p.nameEn ?? p.nameIt) : p.nameIt,
+      name: localized(p.nameIt, p.nameEn),
       image: '/images/pack.png',
-      description: english ? (p.descriptionEn ?? p.descriptionIt) : p.descriptionIt,
+      description: localized(p.descriptionIt, p.descriptionEn),
       detail: null,
       price: p.priceCredits ?? TEMPORARY_PRICE,
     })),
