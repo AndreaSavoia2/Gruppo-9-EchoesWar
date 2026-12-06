@@ -8,7 +8,6 @@ import { authErrorText, resetPassword } from '../api/auth'
 import { useLanguage } from '../i18n/LanguageContext'
 import '../components/AuthForm.scss'
 
-
 /**
  * /reset-password?token=... · Sets a new password (opened from the link in the email).
  * Same style as the "Password dimenticata" page.

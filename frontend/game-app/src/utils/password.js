@@ -7,7 +7,7 @@ export const MAX_PASSWORD_BYTES = 72 // bcrypt limit used by the backend (UTF-8 
 
 /**
  * Number of characters, counting an emoji or a rare letter as ONE (like the backend).
- *   characters('ciao') → 4   
+ *   characters('ciao') → 4
  * @param {string} password
  * @returns {number}
  */
