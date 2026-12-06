@@ -17,7 +17,7 @@
 
 .friend-picker__input {
   min-height: 3rem; // 48px
-  border-radius: 14px;
+  border-radius: sp.$radius-md;
   border: 1.5px solid c.$color-text-primary;
   background-color: c.$color-bg-primary;
   padding-inline: 0.875rem; // 14px

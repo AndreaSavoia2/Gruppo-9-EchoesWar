@@ -69,16 +69,6 @@ export function timeLeft(isoDate, withMinutes = false) {
 }
 
 /**
- * Short date (in the chosen language): "3 novembre"
- *
- * @param {string} isoDate
- * @returns {string}
- */
-export function shortDate(isoDate) {
-  return new Date(isoDate).toLocaleDateString(currentLocale(), { day: 'numeric', month: 'long' })
-}
-
-/**
  * How long ago, for the requests (in the chosen language): "adesso" · "2 min fa" · "1 ora fa" · "5 ore fa" · then like timeAgo ("ieri"...)
  *
  * @param {string} isoDate

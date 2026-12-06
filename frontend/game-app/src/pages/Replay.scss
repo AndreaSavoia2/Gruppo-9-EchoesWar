@@ -224,7 +224,7 @@
   font-family: t.$font-title;
   font-size: 2.5rem; // 40px
   color: c.$color-error;
-  text-shadow: 0 0 2px #fff9f0,0 0 2px #fff9f0;
+  text-shadow: 0 0 2px c.$color-bg-primary, 0 0 2px c.$color-bg-primary;
 }
 
 .replay__control {
