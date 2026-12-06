@@ -44,12 +44,16 @@ export default function Packs() {
   const [sending, setSending] = useState({ inProgress: false, error: null })
   const [amount, setAmount] = useState(1) // how many packs to open together
 
-  /** Opens the packs and shows the animation. */
-  async function openPack(amount) {
+  /**
+   * Opens the packs and shows the animation.
+   * @param {number} count - how many packs (the "chosen" value: the amount state limited to the packs owned)
+   * @returns {Promise<void>}
+   */
+  async function openPack(count) {
     setSending({ inProgress: true, error: null })
     try {
-      const result = await openPacks(amount)
-      setOpening({ ...result, amount })
+      const result = await openPacks(count)
+      setOpening({ ...result, amount: count })
       setSending({ inProgress: false, error: null })
       load() // refreshes the number of packs and the legendary
     } catch {
