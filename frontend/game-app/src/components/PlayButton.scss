@@ -1,12 +1,17 @@
 // Styles of PlayButton.jsx
-// The look (gradient, gold border, shadow, Cinzel, diamonds) comes from .gold-button
-// (styles/main.scss → gold-button mixin of shared). Here only what changes:
+// The look (gradient, gold border, shadow, Cinzel, diamonds) comes from the
+// gold-button mixin of shared, the same as the website. After it, only what changes:
 // a big box with the diamonds around "Gioca" and the explanation under it.
+@use "../../../shared/styles/buttons" as b;
 @use "../../../shared/styles/spacing" as sp;
 @use "../../../shared/styles/typography-vars" as t;
 @use "../../../shared/styles/breakpoints" as bp;
 
 .play-button {
+  // First the mixin, then our rules: in the CSS they come after the mixin
+  // (its media queries too), so they win without depending on the import order
+  @include b.gold-button;
+
   // Grid instead of a row: the diamonds of the mixin (::before and ::after)
   // stay next to "Gioca", the explanation goes on the line below
   //   ◆ GIOCA ◆

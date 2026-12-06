@@ -4,9 +4,8 @@ import './PlayButton.scss'
 
 /**
  * The PLAY button of the Home: goes to the game mode choice (/play).
- * A big box with the look of the gold button of the website: the .gold-button class
- * (styles/main.scss) uses the gold-button mixin of shared; PlayButton.scss makes it big
- * and puts the explanation under "Gioca".
+ * A big box with the look of the gold button of the website: PlayButton.scss uses
+ * the gold-button mixin of shared, makes it big and puts the explanation under "Gioca".
  *
  * @param {object} props - the component props
  * @param {string} [props.className='']
@@ -16,7 +15,7 @@ export default function PlayButton({ className = '' }) {
   const { t } = useLanguage()
   return (
     // The explanation is inside the link: the screen reader reads "Gioca, Scegli lo sfidante e il mazzo"
-    <Link to="/play" className={`gold-button play-button ${className}`}>
+    <Link to="/play" className={`play-button ${className}`}>
       <span className="play-button__label">{t('playButton.play')}</span>
       <span className="play-button__hint">{t('playButton.chooseTheOpponentAnd')}</span>
     </Link>
