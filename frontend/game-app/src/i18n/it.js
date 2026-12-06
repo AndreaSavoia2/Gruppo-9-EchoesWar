@@ -133,7 +133,6 @@ export default {
   'auth.offline': 'Server non raggiungibile: controlla che il backend sia acceso o riprova tra poco.',
   'auth.server': 'Errore del server ({status}): riprova più tardi.',
   'auth.config': 'App non configurata: manca VITE_API_URL nel file .env.',
-  // Website links (navbar of the Login and Register pages)
 
   // Values of the game shown on screen (rarities, Echoes, schools): see label()
   'value.Comune': 'Comune',
