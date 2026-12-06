@@ -30,14 +30,14 @@ $header-shadow:
 // ma senza larghezza massima, così l'header resta largo quanto lo schermo.
 // 20px / 32px / 48px
 @mixin side-padding {
-  padding-inline: 0.75rem; // 20px
+  padding-inline: s.$space-xs; // 12px
 
   @media (min-width: bp.$bp-tablet) {
-    padding-inline: 2rem; // 32px
+    padding-inline: s.$space-lg; // 32px
   }
 
   @media (min-width: bp.$bp-desktop) {
-    padding-inline: 3rem; // 48px
+    padding-inline: s.$space-xl; // 48px
   }
 }
 
