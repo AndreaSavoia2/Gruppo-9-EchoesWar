@@ -105,8 +105,13 @@
     <!-- gallery: all cards come from the catalogue (fetch); the JS fills the list with one <li> per card, and each card is built in layers (images + HTML text, accessible label on the card). The JS also handles the loading message, the error and .no-results when there are no cards -->
     <section aria-labelledby="gallery-title">
       <h2 id="gallery-title" class="visually-hidden">Card Gallery</h2>
+      <!-- messaggi per gli screen reader: i contenitori sono già nella pagina (vuoti) perché il cambio di testo venga annunciato; il JS scrive il caricamento in #cards-status e l'errore in #cards-error -->
+      <div id="cards-status" role="status"></div>
+      <div id="cards-error" role="alert"></div>
       <ul id="card-list"></ul>
-      <p class="no-results" role="status" hidden>No results found.</p>
+      <div role="status">
+        <p class="no-results" hidden>No results found.</p>
+      </div>
       <!-- pagination: 12 cards per page; the JS shows the nav only when there is more than one page and writes the status ("Page 1 of 5") in the <p> -->
       <nav id="pagination" aria-label="Pagination" hidden>
         <button type="button"><span class="visually-hidden">Previous</span></button>

@@ -58,7 +58,10 @@
     </form>
     <!-- numero di risultati: lo scrive il JS ("3 risultati"); vuoto finché non si cerca -->
     <p id="results-count" role="status"></p>
-    <p class="no-results" role="status" hidden>Nessun risultato trovato.</p>
+    <!-- il contenitore con role="status" è sempre nella pagina: quando il JS mostra il messaggio, lo screen reader lo annuncia -->
+    <div role="status">
+      <p class="no-results" hidden>Nessun risultato trovato.</p>
+    </div>
 
     <!-- termini raggruppati per lettera -->
     <section id="terms">

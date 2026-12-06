@@ -299,6 +299,20 @@ main > nav:last-child {
 }
 
 // ---------------------------------------------------------------
+// Regioni live (role="status" / role="alert"): Glossario e Carte.
+// Restano sempre nella pagina, anche vuote, perché gli screen reader
+// annuncino il testo quando cambia. Mai display: none (le toglierebbe
+// agli screen reader): da vuote escono solo dal flusso, così non
+// aggiungono il gap del contenitore. "Vuota" vale anche per quella che
+// contiene solo .no-results nascosto.
+// ---------------------------------------------------------------
+[role="status"]:empty,
+[role="alert"]:empty,
+[role="status"]:has(> .no-results[hidden]) {
+  position: absolute;
+}
+
+// ---------------------------------------------------------------
 // Nessun risultato: messaggio informativo (Glossario e Carte).
 // Il JS toglie "hidden" quando non c'è niente da mostrare; senza
 // :not([hidden]) il display: flex batterebbe l'attributo hidden.

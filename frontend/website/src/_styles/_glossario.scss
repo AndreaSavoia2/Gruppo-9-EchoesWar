@@ -70,16 +70,14 @@ main > form#search-form {
 }
 
 // ---------------------------------------------------------------
-// Numero di risultati ("3 risultati"): testo piccolo sotto il campo, nascosto finché è vuoto
+// Numero di risultati ("3 risultati"): testo piccolo sotto il campo.
+// Da vuoto non occupa spazio, ma resta per gli screen reader
+// (regola delle regioni live in _page-sections.scss)
 // ---------------------------------------------------------------
 main > p#results-count {
   @include l.content-width(l.$column-width);
   font-size: t.$font-size-caption;
   font-weight: t.$font-weight-medium;
-
-  &:empty {
-    display: none;
-  }
 }
 
 // ---------------------------------------------------------------

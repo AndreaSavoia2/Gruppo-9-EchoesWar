@@ -285,11 +285,13 @@ $text-shadow-color: color.change(c.$color-oblivion, $alpha: 0.67);
 }
 
 // ---------------------------------------------------------------
-// Messaggi di stato della pagina Carte (creati da _js/cards.js)
-// Caricamento: solo testo centrato. Errore (role="alert"): riquadro con i
-// colori di feedback e bottone "Riprova". Senza messaggio il contenitore è vuoto.
+// Messaggi della pagina Carte (contenitori nell'HTML, riempiti da _js/cards.js)
+// Caricamento (#cards-status): solo testo centrato. Errore (#cards-error): riquadro
+// con i colori di feedback e bottone "Riprova". Da vuoti non occupano spazio
+// (regola delle regioni live in _page-sections.scss).
 // ---------------------------------------------------------------
-#cards-status[role] {
+#cards-status,
+#cards-error {
   @include s.stack(md);
   // colonna stretta e centrata, con un margine ai lati anche sul mobile
   width: calc(100% - #{2 * s.$space-sm});
@@ -301,16 +303,17 @@ $text-shadow-color: color.change(c.$color-oblivion, $alpha: 0.67);
   p {
     margin: 0;
   }
+}
 
-  // errore: colori di feedback (contrasto testo/sfondo 12,5:1); il testo dice già
-  // cosa è successo, il colore da solo non porta informazione
-  &[role="alert"] {
-    @include s.card-padding;
-    border: 1px solid c.$color-error;
-    border-radius: s.$radius-md;
-    background-color: c.$color-error-bg;
-    color: c.$color-text-primary;
-  }
+// errore: colori di feedback (contrasto testo/sfondo 12,5:1); il testo dice già
+// cosa è successo, il colore da solo non porta informazione.
+// Solo con un messaggio dentro: da vuoto non deve comparire un riquadro senza testo
+#cards-error:not(:empty) {
+  @include s.card-padding;
+  border: 1px solid c.$color-error;
+  border-radius: s.$radius-md;
+  background-color: c.$color-error-bg;
+  color: c.$color-text-primary;
 
   button {
     @include b.gold-button;
