@@ -73,12 +73,12 @@ export function validaCarta(v) {
     ...testiObbligatori(v),
     attacco: numero(v.attacco, { min: 0, max: REGOLE.maxStat }),
     difesa: numero(v.difesa, { min: 0, max: REGOLE.maxStat }),
-    costo: numero(v.costo, { min: 0, max: REGOLE.maxStat }),
+    costo: numero(v.costo, { min: REGOLE.minCosto, max: REGOLE.maxCosto }),
     maxCopieMazzo: numero(v.maxCopieMazzo, { min: 1, max: REGOLE.maxCopieMazzo }),
     artFile: validaImmagine(v.artFile),
   };
   if (REGOLE.richiediSelect) {
-    for (const s of ['ecoId', 'scuolaId', 'tierId']) if (vuoto(v[s])) e[s] = 'Seleziona un’opzione.';
+    for (const s of ['ecoId', 'scuolaId', 'tierId', 'effettoId']) if (vuoto(v[s])) e[s] = 'Seleziona un’opzione.';
   }
   return soloErrori(e);
 }
@@ -111,6 +111,7 @@ export function validaPacchetto(v, { aggiorna = false } = {}) {
   const pr = soglia(v.percentualeRara);
   e.percentualeComune = pc;
   e.percentualeRara = pr;
+  if (!pr && !vuoto(v.percentualeRara) && v.percentualeRara < 1) e.percentualeRara = 'La percentuale delle rare deve essere almeno 1.';
   if (!pc && !pr && !vuoto(v.percentualeComune) && !vuoto(v.percentualeRara)) {
     if (REGOLE.comuneNonMaggioreDiRara && v.percentualeComune > v.percentualeRara) {
       e.percentualeComune = 'La percentuale delle comuni non può essere maggiore di quella delle rare.';

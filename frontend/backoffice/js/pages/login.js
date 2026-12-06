@@ -23,7 +23,8 @@ form.addEventListener('submit', async (ev) => {
     await login(v.utente, v.password);
     window.location.href = 'carta.html';
   } catch (e) {
-    mostraAvviso('errore', e.status === 401 || e.status === 403 ? 'Credenziali non corrette.' : messaggioErrore(e));
+    mostraAvviso('errore', e.status === 401 ? 'Email o password non corrette.'
+      : e.status === 403 ? 'Questo utente non ha i permessi di amministratore.' : messaggioErrore(e));
   } finally {
     impostaCaricamento(bottone, false);
   }

@@ -1,15 +1,17 @@
 /**
  * @file Client HTTP verso il backend e gestione della sessione admin.
  */
-import { API_BASE_URL, ENDPOINTS, LOGIN, CAMPI, METODO_AGGIORNA, AUTENTICAZIONE } from './config.js';
+import { API_BASE_URL, ENDPOINTS, LOGIN, CAMPI, METODO_AGGIORNA, RUOLO_ADMIN } from './config.js';
 
 const CHIAVE_TOKEN = 'backoffice_token';
 const CHIAVE_SCADUTA = 'backoffice_sessione_scaduta';
-const CHIAVE_CREDENZIALI = 'backoffice_credenziali';
 let rinnovoInCorso = null;
 
 /** Campi del form che sono id numerici (select) e vanno inviati come numeri. */
-const INTERI = new Set(['ecoId', 'scuolaId', 'tierId']);
+const INTERI = new Set(['ecoId', 'scuolaId', 'tierId', 'effettoId']);
+
+/** Descrizioni facoltative: se vuote si inviano come null (il server le accetta nulle). */
+const FACOLTATIVI = new Set(['descrizioneIt', 'descrizioneEn']);
 
 /** Errore restituito dal backend (o dalla rete, con status 0). */
 export class ApiError extends Error {
@@ -32,12 +34,18 @@ export function getToken() {
 }
 
 /**
- * Cancella la sessione e torna al login.
+ * Chiude la sessione (anche sul server, senza aspettare la risposta) e torna al login.
  * @param {boolean} [scaduta] true se il server ha rifiutato il token (il token dura 15 minuti).
  */
 export function esci(scaduta = false) {
+  const token = getToken();
+  if (token) {
+    // Revoca il refresh token sul server. keepalive: la richiesta parte anche se la pagina cambia.
+    fetch(API_BASE_URL + ENDPOINTS.logout, {
+      method: 'POST', headers: { Authorization: `Bearer ${token}` }, credentials: 'include', keepalive: true,
+    }).catch(() => {});
+  }
   sessionStorage.removeItem(CHIAVE_TOKEN);
-  sessionStorage.removeItem(CHIAVE_CREDENZIALI);
   if (scaduta) sessionStorage.setItem(CHIAVE_SCADUTA, '1');
   window.location.href = 'index.html';
 }
@@ -55,19 +63,21 @@ export function richiediAccesso() {
 }
 
 /**
- * Chiamata generica al backend.
- * @param {string} percorso Percorso dell'endpoint.
- * @param {{metodo?: string, corpo?: object|FormData, auth?: boolean}} [opzioni] Un FormData viene inviato come multipart.
- * @returns {Promise<any>} Contenuto di `data` nella busta ResponseApi (null se vuoto).
- * @throws {ApiError}
+ * Rinnova l'access token (dura 15 minuti) con il cookie di refresh che il server ha impostato al login.
+ * Il refresh è protetto da CSRF: si chiede prima il token a /auth/csrf e lo si rimanda nell'header.
+ * Così la password non viene mai conservata nel browser.
+ * @returns {Promise<boolean>} true se il rinnovo è riuscito.
  */
 async function rinnovaSessione() {
-  const salvate = sessionStorage.getItem(CHIAVE_CREDENZIALI);
-  if (!salvate) return false;
   rinnovoInCorso ??= (async () => {
     try {
-      const { utente, password } = JSON.parse(salvate);
-      await login(utente, password);
+      const csrf = await richiesta(ENDPOINTS.csrf, { auth: false, cookie: true });
+      const dati = await richiesta(ENDPOINTS.refresh, {
+        metodo: 'POST', auth: false, cookie: true,
+        headers: { [csrf?.headerName ?? 'X-XSRF-TOKEN']: csrf?.token ?? '' },
+      });
+      if (!dati?.[LOGIN.token]) return false;
+      sessionStorage.setItem(CHIAVE_TOKEN, dati[LOGIN.token]);
       return true;
     } catch {
       return false;
@@ -78,16 +88,24 @@ async function rinnovaSessione() {
   return rinnovoInCorso;
 }
 
-async function richiesta(percorso, { metodo = 'GET', corpo, auth = true } = {}, tentativoRinnovo = false) {
+/**
+ * Chiamata generica al backend.
+ * @param {string} percorso Percorso dell'endpoint.
+ * @param {{metodo?: string, corpo?: object|FormData, auth?: boolean, cookie?: boolean, headers?: object}} [opzioni]
+ *   `auth`: manda il Bearer token. `cookie`: invia/riceve i cookie (login, csrf, refresh). Un FormData viene inviato come multipart.
+ * @param {boolean} [tentativoRinnovo] true se è già il secondo tentativo dopo un rinnovo di sessione.
+ * @returns {Promise<any>} Contenuto di `data` nella busta ResponseApi (null se vuoto).
+ * @throws {ApiError}
+ */
+async function richiesta(percorso, { metodo = 'GET', corpo, auth = true, cookie = false, headers: extra = {} } = {}, tentativoRinnovo = false) {
   const multipart = corpo instanceof FormData; // il browser imposta da solo Content-Type con il boundary
-  const headers = multipart ? {} : { 'Content-Type': 'application/json' };
-  const cookie = AUTENTICAZIONE === 'cookie';
-  if (auth && !cookie && getToken()) headers.Authorization = `Bearer ${getToken()}`;
+  const headers = { ...(multipart || !corpo ? {} : { 'Content-Type': 'application/json' }), ...extra };
+  if (auth && getToken()) headers.Authorization = `Bearer ${getToken()}`;
   let risposta;
   try {
     risposta = await fetch(API_BASE_URL + percorso, {
       method: metodo, headers, body: multipart ? corpo : (corpo ? JSON.stringify(corpo) : undefined),
-      credentials: cookie ? 'include' : 'same-origin',
+      credentials: cookie ? 'include' : 'omit',
     });
   } catch {
     throw new ApiError(0, '');
@@ -96,7 +114,7 @@ async function richiesta(percorso, { metodo = 'GET', corpo, auth = true } = {}, 
   if (!risposta.ok) {
     if (risposta.status === 401 && auth) {
       if (!tentativoRinnovo && await rinnovaSessione()) {
-        return richiesta(percorso, { metodo, corpo, auth }, true);
+        return richiesta(percorso, { metodo, corpo, auth, cookie, headers: extra }, true);
       }
       esci(true);
     }
@@ -117,7 +135,8 @@ function costruisciPayload(mappa, valori) {
   for (const [interno, esterno] of Object.entries(mappa)) {
     const v = valori[interno];
     // Gli id delle select arrivano come stringa: il server si aspetta numeri.
-    payload[esterno] = INTERI.has(interno) && v !== '' && v !== null ? Number(v) : v;
+    if (INTERI.has(interno)) payload[esterno] = v !== '' && v !== null ? Number(v) : v;
+    else payload[esterno] = FACOLTATIVI.has(interno) && v === '' ? null : v;
   }
   return payload;
 }
@@ -143,23 +162,29 @@ async function tradotto(mappa, chiamata) {
 }
 
 /**
- * Login admin: salva il token in sessione.
+ * Login admin: salva il token in sessione e verifica che l'utente sia amministratore.
+ * Il server imposta anche il cookie di refresh (per questo la chiamata usa `cookie: true`).
  * @param {string} utente Email dell'admin.
  * @param {string} password
- * @throws {ApiError}
+ * @throws {ApiError} 401 credenziali errate; 403 utente senza il ruolo admin.
  */
 export async function login(utente, password) {
   const dati = await richiesta(ENDPOINTS.login, {
-    metodo: 'POST', auth: false, corpo: { [LOGIN.utente]: utente, [LOGIN.password]: password },
+    metodo: 'POST', auth: false, cookie: true, corpo: { [LOGIN.utente]: utente, [LOGIN.password]: password },
   });
-  // Con i cookie non c'è un token da leggere: salviamo solo un segnaposto di "sessione attiva".
-  sessionStorage.setItem(CHIAVE_TOKEN, dati?.[LOGIN.token] ?? (AUTENTICAZIONE === 'cookie' ? 'cookie' : ''));
-  sessionStorage.setItem(CHIAVE_CREDENZIALI, JSON.stringify({ utente, password }));
+  sessionStorage.setItem(CHIAVE_TOKEN, dati?.[LOGIN.token] ?? '');
+  try {
+    const io = await richiesta(ENDPOINTS.me);
+    if (io?.role !== RUOLO_ADMIN) throw new ApiError(403, 'Questo utente non è un amministratore.');
+  } catch (e) {
+    sessionStorage.removeItem(CHIAVE_TOKEN);
+    throw e;
+  }
 }
 
 /**
  * Legge una lista del backend.
- * @param {'eco'|'scuole'|'tier'|'pacchetti'} nome
+ * @param {'eco'|'scuole'|'tier'|'effetti'|'pacchetti'} nome
  * @returns {Promise<Array>}
  */
 export async function getLista(nome) {

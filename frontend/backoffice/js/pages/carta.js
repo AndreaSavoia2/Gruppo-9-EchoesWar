@@ -17,7 +17,7 @@ const live = attivaValidazioneLive(form, validaCarta);
 
 /** Carica Eco, Scuola e Tier dal backend. */
 async function caricaSelect() {
-  for (const [campo, lista] of [['ecoId', 'eco'], ['scuolaId', 'scuole'], ['tierId', 'tier']]) {
+  for (const [campo, lista] of [['ecoId', 'eco'], ['scuolaId', 'scuole'], ['tierId', 'tier'], ['effettoId', 'effetti']]) {
     try {
       popolaSelect(form.elements[campo], await getLista(lista));
     } catch (e) {

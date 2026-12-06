@@ -5,14 +5,23 @@
  */
 
 /** URL base delle API (Management-Service, porta 8080). */
-export const API_BASE_URL = 'http://localhost:8080';
+export const API_BASE_URL = '';
 
 /** Percorsi degli endpoint, presi dal controller del backend. */
 export const ENDPOINTS = {
   login: '/api/v1/auth/login',
+  /** GET: emette il token CSRF (serve solo per rinnovare la sessione). */
+  csrf: '/api/v1/auth/csrf',
+  /** POST: rinnova l'access token con il cookie di refresh + header CSRF. */
+  refresh: '/api/v1/auth/refresh',
+  /** POST: chiude la sessione sul server. */
+  logout: '/api/v1/auth/logout',
+  /** GET: utente corrente (campo `role`, es. ROLE_ADMIN). */
+  me: '/api/v1/auth/me',
   eco: '/api/v1/private/factions',
   scuole: '/api/v1/private/schools',
   tier: '/api/v1/private/tiers',
+  effetti: '/api/v1/private/effects',
   pacchetti: '/api/v1/private/packs',            // lista (GET): solo id, codice, nomi e descrizioni (senza regole)
   creaPacchetto: '/api/v1/private/packages',     // POST
   aggiornaPacchetto: '/api/v1/private/packages/pull-rules', // PUT, con packageId nel body
@@ -24,12 +33,11 @@ export const ENDPOINTS = {
 /** Campi del login e del token nella risposta (data.accessToken). */
 export const LOGIN = { utente: 'email', password: 'password', token: 'accessToken' };
 
-/**
- * Come il backend autentica le chiamate dopo il login. TODO-BE: scegliere.
- * 'bearer' = token JWT nell'header Authorization; 'cookie' = cookie di sessione.
- * @type {'bearer'|'cookie'}
- */
-export const AUTENTICAZIONE = 'bearer'; // confermato: JWT nell'header Authorization
+/** Il backend autentica con JWT nell'header `Authorization: Bearer <token>` (dura 15 minuti). */
+export const AUTENTICAZIONE = 'bearer';
+
+/** Ruolo che deve avere l'utente per usare il backoffice (campo `role` di /me). */
+export const RUOLO_ADMIN = 'ROLE_ADMIN';
 
 /** Metodo HTTP per aggiornare un pacchetto (crea una nuova versione delle regole). */
 export const METODO_AGGIORNA = 'PUT';
@@ -45,7 +53,7 @@ export const CAMPI = {
     attacco: 'attack', difesa: 'defense', costo: 'playCost',
     maxCopieMazzo: 'maxCopyDeck',
     // artUrl non si invia: l'illustrazione si carica con un file (vedi ENDPOINTS.immagineCarta)
-    ecoId: 'echoesId', scuolaId: 'schoolId', tierId: 'tierId',
+    ecoId: 'echoesId', scuolaId: 'schoolId', tierId: 'tierId', effettoId: 'effectId',
   },
   pacchetto: {
     nomeIt: 'nameIt', nomeEn: 'nameEn',
@@ -82,7 +90,9 @@ export const CODICE_CREATO = (r) => r?.code ?? r?.codice;
 /** Limiti e regole di validazione (devono coincidere con quelli del server). */
 export const REGOLE = {
   maxCopieMazzo: 3,
-  maxStat: 127,          // attacco, difesa e costo: 0-127 (tipo byte nel server)
+  maxStat: 127,          // attacco e difesa: 0-127 (tipo byte nel server)
+  minCosto: 1,           // costo di gioco: vincolo del database chk_cards_play_cost (BETWEEN 1 AND 10)
+  maxCosto: 10,
   maxCreditiPacchetto: 10000,
   maxNome: 150,
   maxDescrizione: 5000,
