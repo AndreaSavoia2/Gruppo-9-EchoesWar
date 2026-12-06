@@ -275,9 +275,10 @@ main > section {
 // Link utili a fine pagina (bottoni)
 // Dal Figma: sfondo sfumato dorato (qui più chiaro), bordo dorato, ombra, titolo in
 // Cinzel grassetto con due rombi decorativi ai lati.
+// Si riconoscono dalla posizione: sono l'ultimo elemento di <main>
+// (il testo dell'aria-label cambia tra IT ed EN).
 // ---------------------------------------------------------------
-main > nav[aria-label="Link utili"],
-main > nav[aria-label="Useful links"] {
+main > nav:last-child {
   @include l.content-width(l.$column-width);
 
   ul {
