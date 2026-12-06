@@ -314,7 +314,6 @@ export default {
   'cardDetail.collection': '‹ Collezione',
   'cardDetail.cannotLoadTheCard': 'Impossibile caricare la carta. Riprova più tardi.',
   'cardDetail.enlargeTheCard': 'Ingrandisci la carta {name}',
-  'cardDetail.copies': 'copie',
   'cardDetail.theCardToSee': 'la carta per vederla in grande',
   'cardDetail.tap': 'Tocca',
   'cardDetail.click': 'Clicca',
@@ -397,6 +396,11 @@ export default {
   'chooseRandomDeck.startTheMatch': 'Inizia la partita',
 
   // collection
+  // Page buttons under a list (Pagination.jsx)
+  'pagination.label': 'Pagine',
+  'pagination.previous': 'Pagina precedente',
+  'pagination.next': 'Pagina successiva',
+  'pagination.status': 'Pagina {page} di {pageCount}',
   'collection.collection': 'Collezione',
   'collection.cardsInYourCollection': '{total} carte nella tua collezione',
   'collection.closeTheMenu': 'Chiudi il menu',
