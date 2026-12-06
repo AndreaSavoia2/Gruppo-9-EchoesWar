@@ -3,7 +3,7 @@
 // (styles/main.scss → gold-button mixin of shared). Here only what changes:
 // a big box with the diamonds around "Gioca" and the explanation under it.
 @use "../../../shared/styles/spacing" as sp;
-@use "../styles/text" as t;
+@use "../../../shared/styles/typography-vars" as t;
 @use "../../../shared/styles/breakpoints" as bp;
 
 .play-button {
