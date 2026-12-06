@@ -870,6 +870,7 @@ export default {
   'newProposal.stepOffer': 'Scegli la carta da offrire',
   'newProposal.stepAsk': 'Scegli la carta che vuoi',
   'packs.openFailed': 'Non è stato possibile aprire la busta. Riprova.',
+  'packs.openedOnly': 'Buste aperte: {opened} su {amount}. Le altre sono ancora da aprire, riprova più tardi.',
   'shop.bought': 'Hai comprato: {name}. La trovi in Collezione › Buste.',
   'shop.buyFailed': 'Acquisto non riuscito. Riprova.',
   'profile.editDetailsHint': 'Nome utente, email e password',

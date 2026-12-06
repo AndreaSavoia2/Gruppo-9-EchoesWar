@@ -53,11 +53,13 @@ function useIsMobile() {
  *   its cards (rarity: "Comune" | "Rara" | "Leggendaria"; isNew: true if you did not have it)
  *   and its sentence like "3 comuni, 1 rara e 1 leggendaria."
  * @param {string} props.summary - the same sentence for all the packs together
+ * @param {string} [props.notice] - warning when not all the packs could be opened
+ *   (shown at the start, and again at the end next to the cards found)
  * @param {Function} props.onDone - called by the "Vedi le carte" button
  * @param {Function} props.onBack - called by the "Torna alle buste" button
  * @returns {JSX.Element}
  */
-export default function PackOpening({ packs, summary, onDone, onBack }) {
+export default function PackOpening({ packs, summary, notice = '', onDone, onBack }) {
   const { t, label } = useLanguage()
   const [phase, setPhase] = useState('closed') // 'closed' → 'opening' → 'cards' → 'summary' (mobile only)
   const [open, setOpen] = useState(false) // the strip at the top is flying away
@@ -270,6 +272,7 @@ export default function PackOpening({ packs, summary, onDone, onBack }) {
         <div className="opening-stage opening-summary">
           <h2 className="opening-summary-title">{t('packOpening.summaryTitle', { count: allCards.length })}</h2>
           {summary && <p className="opening-pill">{summary}</p>}
+          {notice && <p className="opening-pill" role="alert">{notice}</p>}
           <ul className="opening-summary-grid" aria-label={t('packOpening.cardsFound')}>
             {allCards.map((card, i) => (
               <li key={`${card.id ?? 'c'}-${i}`} className="opening-summary-card">
@@ -288,6 +291,11 @@ export default function PackOpening({ packs, summary, onDone, onBack }) {
     <div className="opening-screen" role="dialog" aria-modal="true" aria-label={t('packOpening.packOpening')}>
       <div className={`opening-stage ${shaking ? 'opening-tremble' : ''} ${phase === 'cards' && mobile ? 'opening-fit' : ''}`}>
         <div className={`opening-rays ${open ? 'opening-lit' : ''}`} />
+
+        {/* Not all the packs could be opened: the warning before the first pack, and at the end with one pack only */}
+        {notice && ((phase === 'closed' && packIndex === 0) || (!manyPacks && allFlipped)) && (
+          <p className="opening-pill" role="alert">{notice}</p>
+        )}
 
         {/* More packs: which one is being opened */}
         {manyPacks && (

@@ -49,7 +49,7 @@ export default function Packs() {
     setSending({ inProgress: true, error: null })
     try {
       const result = await openPacks(amount)
-      setOpening(result)
+      setOpening({ ...result, amount })
       setSending({ inProgress: false, error: null })
       load() // refreshes the number of packs and the legendary
     } catch {
@@ -122,6 +122,7 @@ export default function Packs() {
         <PackOpening
           packs={opening.packs}
           summary={opening.summary}
+          notice={opening.failed ? t('packs.openedOnly', { opened: opening.packs.length, amount: opening.amount }) : ''}
           onDone={() => navigate('/collection')}
           onBack={() => { setOpening(null); setAmount(1) }}
         />
