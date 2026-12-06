@@ -102,11 +102,11 @@
       </ul>
     </form>
 
-    <!-- galleria: le carte arrivano tutte dal catalogo (fetch); il JS riempie la lista con un <li> per carta, e la carta è composta a strati (immagini + testi in HTML, etichetta accessibile sulla carta). Il JS gestisce anche il messaggio di caricamento, l'errore e #no-results quando non ci sono carte -->
+    <!-- galleria: le carte arrivano tutte dal catalogo (fetch); il JS riempie la lista con un <li> per carta, e la carta è composta a strati (immagini + testi in HTML, etichetta accessibile sulla carta). Il JS gestisce anche il messaggio di caricamento, l'errore e .no-results quando non ci sono carte -->
     <section aria-labelledby="gallery-title">
       <h2 id="gallery-title" class="visually-hidden">Galleria delle Carte</h2>
       <ul id="card-list"></ul>
-      <p id="no-results" role="status" hidden>Nessuna carta da mostrare.</p>
+      <p class="no-results" role="status" hidden>Nessun risultato trovato.</p>
       <!-- paginazione: 12 carte per pagina; il JS mostra il nav solo se le pagine sono più di una e scrive lo stato ("Pagina 1 di 5") nel <p> -->
       <nav id="pagination" aria-label="Paginazione" hidden>
         <button type="button"><span class="visually-hidden">Precedente</span></button>

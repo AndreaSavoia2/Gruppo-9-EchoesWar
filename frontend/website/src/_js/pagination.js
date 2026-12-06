@@ -20,7 +20,7 @@ const STATUS_TEXT = {
  * Le carte fuori dalla pagina corrente restano nell'HTML ma con l'attributo hidden.
  * @param {HTMLElement} nav - il <nav id="pagination"> (bottone indietro, stato, bottone avanti)
  * @param {import('./filters.js').CardItem[]} items - tutte le carte con il loro <li>
- * @param {HTMLElement} noResults - il messaggio #no-results
+ * @param {HTMLElement} noResults - il messaggio .no-results
  * @param {HTMLElement} list - la lista #card-list (serve per tornare in cima al cambio pagina)
  * @returns {{update: function(import('./filters.js').CardItem[]): void}} update riparte dalla
  *   prima pagina con le carte da mostrare (tutte, oppure quelle scelte dai filtri)
@@ -56,7 +56,7 @@ export function setupPagination(nav, items, noResults, list) {
       item.element.hidden = !pageItems.has(item);
     }
 
-    // nessuna carta (per esempio filtri troppo stretti): messaggio #no-results
+    // nessuna carta (per esempio filtri troppo stretti): messaggio .no-results
     noResults.hidden = shownItems.length > 0;
 
     // con una sola pagina il nav non serve
