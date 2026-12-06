@@ -30,8 +30,8 @@
   // Bigger diamonds, for the bigger text
   &::before,
   &::after {
-    width: 2rem; // 32px
-    height: 1rem; // 16px
+    width: sp.$space-lg; // 32px
+    height: sp.$space-sm; // 16px
   }
 
   &::before {
