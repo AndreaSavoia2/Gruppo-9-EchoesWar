@@ -10,7 +10,7 @@
 @use "../../../shared/styles/colors" as c;
 @use "../../../shared/styles/breakpoints" as bp;
 @use "../../../shared/styles/spacing" as s;
-@use "../../../shared/styles/typography" as t;
+@use "../../../shared/styles/typography-vars" as t;
 @use "cards";
 
 $close-size: 2.75rem; // 44px: area cliccabile minima

@@ -7,7 +7,7 @@
 
 @use "../../../shared/styles/colors" as c;
 @use "../../../shared/styles/spacing" as s;
-@use "../../../shared/styles/typography" as t;
+@use "../../../shared/styles/typography-vars" as t;
 
 $icon-chevron: url("/images/icons/icon-chevron-down.svg");
 $arrow-size: 1.5rem; // 24px
