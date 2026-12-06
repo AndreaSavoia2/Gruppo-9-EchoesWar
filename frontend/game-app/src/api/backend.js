@@ -1,5 +1,5 @@
 import { apiGet } from './client'
-import { chosenLanguage } from '../utils/language'
+import { localized } from '../utils/language'
 
 // "Translators" from the Spring backend format to the format used by the pages.
 // This way, if the backend renames a field, it only needs fixing HERE.
@@ -21,16 +21,14 @@ export const RARITY_NAMES = ['Comune', 'Rara', 'Leggendaria']
  * @returns {object} card ready for <GameCard> and for the pages
  */
 export function cardFromBackend(c) {
-  // Texts in the chosen language (the backend sends Italian and English).
+  // Texts in the chosen language (the backend sends Italian and English): localized() picks them.
   // echo, school, rarity and ability stay in Italian: they are used by filters and colours,
   // the pages translate them on screen with label().
-  const english = chosenLanguage().code === 'en'
-  const pick = (it, en) => (english ? (en ?? it) : it)
   return {
     id: c.id,
     code: c.code,
-    name: pick(c.nameIt, c.nameEn),
-    description: pick(c.descriptionIt, c.descriptionEn),
+    name: localized(c.nameIt, c.nameEn),
+    description: localized(c.descriptionIt, c.descriptionEn),
     atk: c.attack,
     def: c.defense,
     cost: c.cost,
@@ -47,7 +45,7 @@ export function cardFromBackend(c) {
     echoIcon: c.echoesIconMobileUrl ?? null,
     schoolIcon: c.schoolIconMobileUrl ?? null,
     // Effect of the card (name + rule text), null if the card has no effect
-    effect: c.effectNameIt ? { name: pick(c.effectNameIt, c.effectNameEn), text: pick(c.effectDescriptionIt, c.effectDescriptionEn) ?? '' } : null,
+    effect: c.effectNameIt ? { name: localized(c.effectNameIt, c.effectNameEn), text: localized(c.effectDescriptionIt, c.effectDescriptionEn) ?? '' } : null,
     ability: c.effectNameIt ?? null, // used by the "Abilità" filter
   }
 }
