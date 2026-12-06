@@ -12,7 +12,7 @@
 @use "sass:color";
 @use "colors" as c;
 @use "spacing" as s;
-@use "typography" as t;
+@use "typography-vars" as t;
 
 // Oro chiaro in alto (decorativo mescolato con il crema), che scende al decorativo
 $button-light: color.mix(c.$color-bg-decorative, c.$color-bg-primary, 45%);
