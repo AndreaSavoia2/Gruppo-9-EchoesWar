@@ -41,7 +41,7 @@ $ornament-line: page-sections.$ornament-line;
 // Solo per l'indice che ha il gruppo #index-echoes: gli altri indici (Regolamento) sono
 // elenchi singoli e si dispongono da soli in _page-sections.scss
 // ---------------------------------------------------------------
-main > nav#index:has(> #index-echoes) {
+main > .page-index:has(> #index-echoes) {
   // Etichetta del gruppo
   > p {
     margin-top: s.$space-xs;

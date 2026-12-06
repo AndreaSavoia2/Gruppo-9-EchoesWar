@@ -116,7 +116,7 @@ function fillOptions(form, cards) {
  * @param {HTMLFormElement} form - il form #filters
  * @param {CardItem[]} items - le carte con il loro <li>
  * @param {function(CardItem[]): void} onChange - chiamata a ogni scelta con le carte che
- *   corrispondono ai filtri (la paginazione le mostra e gestisce #no-results)
+ *   corrispondono ai filtri (la paginazione le mostra e gestisce .no-results)
  */
 export function setupFilters(form, items, onChange) {
   fillOptions(form, items.map((item) => item.card));

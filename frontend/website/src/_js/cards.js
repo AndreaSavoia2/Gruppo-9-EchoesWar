@@ -28,7 +28,7 @@ const MESSAGES = {
  * @typedef {Object} PageElements
  * @property {HTMLElement} list - la lista #card-list
  * @property {HTMLElement} status - il contenitore #cards-status (messaggi di stato)
- * @property {HTMLElement} noResults - il messaggio #no-results
+ * @property {HTMLElement} noResults - il messaggio .no-results
  * @property {HTMLFormElement} filters - il form #filters
  * @property {HTMLElement} pagination - il <nav id="pagination">
  * @property {function(import('./api.js').Card): void} openDetail - apre il dettaglio di una carta
@@ -96,7 +96,7 @@ function showCards(cards, list, openDetail) {
 
 /**
  * Scarica le carte e le mostra. Gestisce lo stato di caricamento,
- * l'errore (API che non risponde, con il bottone per riprovare) e la lista vuota (#no-results).
+ * l'errore (API che non risponde, con il bottone per riprovare) e la lista vuota (.no-results).
  * Filtri e paginazione compaiono solo se le carte sono arrivate (e ce n'è almeno una).
  * Si può richiamare più volte: ogni chiamata riparte da zero.
  * @param {PageElements} page - gli elementi della pagina
@@ -135,7 +135,7 @@ async function loadCards(page, messages) {
   page.status.removeAttribute('role');
   page.list.setAttribute('aria-busy', 'false');
 
-  // nessuna carta: mostriamo il messaggio #no-results (nell'HTML è nascosto con hidden)
+  // nessuna carta: mostriamo il messaggio .no-results (nell'HTML è nascosto con hidden)
   if (cards.length === 0) {
     page.noResults.hidden = false;
     return;
@@ -159,7 +159,7 @@ function init() {
   const page = {
     list: list,
     status: createStatus(list),
-    noResults: document.getElementById('no-results'),
+    noResults: document.querySelector('.no-results'),
     filters: document.getElementById('filters'),
     pagination: document.getElementById('pagination'),
     openDetail: setupDetail(document.getElementById('card-detail'))
