@@ -1,8 +1,8 @@
 // =============================================================
 // Pagina Glossario (/glossario/ e /en/glossary/)
 // Si usano gli id che esistono solo in questa pagina:
-//   form#index (ricerca), #no-results, #terms con le lettere dentro
-// Riquadro, titolo con ornamento e link "Torna all'indice" finale sono
+//   form#search-form (ricerca), #terms con le lettere dentro
+// Riquadro, titolo con ornamento sono
 // in _page-sections.scss.
 // =============================================================
 
@@ -16,7 +16,6 @@
 
 // Icone (file in public/images/icons)
 $icon-search: url("/images/icons/icon-search.svg");
-$icon-info: url("/images/icons/icon-info.svg");
 
 $icon-size: 1.25rem; // 20px
 // Campo di ricerca: bordo scuro (contrasto almeno 3:1, dal Figma) e spazio per la lente
@@ -26,7 +25,7 @@ $field-padding-left: 2.75rem; // 44px: 14px + lente 20px + 10px
 // ---------------------------------------------------------------
 // Ricerca: riquadro con etichetta, campo e bottone sulla stessa riga
 // ---------------------------------------------------------------
-main > form#index {
+main > form#search-form {
   @include l.content-width(l.$column-width);
   @include s.card-padding;
   @include page-sections.panel;
@@ -71,25 +70,15 @@ main > form#index {
 }
 
 // ---------------------------------------------------------------
-// Nessun risultato: messaggio informativo (il JS toglie "hidden")
+// Numero di risultati ("3 risultati"): testo piccolo sotto il campo, nascosto finché è vuoto
 // ---------------------------------------------------------------
-main > p#no-results:not([hidden]) {
+main > p#results-count {
   @include l.content-width(l.$column-width);
-  @include s.inline-gap;
-  display: flex;
-  align-items: center;
-  padding: s.$space-xs;
-  border-left: 4px solid c.$color-info;
-  border-radius: s.$radius-md;
-  background-color: c.$color-info-bg;
+  font-size: t.$font-size-caption;
+  font-weight: t.$font-weight-medium;
 
-  // Icona "i" decorativa
-  &::before {
-    content: "";
-    flex-shrink: 0;
-    width: $icon-size;
-    height: $icon-size;
-    background: $icon-info center / contain no-repeat;
+  &:empty {
+    display: none;
   }
 }
 
@@ -124,6 +113,13 @@ main > p#no-results:not([hidden]) {
       grid-template-columns: repeat(2, 1fr);
     }
   }
+}
+
+// Il JS (glossary.js) nasconde con hidden i termini, le lettere e la sezione che non corrispondono alla ricerca.
+// Serve la regola: stack e grid impostano display e batterebbero lo hidden predefinito del browser
+#terms [hidden],
+#terms[hidden] {
+  display: none;
 }
 
 // Scheda del termine (usa %info-card come le altre pagine)

@@ -34,7 +34,7 @@ main.legal {
       text-align: left;
     }
 
-    nav[aria-label="Breadcrumb"] ol {
+    > nav:first-child ol {
       justify-content: flex-start;
     }
   }

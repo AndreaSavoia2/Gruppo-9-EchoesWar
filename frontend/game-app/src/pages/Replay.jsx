@@ -128,7 +128,8 @@ export default function Replay({ way = 'replay' }) {
       >
         {/* Darkened arena background */}
         <picture aria-hidden="true">
-          <source media="(min-width: 1024px)" srcSet="/images/random-mode.png" />
+          {/* 64em = $bp-desktop of shared (1024px) */}
+          <source media="(min-width: 64em)" srcSet="/images/random-mode.png" />
           <img src="/images/play-background.png" alt="" className="replay__image" />
         </picture>
   

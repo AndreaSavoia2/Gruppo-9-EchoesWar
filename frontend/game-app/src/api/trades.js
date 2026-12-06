@@ -150,7 +150,7 @@ export async function sendProposal({ friendId, offeredCardId, requestedCardId })
   try {
     return await apiPost('/private/trades', { recipientId: friendId, offeredCardId, requestedCardId })
   } catch (err) {
-    err.userText = err.message ? backendReason(err.message) : translate('api.tradeFailed')
+    err.userText = err.backendMessage ? backendReason(err.backendMessage) : translate('api.tradeFailed')
     throw err
   }
 }

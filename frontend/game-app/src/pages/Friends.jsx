@@ -110,7 +110,8 @@ export default function Friends() {
     } catch (err) {
       // 409: there is an open trade proposal between the two players
       if (err.status === 409) setRemoveError(t('friends.removeBlocked'))
-      else setRemoveError(t('friends.removeFailed', { detail: err.status ? `${err.status} ${err.message ?? ''}`.trim() : err.kind }))
+      // Only the error code: the backend text is in English and would not follow the chosen language
+      else setRemoveError(t('friends.removeFailed', { detail: err.status ?? err.kind }))
     } finally {
       setRemoving(false)
     }

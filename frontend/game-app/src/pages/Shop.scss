@@ -3,6 +3,7 @@
 @use "../../../shared/styles/spacing" as sp;
 @use "../../../shared/styles/breakpoints" as bp;
 @use "../styles/text" as t;
+@use "../styles/variables" as v;
 
 .shop__column {
   display: flex;
@@ -145,7 +146,7 @@
   @media (min-width: bp.$bp-desktop) {
     width: auto;
     align-self: flex-start;
-    box-shadow: 0 6px 8px rgba(0,0,0,0.15);
+    box-shadow: v.$pill-shadow;
   }
 }
 
