@@ -387,6 +387,11 @@ export default {
   'chooseRandomDeck.startTheMatch': 'Inizia la partita',
 
   // collection
+  // Page buttons under a list (Pagination.jsx)
+  'pagination.label': 'Pagine',
+  'pagination.previous': 'Pagina precedente',
+  'pagination.next': 'Pagina successiva',
+  'pagination.status': 'Pagina {page} di {pageCount}',
   'collection.collection': 'Collezione',
   'collection.cardsInYourCollection': '{total} carte nella tua collezione',
   'collection.closeTheMenu': 'Chiudi il menu',

@@ -1,0 +1,61 @@
+// Styles of Pagination.jsx: two round buttons with an arrow and the status in the middle
+@use "../../../shared/styles/colors" as c;
+@use "../../../shared/styles/spacing" as sp;
+@use "../../../shared/styles/typography-vars" as t;
+
+$arrow-size: 1.5rem; // 24px
+
+.pagination {
+  @include sp.inline-gap;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: sp.$space-md;
+}
+
+.pagination__status {
+  font-weight: t.$font-weight-medium;
+}
+
+// Round button (at least 44px: touch target), with border and colours like the filter chips
+.pagination__button {
+  @include sp.touch-target;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 1px solid c.$color-text-primary;
+  border-radius: sp.$radius-pill;
+  background-color: c.$color-bg-primary;
+  color: c.$color-text-primary;
+  cursor: pointer;
+
+  // The arrow is used as a mask and not as a background:
+  // so it takes the colour of the text (currentColor), also when disabled
+  &::before {
+    content: "";
+    width: $arrow-size;
+    height: $arrow-size;
+    background-color: currentColor;
+    -webkit-mask: url("/icons/arrow-right.svg") center / contain no-repeat;
+    mask: url("/icons/arrow-right.svg") center / contain no-repeat;
+  }
+
+  // Previous page: the arrow turned to the left
+  &--previous::before {
+    transform: rotate(180deg);
+  }
+
+  &:hover:not(:disabled) {
+    background-color: c.$color-bg-secondary;
+  }
+
+  // First or last page: the button is not needed and looks off
+  &:disabled {
+    border-color: c.$color-disabled;
+    color: c.$color-disabled;
+    cursor: not-allowed;
+  }
+}

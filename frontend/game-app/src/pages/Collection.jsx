@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import AppLayout from '../components/AppLayout'
 import Button from '../components/Button'
 import Skeleton from '../components/Skeleton'
@@ -6,6 +6,7 @@ import ErrorMessage from '../components/ErrorMessage'
 import CollectionTabs from '../components/collection/CollectionTabs'
 import Filter from '../components/collection/Filter'
 import CollectionCard from '../components/collection/CollectionCard'
+import Pagination from '../components/Pagination'
 import { useLanguage } from '../i18n/LanguageContext'
 import { getCollection, getCollectionFilters } from '../api/collection'
 import './Collection.scss'
@@ -18,6 +19,11 @@ const FILTERS = [
   { key: 'ability', label: 'filters.ability' },
 ]
 const NO_FILTERS = { school: [], echo: [], rarity: [], ability: [] }
+
+// Cards in one page: 3 rows of 4 on desktop, 6 rows of 2 on mobile (as the Cards page of the website).
+// The backend cannot filter the collection, so we download all the cards and make the pages here:
+// this way the filters work on the whole collection.
+const PAGE_SIZE = 12
 
 /**
  * /collection — the owned cards, with the filters
@@ -49,6 +55,26 @@ export default function Collection() {
   useEffect(() => {
     loadCards()
   }, [filters])
+
+  // Current page, from 1. New filters = back to the first page.
+  const [page, setPage] = useState(1)
+  useEffect(() => {
+    setPage(1)
+  }, [filters])
+  const listTop = useRef(null) // the list: after a page change we go back to its top
+
+  const pageCount = Math.ceil((data?.cardList.length ?? 0) / PAGE_SIZE)
+  const pageCards = data?.cardList.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE) ?? []
+
+  /**
+   * Shows another page and goes back to the top of the list.
+   * @param {number} newPage - from 1
+   * @returns {void}
+   */
+  function changePage(newPage) {
+    setPage(newPage)
+    listTop.current?.scrollIntoView({ block: 'start' })
+  }
 
   // The possible values of every filter (they never change, so only once)
   const [options, setOptions] = useState(null)
@@ -142,13 +168,16 @@ export default function Collection() {
         {error && <ErrorMessage />}
 
         {data?.cardList.length > 0 && (
-          <ul className="collection__list">
-            {data.cardList.map((card) => (
-              <li key={card.id}>
-                <CollectionCard card={card} />
-              </li>
-            ))}
-          </ul>
+          <>
+            <ul ref={listTop} className="collection__list">
+              {pageCards.map((card) => (
+                <li key={card.id}>
+                  <CollectionCard card={card} />
+                </li>
+              ))}
+            </ul>
+            <Pagination page={page} pageCount={pageCount} onChange={changePage} />
+          </>
         )}
 
         {data?.cardList.length === 0 && <NoResults onReset={resetAll} activeFilters={activeFilters} />}

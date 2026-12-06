@@ -387,6 +387,11 @@ export default {
   'chooseRandomDeck.startTheMatch': 'Start the match',
 
   // collection
+  // Page buttons under a list (Pagination.jsx)
+  'pagination.label': 'Pages',
+  'pagination.previous': 'Previous page',
+  'pagination.next': 'Next page',
+  'pagination.status': 'Page {page} of {pageCount}',
   'collection.collection': 'Collection',
   'collection.cardsInYourCollection': '{total} cards in your collection',
   'collection.closeTheMenu': 'Close the menu',
