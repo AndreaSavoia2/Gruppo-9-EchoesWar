@@ -34,7 +34,7 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: sp.$space-2xs;
 
-  @media (min-width: v.$bp-small) {
+  @media (min-width: bp.$bp-tablet) {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 

@@ -1,5 +1,8 @@
 @use "../../../../shared/styles/colors" as c;
+@use "../../../../shared/styles/spacing" as sp;
 @use "../../styles/text" as t;
+@use "../../styles/variables" as v;
+@use "../../../../shared/styles/breakpoints" as bp;
 
 /* =========================================================================
    Pack opening (the other styles of PackOpening are in PackOpening.scss)
@@ -36,15 +39,15 @@
 /* Texts on a dark pill: readable on the bright sky too */
 .opening-pill {
   padding: 6px 16px;
-  border-radius: 999px;
-  background: rgb(34 37 44 / 0.7);
+  border-radius: sp.$radius-pill;
+  background: rgba(c.$color-text-primary, 0.7);
   text-align: center;
 }
 .opening-announcement {
   min-height: 44px;
   font-family: t.$font-title;
-  font-size: 26px;
-  color: #f2b134;
+  font-size: t.$font-size-h2;
+  color: v.$color-gold;
 }
 .opening-announcement:empty { visibility: hidden; }
 
@@ -79,13 +82,13 @@
   top: 15%;
   height: 3px;
   border-radius: 2px;
-  background: rgb(255 249 240 / 0.35);
+  background: rgba(c.$color-bg-primary, 0.35);
 }
 .opening-tear i {
   display: block;
   height: 100%;
   border-radius: 2px;
-  background: #f2b134;
+  background: v.$color-gold;
 }
 
 .opening-pack.opening-shake { animation: opening-shake 0.42s ease-in-out; }
@@ -122,14 +125,14 @@
 }
 /* Up to 5 cards: in a fan, slightly overlapping and rotated */
 .opening-hand.opening-fan { flex-wrap: nowrap; gap: 0; }
-.opening-hand.opening-fan .opening-card { margin-inline: -8px; }
+.opening-hand.opening-fan .opening-card { margin-inline: -4px; }
 .opening-hand.opening-fan .opening-card {
   /* --opening-pos = position in the fan (-2 … 2), --opening-y = how far it drops (edges lower) */
   transform: translateY(var(--opening-y)) rotate(calc(var(--opening-pos) * 6deg));
 }
 
 .opening-card {
-  --opening-width: 112px;
+  --opening-width: 74px; /* phones: small, so 5 cards fit in one row */
   position: relative;
   width: var(--opening-width);
   aspect-ratio: 750 / 1050;
@@ -169,11 +172,11 @@
 
 /* Suspense: the back glows with the rarity colour, until it is flipped */
 .opening-card.opening-rare:not(.opening-flipped) .opening-back {
-  box-shadow: 0 0 18px 4px #4a8fe0;
+  box-shadow: 0 0 18px 4px v.$color-glow-rare;
   animation: opening-pulse 1.4s ease-in-out infinite;
 }
 .opening-card.opening-legendary:not(.opening-flipped) .opening-back {
-  box-shadow: 0 0 22px 6px #f2b134;
+  box-shadow: 0 0 22px 6px v.$color-gold;
   animation: opening-pulse 1.4s ease-in-out infinite;
 }
 
@@ -183,12 +186,12 @@
   left: 50%;
   z-index: 2;
   transform: translateX(-50%);
-  padding: 1px 8px;
-  border-radius: 999px;
-  background: #f2b134;
+  padding: 0 6px;
+  border-radius: sp.$radius-pill;
+  background: v.$color-gold;
   color: c.$color-text-primary;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: 0.625rem; // 10px, small label on the card
+  font-weight: t.$font-weight-bold;
   white-space: nowrap;
 }
 
@@ -202,8 +205,8 @@
   height: 8px;
   margin: -4px 0 0 -4px;
   border-radius: 50%;
-  background: #f2b134;
-  box-shadow: 0 0 8px #f2b134;
+  background: v.$color-gold;
+  box-shadow: 0 0 8px v.$color-gold;
   pointer-events: none;
   animation: opening-sparkle 1.1s ease-out forwards;
 }
@@ -213,12 +216,12 @@
 .opening-button {
   min-height: 44px;
   padding: 0 22px;
-  border-radius: 999px;
+  border-radius: sp.$radius-pill;
   border: 1.5px solid c.$color-text-primary;
   background: c.$color-bg-primary;
   color: c.$color-text-primary;
   font: inherit;
-  font-weight: 500;
+  font-weight: t.$font-weight-medium;
   cursor: pointer;
 }
 .opening-button.opening-primary { background: c.$color-bg-decorative; }
@@ -226,7 +229,7 @@
 .opening-pack:focus-visible,
 .opening-card:focus-visible,
 .opening-button:focus-visible {
-  outline: 3px solid #f2b134;
+  outline: 3px solid v.$color-gold;
   outline-offset: 4px;
 }
 
@@ -261,17 +264,16 @@
   75% { transform: translate(-2px, 2px); }
 }
 
-/* Bigger cards on wide screens */
-@media (min-width: 1024px) {
+/* Mobile first: the sizes above are for phones.
+   From the tablet up: normal cards; from the desktop up: bigger cards and pack */
+@media (min-width: bp.$bp-tablet) {
+  .opening-card { --opening-width: 112px; }
+  .opening-hand.opening-fan .opening-card { margin-inline: -8px; }
+  .opening-new { font-size: 0.75rem; padding: 1px 8px; }
+}
+@media (min-width: bp.$bp-desktop) {
   .opening-card { --opening-width: 140px; }
   .opening-pack { width: 230px; }
-}
-
-/* Smaller cards on narrow screens, so 5 cards fit in one row */
-@media (max-width: 480px) {
-  .opening-card { --opening-width: 74px; }
-  .opening-hand.opening-fan .opening-card { margin-inline: -4px; }
-  .opening-new { font-size: 10px; padding: 0 6px; }
 }
 
 /* Whoever asked for "reduce motion": no flying and shaking, only fades */

@@ -59,7 +59,7 @@
   flex-direction: column-reverse;
   align-items: center;
   gap: 0.125rem; // 2px
-  border-radius: 14px;
+  border-radius: sp.$radius-md;
   background-color: c.$color-bg-secondary;
   padding-block: sp.$space-xs;
 }

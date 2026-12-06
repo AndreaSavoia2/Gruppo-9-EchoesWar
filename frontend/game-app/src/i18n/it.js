@@ -260,6 +260,7 @@ export default {
   'packOpening.new': 'Nuova!',
   'packOpening.tapACardTo': 'Tocca una carta per girarla',
   'packOpening.flipAll': 'Gira tutte',
+  'packOpening.legendary': 'Leggendaria!',
   'packOpening.seeTheCards': 'Vedi le carte',
 
   // fieldCard
@@ -468,8 +469,6 @@ export default {
   'deckEditor.zoom': 'Ingrandisci {name}',
   'deckEditor.inTheDeck': 'Nel mazzo {copies}',
   'deckEditor.youWentOverThe': 'Hai superato il costo massimo. Togli una carta o scegline una che costa meno.',
-  'deckEditor.missing': 'Mancano {missing}',
-  'deckEditor.toCompleteTheDeck': 'per completare il mazzo.',
   'deckEditor.deckCompleteYouCan': '✓ Mazzo completo: puoi salvarlo.',
 
   // decks
@@ -666,6 +665,10 @@ export default {
   'trades.wants': 'Vuole',
   'trades.accept': 'Accetta',
   'trades.decline': 'Rifiuta',
+  'trades.declining': 'Rifiuto...',
+  'trades.declineFailed': 'Non è stato possibile rifiutare la proposta: riprova tra poco.',
+  'trades.cancelling': 'Annullamento...',
+  'trades.cancelFailed': 'Non è stato possibile annullare la proposta: riprova tra poco.',
   'trades.waitingExpiresIn': '⏳ In attesa · scade tra {value}',
   'trades.youOffer': 'Offri',
   'trades.youAsk': 'Chiedi',
