@@ -1,6 +1,6 @@
 // Styles of Notice.jsx
 @use "../../../shared/styles/colors" as c;
-@use "../styles/text" as t;
+@use "../../../shared/styles/typography-vars" as t;
 
 .notice {
   display: flex;

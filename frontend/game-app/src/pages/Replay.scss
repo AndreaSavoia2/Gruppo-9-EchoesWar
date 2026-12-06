@@ -2,7 +2,7 @@
 @use "../../../shared/styles/colors" as c;
 @use "../../../shared/styles/spacing" as sp;
 @use "../../../shared/styles/breakpoints" as bp;
-@use "../styles/text" as t;
+@use "../../../shared/styles/typography-vars" as t;
 
 // Around the page: it cuts what goes out of the screen while the field shakes
 .replay-frame {

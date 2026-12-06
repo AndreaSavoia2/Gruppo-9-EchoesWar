@@ -1,6 +1,6 @@
 // Styles of GameCard.jsx
 @use "../../../../shared/styles/colors" as c;
-@use "../../styles/text" as t;
+@use "../../../../shared/styles/typography-vars" as t;
 
 // Fonts and colours of the card drawing only (the card frame is an image,
 // these values are chosen to match it, so they are not in shared).

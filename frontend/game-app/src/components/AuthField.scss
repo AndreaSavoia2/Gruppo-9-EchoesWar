@@ -1,7 +1,7 @@
 // Styles of AuthField.jsx (label + input area)
 @use "../../../shared/styles/colors" as c;
 @use "../../../shared/styles/spacing" as sp;
-@use "../styles/text" as t;
+@use "../../../shared/styles/typography-vars" as t;
 
 .auth-field {
   display: flex;
