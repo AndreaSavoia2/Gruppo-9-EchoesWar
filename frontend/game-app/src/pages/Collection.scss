@@ -122,11 +122,12 @@
   font-weight: t.$font-weight-medium;
 }
 
-.collection__grid {
+// Grid of the cards, the same for the skeleton (.collection__grid) and the list (.collection__list)
+%collection-cards {
   display: grid;
   // Cards per row: 2 on mobile, 3 on tablet, 4 on desktop (as the Cards page of the website)
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: sp.$space-sm;
+  @include sp.grid-gap;
 
   @media (min-width: bp.$bp-tablet) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -134,8 +135,11 @@
 
   @media (min-width: bp.$bp-desktop) {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 1.25rem; // 20px
   }
+}
+
+.collection__grid {
+  @extend %collection-cards;
 }
 
 .collection__skeleton-2 {
@@ -144,22 +148,10 @@
 }
 
 .collection__list {
+  @extend %collection-cards;
   // After a page change the list scrolls to the top: it stays under the
   // top bar (sticky, 4.5rem = 72px) with a little space
   scroll-margin-top: 4.5rem + sp.$space-sm;
-  display: grid;
-  // Cards per row: 2 on mobile, 3 on tablet, 4 on desktop (as the Cards page of the website)
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: sp.$space-sm;
-
-  @media (min-width: bp.$bp-tablet) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  @media (min-width: bp.$bp-desktop) {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 1.25rem; // 20px
-  }
 }
 
 .collection__no-results {
