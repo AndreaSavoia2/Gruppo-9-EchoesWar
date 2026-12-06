@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router'
 import AppLayout from '../components/AppLayout'
 import Simulation from '../components/match/Simulation'
@@ -70,9 +70,15 @@ export default function Match() {
     if (finished && isNew) navigate(`/match/${id}/battle`, { replace: true })
   }, [finished, isNew, navigate, id])
 
-  // When we see the result, refresh the credits in the top bar
+  // When we see the result, refresh the credits in the top bar, ONCE.
+  // reloadUser is a new function at every render of UserProvider, and it changes the user data:
+  // without this flag the effect would call it again and again (endless loop).
+  const creditsReloaded = useRef(false)
   useEffect(() => {
-    if (finished && !isNew) reloadUser()
+    if (finished && !isNew && !creditsReloaded.current) {
+      creditsReloaded.current = true
+      reloadUser()
+    }
   }, [finished, isNew, reloadUser])
 
   // The connection dropped during the battle:
