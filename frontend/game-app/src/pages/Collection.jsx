@@ -56,11 +56,8 @@ export default function Collection() {
     loadCards()
   }, [filters])
 
-  // Current page, from 1. New filters = back to the first page.
+  // Current page, from 1. New filters = back to the first page (in apply and resetAll).
   const [page, setPage] = useState(1)
-  useEffect(() => {
-    setPage(1)
-  }, [filters])
   const listTop = useRef(null) // the list: after a page change we go back to its top
 
   const pageCount = Math.ceil((data?.cardList.length ?? 0) / PAGE_SIZE)
@@ -95,12 +92,14 @@ export default function Collection() {
   /** Applies the values chosen in one filter. */
   function apply(key, values) {
     setFilters({ ...filters, [key]: values })
+    setPage(1)
     setOpenFilter(null)
   }
 
   /** Removes all the filters. */
   function resetAll() {
     setFilters(NO_FILTERS)
+    setPage(1)
   }
 
   return (
