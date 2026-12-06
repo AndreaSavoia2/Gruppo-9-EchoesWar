@@ -17,7 +17,7 @@
   padding-inline: sp.$space-3xs;
   padding-bottom: sp.$space-2xs;
 
-  @media (min-width: v.$bp-small) {
+  @media (min-width: bp.$bp-tablet) {
     padding-inline: sp.$space-xs;
   }
 
@@ -47,7 +47,7 @@
   line-height: 1.4286;
   font-weight: t.$font-weight-medium;
 
-  @media (min-width: 25em) {
+  @media (min-width: bp.$bp-tablet) {
     font-size: t.$font-size-body;
     line-height: 1.5;
   }

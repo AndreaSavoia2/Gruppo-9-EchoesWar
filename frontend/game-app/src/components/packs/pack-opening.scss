@@ -1,5 +1,6 @@
 @use "../../../../shared/styles/colors" as c;
 @use "../../styles/text" as t;
+@use "../../../../shared/styles/breakpoints" as bp;
 
 /* =========================================================================
    Pack opening (the other styles of PackOpening are in PackOpening.scss)
@@ -122,14 +123,14 @@
 }
 /* Up to 5 cards: in a fan, slightly overlapping and rotated */
 .opening-hand.opening-fan { flex-wrap: nowrap; gap: 0; }
-.opening-hand.opening-fan .opening-card { margin-inline: -8px; }
+.opening-hand.opening-fan .opening-card { margin-inline: -4px; }
 .opening-hand.opening-fan .opening-card {
   /* --opening-pos = position in the fan (-2 … 2), --opening-y = how far it drops (edges lower) */
   transform: translateY(var(--opening-y)) rotate(calc(var(--opening-pos) * 6deg));
 }
 
 .opening-card {
-  --opening-width: 112px;
+  --opening-width: 74px; /* phones: small, so 5 cards fit in one row */
   position: relative;
   width: var(--opening-width);
   aspect-ratio: 750 / 1050;
@@ -183,11 +184,11 @@
   left: 50%;
   z-index: 2;
   transform: translateX(-50%);
-  padding: 1px 8px;
+  padding: 0 6px;
   border-radius: 999px;
   background: #f2b134;
   color: c.$color-text-primary;
-  font-size: 12px;
+  font-size: 10px;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -261,17 +262,16 @@
   75% { transform: translate(-2px, 2px); }
 }
 
-/* Bigger cards on wide screens */
-@media (min-width: 1024px) {
+/* Mobile first: the sizes above are for phones.
+   From the tablet up: normal cards; from the desktop up: bigger cards and pack */
+@media (min-width: bp.$bp-tablet) {
+  .opening-card { --opening-width: 112px; }
+  .opening-hand.opening-fan .opening-card { margin-inline: -8px; }
+  .opening-new { font-size: 12px; padding: 1px 8px; }
+}
+@media (min-width: bp.$bp-desktop) {
   .opening-card { --opening-width: 140px; }
   .opening-pack { width: 230px; }
-}
-
-/* Smaller cards on narrow screens, so 5 cards fit in one row */
-@media (max-width: 480px) {
-  .opening-card { --opening-width: 74px; }
-  .opening-hand.opening-fan .opening-card { margin-inline: -4px; }
-  .opening-new { font-size: 10px; padding: 0 6px; }
 }
 
 /* Whoever asked for "reduce motion": no flying and shaking, only fades */

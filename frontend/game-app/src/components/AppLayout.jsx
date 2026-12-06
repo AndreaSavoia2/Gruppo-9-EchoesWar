@@ -34,7 +34,8 @@ export default function AppLayout({
       {/* Decorative background: different image for mobile and desktop + cream veil */}
       <div aria-hidden="true" className="app-layout__box">
         <picture>
-          <source media="(min-width: 1024px)" srcSet={desktopBackground} />
+          {/* 64em = $bp-desktop of shared (1024px) */}
+          <source media="(min-width: 64em)" srcSet={desktopBackground} />
           {/* mobileBackground = null → no image on mobile, only the cream colour */}
           <img
             src={mobileBackground ?? desktopBackground}
