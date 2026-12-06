@@ -64,6 +64,9 @@ export default function PackOpening({ packs, summary, notice = '', onDone, onBac
   const [phase, setPhase] = useState('closed') // 'closed' → 'opening' → 'cards' → 'summary' (mobile only)
   const [open, setOpen] = useState(false) // the strip at the top is flying away
   const [flippedSet, setFlippedSet] = useState(() => new Set())
+  // The same cards as flippedSet, but always up to date: the timers of "Gira tutte"
+  // read it, while flippedSet would still be the one of when the timer started
+  const flippedRef = useRef(new Set())
   const [announcement, setAnnouncement] = useState('')
   const [shaking, setShaking] = useState(false) // true for a moment: the stage shakes
   const [tear, setTear] = useState(0) // 0…1 how much it is torn
@@ -160,13 +163,24 @@ export default function PackOpening({ packs, summary, notice = '', onDone, onBac
   }
 
   /**
+   * Changes the flipped cards (in the ref and in the state together).
+   * @param {Set<number>} flipped - positions of the flipped cards
+   * @returns {void}
+   */
+  function setFlipped(flipped) {
+    flippedRef.current = flipped
+    setFlippedSet(flipped)
+  }
+
+  /**
    * Flips a card. If it is legendary: announcement, sparkles and shaking.
+   * It reads flippedRef: a card flipped by hand while "Gira tutte" is running is not flipped twice.
    * @param {number} i - position of the card
    * @returns {void}
    */
   function flip(i) {
-    if (flippedSet.has(i)) return
-    setFlippedSet((before) => new Set(before).add(i))
+    if (flippedRef.current.has(i)) return
+    setFlipped(new Set(flippedRef.current).add(i))
     if (cardList[i].rarity === 'Leggendaria') {
       setAnnouncement(t('packOpening.legendary'))
       setShaking(true)
@@ -179,7 +193,7 @@ export default function PackOpening({ packs, summary, notice = '', onDone, onBac
     if (flippingAll) return
     setFlippingAll(true)
     cardList.forEach((_, i) => {
-      if (!flippedSet.has(i)) later(() => flip(i), i * 220)
+      if (!flippedRef.current.has(i)) later(() => flip(i), i * 220)
     })
   }
 
@@ -192,7 +206,7 @@ export default function PackOpening({ packs, summary, notice = '', onDone, onBac
     setPackIndex(packIndex + 1)
     setPhase('closed')
     setOpen(false)
-    setFlippedSet(new Set())
+    setFlipped(new Set())
     setAnnouncement('')
     setTear(0)
     setHint('packOpening.hintStart')
@@ -215,7 +229,7 @@ export default function PackOpening({ packs, summary, notice = '', onDone, onBac
 
   /** Mobile: skips the remaining cards of this pack (the next pack still has to be torn open). */
   function skipPack() {
-    setFlippedSet(new Set(cardList.map((_, i) => i)))
+    setFlipped(new Set(cardList.map((_, i) => i)))
     afterPack()
   }
 
