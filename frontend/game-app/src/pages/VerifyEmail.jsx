@@ -39,6 +39,7 @@ export default function VerifyEmail() {
   // The token works only once: in development React runs the effect twice,
   // so this flag makes sure the backend is called a single time
   const called = useRef(false)
+  const toLogin = useRef(null) // the "Vai all'accesso" link
 
   useEffect(() => {
     if (!token || called.current) return
@@ -65,6 +66,16 @@ export default function VerifyEmail() {
     const timer = setTimeout(() => setSecondsLeft((seconds) => (seconds === null ? null : seconds - 1)), 1000)
     return () => clearTimeout(timer)
   }, [step, secondsLeft, navigate])
+
+  /**
+   * Stops the countdown. Its button disappears: the focus goes on "Vai all'accesso",
+   * otherwise it would be lost at the top of the page.
+   * @returns {void}
+   */
+  function stay() {
+    setSecondsLeft(null)
+    toLogin.current?.focus()
+  }
 
   /**
    * Asks the backend for a new activation email.
@@ -108,7 +119,7 @@ export default function VerifyEmail() {
         subtitle={t('verify.okSubtitle')}
       >
         <div className="auth-form">
-          <Link to="/login?reason=verified" className="auth-form__submit">
+          <Link ref={toLogin} to="/login?reason=verified" className="auth-form__submit">
             {t('verify.toLogin')}
             <img src="/icons/auth/arrow-right.svg" alt="" width="18" height="18" />
           </Link>
@@ -117,9 +128,9 @@ export default function VerifyEmail() {
               {/* No aria-live: the text changes every second and the screen reader
                   would read it every time. The title "Profilo attivato" is enough. */}
               <p className="auth-form__note">
-                {t('verify.redirect', { seconds: secondsLeft })}
+                {t(secondsLeft === 1 ? 'verify.redirectOne' : 'verify.redirect', { seconds: secondsLeft })}
               </p>
-              <button type="button" onClick={() => setSecondsLeft(null)} className="auth-form__secondary">
+              <button type="button" onClick={stay} className="auth-form__secondary">
                 {t('verify.stay')}
               </button>
             </>

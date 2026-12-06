@@ -120,6 +120,7 @@ export default {
   'verify.okSubtitle': 'Your email is confirmed: you can log in now.',
   'verify.toLogin': 'Go to log in',
   'verify.redirect': 'We will take you to the log in page in {seconds} seconds.',
+  'verify.redirectOne': 'We will take you to the log in page in 1 second.',
   'verify.stay': 'Stay on this page',
   'verify.invalidTitle': 'Link not valid',
   'verify.invalidSubtitle': 'Write your email: we will send you a new link to activate your profile.',
