@@ -1,5 +1,6 @@
 package it.echoeswar.management.backoffice.service;
 
+import it.echoeswar.management.backoffice.payload.request.CardRequest;
 import it.echoeswar.management.backoffice.payload.response.EffectResponse;
 import it.echoeswar.management.catalog.entity.Card;
 import it.echoeswar.management.catalog.entity.Effect;
@@ -7,6 +8,7 @@ import it.echoeswar.management.catalog.entity.Faction;
 import it.echoeswar.management.catalog.entity.School;
 import it.echoeswar.management.catalog.entity.Tier;
 import it.echoeswar.management.catalog.enumerated.EffectCode;
+import it.echoeswar.management.catalog.enumerated.EchoesCode;
 import it.echoeswar.management.catalog.payload.response.CardResponse;
 import it.echoeswar.management.catalog.repository.CardRepository;
 import it.echoeswar.management.catalog.repository.EffectRepository;
@@ -22,6 +24,8 @@ import it.echoeswar.management.storage.CardImageStorageService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.web.multipart.MultipartFile;
@@ -106,6 +110,37 @@ class BackofficeServiceTest {
         )), effects);
     }
 
+    @ParameterizedTest
+    @CsvSource({
+            "DOMINION, DOM",
+            "WISDOM, SAP",
+            "DECEPTION, ING",
+            "OBLIVION, OBL"
+    })
+    void createCardContinuesFactionCatalogSequence(EchoesCode factionCode, String prefix) {
+        stubCardRelations(factionCode);
+        when(cardRepository.findMaxNumberByPrefix(prefix)).thenReturn(12);
+        when(cardRepository.save(any(Card.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        CardResponse response = backofficeService.createCard(cardRequest());
+
+        assertEquals(prefix + "13", response.code());
+        verify(cardRepository).existsByCodeIgnoreCase(prefix + "13");
+    }
+
+    @Test
+    void createCardSkipsAnExistingCodeWhenMaximumQueryMissesIt() {
+        stubCardRelations(EchoesCode.WISDOM);
+        when(cardRepository.existsByCodeIgnoreCase("SAP01")).thenReturn(true);
+        when(cardRepository.save(any(Card.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        CardResponse response = backofficeService.createCard(cardRequest());
+
+        assertEquals("SAP02", response.code());
+        verify(cardRepository).existsByCodeIgnoreCase("SAP01");
+        verify(cardRepository).existsByCodeIgnoreCase("SAP02");
+    }
+
     @Test
     void uploadCardImageAssignsUploadedUrlToExistingCard() {
         Card card = card();
@@ -131,6 +166,45 @@ class BackofficeServiceTest {
 
         verifyNoInteractions(cardImageStorageService);
         verify(cardRepository, never()).save(any());
+    }
+
+    private void stubCardRelations(EchoesCode factionCode) {
+        Faction faction = Faction.builder()
+                .id((byte) 2)
+                .code(factionCode)
+                .nameIt("fazione")
+                .nameEn("faction")
+                .build();
+        School school = School.builder()
+                .id((byte) 2)
+                .nameIt("mago")
+                .nameEn("mage")
+                .build();
+        Tier tier = Tier.builder()
+                .id((byte) 3)
+                .nameIt("comune")
+                .nameEn("common")
+                .level(1)
+                .build();
+        when(factionRepository.findByIdForUpdate((byte) 2)).thenReturn(Optional.of(faction));
+        when(schoolRepository.findById((byte) 2)).thenReturn(Optional.of(school));
+        when(tierRepository.findById((byte) 3)).thenReturn(Optional.of(tier));
+        when(effectRepository.findById(7)).thenReturn(Optional.of(Effect.builder().id(7).build()));
+    }
+
+    private CardRequest cardRequest() {
+        return CardRequest.builder()
+                .nameIt("nuova carta")
+                .nameEn("new card")
+                .attack((byte) 4)
+                .defense((byte) 6)
+                .playCost((byte) 3)
+                .maxCopyDeck((byte) 3)
+                .echoesId((byte) 2)
+                .schoolId((byte) 2)
+                .tierId((byte) 3)
+                .effectId(7)
+                .build();
     }
 
     private Card card() {

@@ -82,7 +82,7 @@ public class BackofficeService {
      * Creates a new card in the catalog.
      *
      * <p>The method resolves the faction, school and tier referenced by the request,
-     * generates the card code on the server (first three letters of the faction code,
+     * generates the card code on the server (the faction's catalog prefix,
      * followed by an incremental number, e.g. {@code DOM01}), and finally builds
      * and persists the card. String fields are normalized through
      * {@link FormatterString#normalizeLowerCase(String)} before being saved.</p>
@@ -96,7 +96,7 @@ public class BackofficeService {
     @Transactional
     public CardResponse createCard(CardRequest request){
 
-        Faction faction = factionRepository.findById(request.echoesId())
+        Faction faction = factionRepository.findByIdForUpdate(request.echoesId())
                 .orElseThrow(() -> new ResourceNotFoundException("Faction", "id", request.echoesId()));
         School school = schoolRepository.findById(request.schoolId())
                 .orElseThrow(() -> new ResourceNotFoundException("School", "id", request.schoolId()));
@@ -289,16 +289,25 @@ public class BackofficeService {
 
     /**
      * Generates the next sequential card code for the given faction.
-     * The prefix is the first three letters of the faction code, followed directly
-     * by a zero-padded number (e.g. {@code DOM01}, {@code OBL11}).
+     * The faction's catalog prefix is followed directly by a zero-padded number
+     * (e.g. {@code DOM01}, {@code SAP13}).
      *
      * @param faction faction the card belongs to
      * @return the next available card code
      */
     private String generateCardCode(Faction faction) {
-        String prefix = faction.getCode().name().substring(0, 3).toUpperCase();
+        String prefix = switch (faction.getCode()) {
+            case DOMINION -> "DOM";
+            case WISDOM -> "SAP";
+            case DECEPTION -> "ING";
+            case OBLIVION -> "OBL";
+        };
         int next = cardRepository.findMaxNumberByPrefix(prefix) + 1;
-        return String.format("%s%02d", prefix, next);   // DOM01, DOM02, ..., DOM100
+        String code = String.format("%s%02d", prefix, next);
+        while (cardRepository.existsByCodeIgnoreCase(code)) {
+            code = String.format("%s%02d", prefix, ++next);
+        }
+        return code;
     }
 
 
