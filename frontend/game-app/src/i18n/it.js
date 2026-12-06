@@ -21,7 +21,7 @@ export default {
   'password.showLabel': 'Mostra {label}',
   'password.hideLabel': 'Nascondi {label}',
   'password.weak': 'La password non rispetta ancora tutte le regole: controlla la lista qui sopra.',
-  'password.rule.length': 'Almeno {min} caratteri',
+  'password.rule.length': 'Da {min} a {max} caratteri',
   'password.rule.upper': 'Una lettera maiuscola',
   'password.rule.lower': 'Una lettera minuscola',
   'password.rule.number': 'Un numero',

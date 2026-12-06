@@ -21,7 +21,7 @@ export default {
   'password.showLabel': 'Show {label}',
   'password.hideLabel': 'Hide {label}',
   'password.weak': 'The password does not meet all the rules yet: check the list above.',
-  'password.rule.length': 'At least {min} characters',
+  'password.rule.length': 'From {min} to {max} characters',
   'password.rule.upper': 'An upper case letter',
   'password.rule.lower': 'A lower case letter',
   'password.rule.number': 'A number',
