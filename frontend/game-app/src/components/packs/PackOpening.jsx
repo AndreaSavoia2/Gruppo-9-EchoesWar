@@ -264,8 +264,9 @@ export default function PackOpening({ packs, summary, notice = '', onDone, onBac
           style={{ '--opening-i': single ? 0 : i, '--opening-pos': pos, '--opening-y': `${Math.abs(pos) * 10}px` }}
         >
           <span className="opening-faces">
+            {/* Back of the card: the same image as the first card of the deck piles (MatchDeck) */}
             <span className="opening-face opening-back">
-              <img src="/icons/star.png" alt="" />
+              <img src="/images/deck/front.png" alt="" />
             </span>
             <span className="opening-face opening-front">
               <CardImage card={card} className="pack-opening__card-image" />
