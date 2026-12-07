@@ -12,6 +12,9 @@ public class FormatterString {
      *
      * <p>Whitespace at both ends is removed and casing is normalized with {@link Locale#ROOT},
      * so the result is independent of the server's default locale.</p>
+     *
+     * @param email email address to normalize
+     * @return normalized email address
      */
     public static String normalizeEmail(String email) {
         return email.strip().toLowerCase(Locale.ROOT);
@@ -44,7 +47,7 @@ public class FormatterString {
      * @param str the string to normalize, may be {@code null}
      * @return the trimmed, lowercase string, or {@code null} if {@code str} is {@code null}
      */
-        public static String normalizeLowerCase(String str){
+    public static String normalizeLowerCase(String str){
         return str == null || str.isEmpty() ? str : str.toLowerCase().trim().toLowerCase();
     }
 }

@@ -25,6 +25,7 @@ public class ResponseApi<T> {
 
     @Schema(
             description = "Time at which the response envelope was created.",
+            accessMode = Schema.AccessMode.READ_ONLY,
             format = "date-time",
             example = "2026-11-13T10:15:30"
     )
@@ -32,6 +33,7 @@ public class ResponseApi<T> {
 
     @Schema(
             description = "HTTP status associated with the response.",
+            accessMode = Schema.AccessMode.READ_ONLY,
             example = "OK"
     )
     private HttpStatus httpStatus;
@@ -57,7 +59,8 @@ public class ResponseApi<T> {
     )
     private Map<String, String> errors;
 
-    @Schema(description = "Operation-specific response payload; null when no payload is returned.")
+    @Schema(description = "Operation-specific response payload; null when no payload is returned.",
+            accessMode = Schema.AccessMode.READ_ONLY)
     private T data;
 
     /**
