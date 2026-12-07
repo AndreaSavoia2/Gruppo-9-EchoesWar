@@ -144,7 +144,7 @@ main > .page-index:has(> #index-echoes) {
 
   // Titolo in Cinzel nero (come nel Figma), testo breve centrato
   > h3 {
-    font-weight: 900;
+    font-weight: t.$font-weight-black;
     text-align: center;
   }
 }

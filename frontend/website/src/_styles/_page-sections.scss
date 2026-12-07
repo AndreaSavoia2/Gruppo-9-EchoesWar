@@ -124,22 +124,22 @@ main {
 
   &::before {
     top: 64%;
-    right: -1.5rem;
+    right: -1 * s.$space-md;
     background-image: url("/images/decorations/decoration-green-mobile.webp");
 
     @media (min-width: bp.$bp-desktop) {
-      right: -4rem;
+      right: -1 * s.$space-2xl;
       background-image: url("/images/decorations/decoration-green-desktop.webp");
     }
   }
 
   &::after {
     top: 84%;
-    left: -1.5rem;
+    left: -1 * s.$space-md;
     background-image: url("/images/decorations/decoration-red-blue-mobile.webp");
 
     @media (min-width: bp.$bp-desktop) {
-      left: -4rem;
+      left: -1 * s.$space-2xl;
       background-image: url("/images/decorations/decoration-red-blue-desktop.webp");
     }
   }

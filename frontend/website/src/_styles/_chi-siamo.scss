@@ -113,8 +113,8 @@ $game-swirl-opacity: 0.35;
   }
 
   &::before {
-    bottom: -2rem;
-    left: -2rem;
+    bottom: -1 * s.$space-lg;
+    left: -1 * s.$space-lg;
     background-image: url("/images/decorations/decoration-red-mobile.webp");
 
     @media (min-width: bp.$bp-desktop) {
@@ -123,8 +123,8 @@ $game-swirl-opacity: 0.35;
   }
 
   &::after {
-    top: -2rem;
-    right: -2rem;
+    top: -1 * s.$space-lg;
+    right: -1 * s.$space-lg;
     background-image: url("/images/decorations/decoration-blue-mobile.webp");
 
     @media (min-width: bp.$bp-desktop) {

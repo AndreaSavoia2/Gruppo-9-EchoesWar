@@ -302,7 +302,7 @@ main:has(> section > h1) {
       background-image: linear-gradient(to bottom, transparent, b.$button-light);
       font-family: t.$font-title;
       font-size: t.$font-size-h3;
-      font-weight: 900;
+      font-weight: t.$font-weight-black;
       text-align: center;
 
       @media (min-width: bp.$bp-tablet) {

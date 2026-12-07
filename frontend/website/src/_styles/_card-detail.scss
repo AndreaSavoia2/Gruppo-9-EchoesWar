@@ -13,7 +13,7 @@
 @use "../../../shared/styles/typography-vars" as t;
 @use "cards";
 
-$close-size: 2.75rem; // 44px: area cliccabile minima
+$close-size: s.$touch-target-mobile; // 44px: area cliccabile minima
 $close-bar-length: 1.25rem; // 20px: lunghezza dei due trattini della "x"
 $card-max-width: 26rem; // 416px
 // Carta alta al massimo quanto lo schermo (meno i margini): il rapporto è 5:7 (750 x 1050)

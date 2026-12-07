@@ -14,7 +14,6 @@
 
 $number-size-mobile: 7.5rem; // 120px
 $number-size-desktop: 10rem; // 160px
-$title-size-mobile: 1.75rem; // 28px
 $text-width: 35rem; // 560px
 
 main.not-found {
@@ -35,7 +34,7 @@ main.not-found {
 
   // Titolo: "404" enorme su una riga, poi "Pagina non trovata"
   > h1 {
-    font-size: $title-size-mobile;
+    font-size: t.$font-size-h2;
 
     @media (min-width: bp.$bp-desktop) {
       font-size: t.$font-size-h1-desktop;

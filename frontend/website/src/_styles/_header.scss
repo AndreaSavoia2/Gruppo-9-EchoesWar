@@ -182,7 +182,7 @@ body > header {
     position: relative;
     display: flex;
     align-items: center;
-    min-height: 2.75rem; // 44px, area cliccabile
+    @include s.touch-target;
     font-family: t.$font-title;
     font-weight: t.$font-weight-semibold;
     color: c.$color-text-primary;
@@ -200,7 +200,7 @@ body > header {
       &::after {
         content: "";
         position: absolute;
-        bottom: 0.25rem;
+        bottom: s.$space-3xs;
         left: 0;
         width: 1rem; // 16px
         height: 0.5rem; // 8px
@@ -267,7 +267,7 @@ body > header {
       content: "";
       position: absolute;
       right: 0;
-      bottom: 0.5rem;
+      bottom: s.$space-2xs;
       left: 0;
       height: 1px;
       background-color: c.$color-border;
