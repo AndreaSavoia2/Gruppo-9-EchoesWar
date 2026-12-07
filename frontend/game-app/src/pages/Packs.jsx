@@ -62,7 +62,7 @@ export default function Packs() {
   const chosen = Math.min(Math.max(amount, 1), Math.max(availableItems, 1))
 
   return (
-    <AppLayout activePage="collection" mobileBackground="/images/packs-background.png" desktopBackground="/images/collection-background.png">
+    <AppLayout activePage="collection" mobileBackground="/images/packs-background.webp" desktopBackground="/images/collection-background.webp">
       <div className="packs__column">
         <div className="packs__box">
           <PageHeader
@@ -83,7 +83,7 @@ export default function Packs() {
             {/* Pack in the foreground with the number */}
             <div className="packs__box-3">
               <img
-                src="/images/pack.png"
+                src="/images/pack.webp"
                 alt={t('packs.echoesWarPack')}
                 className={`packs__image ${availableItems === 0 ? 'packs__image--no-available-items' : ''}`}
               />

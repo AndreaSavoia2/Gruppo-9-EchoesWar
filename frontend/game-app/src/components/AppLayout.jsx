@@ -16,8 +16,8 @@ import './AppLayout.scss'
  * @param {boolean} [props.hideMobileMenu=false]
  * @param {boolean} [props.lockMenu=false] - menu and profile button not clickable
  *   (e.g. while searching an opponent: leaving the page would lose the match)
- * @param {string|null} [props.mobileBackground='/images/app-background.png']
- * @param {string} [props.desktopBackground='/images/desktop-background.png']
+ * @param {string|null} [props.mobileBackground='/images/app-background.webp']
+ * @param {string} [props.desktopBackground='/images/desktop-background.webp']
  * @param {React.ReactNode} props.children
  * @returns {JSX.Element}
  */
@@ -25,8 +25,8 @@ export default function AppLayout({
   activePage,
   hideMobileMenu = false,
   lockMenu = false,
-  mobileBackground = '/images/app-background.png',
-  desktopBackground = '/images/desktop-background.png',
+  mobileBackground = '/images/app-background.webp',
+  desktopBackground = '/images/desktop-background.webp',
   children,
 }) {
   return (

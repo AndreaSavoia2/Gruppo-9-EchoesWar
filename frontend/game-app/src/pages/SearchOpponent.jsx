@@ -71,7 +71,7 @@ export default function SearchOpponent() {
   const searching = search?.status === 'SEARCHING'
 
   return (
-    <AppLayout activePage="play" mobileBackground="/images/play-background.png" hideMobileMenu lockMenu={searching}>
+    <AppLayout activePage="play" mobileBackground="/images/play-background.webp" hideMobileMenu lockMenu={searching}>
       <div className="search-opponent__column" aria-live="polite">
         <div className="search-opponent__column-2">
           <h1 className="search-opponent__title">{nobody ? t('searchOpponent.noOpponentFound') : t('searchOpponent.weAreLookingFor')}</h1>

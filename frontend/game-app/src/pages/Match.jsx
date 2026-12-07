@@ -99,10 +99,10 @@ export default function Match() {
   }
 
   // Arena background on desktop only for the result
-  const desktopBackground = finished && !isNew ? '/images/random-mode.png' : undefined
+  const desktopBackground = finished && !isNew ? '/images/random-mode.webp' : undefined
 
   return (
-    <AppLayout activePage="play" mobileBackground="/images/play-background.png" desktopBackground={desktopBackground} hideMobileMenu>
+    <AppLayout activePage="play" mobileBackground="/images/play-background.webp" desktopBackground={desktopBackground} hideMobileMenu>
       {loading && (
         <div className="match__column">
           <Skeleton className="match__skeleton" />

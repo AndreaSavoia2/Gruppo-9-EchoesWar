@@ -16,19 +16,19 @@ import './FirstLogin.scss'
 //        contain = the whole image is visible (the pack).
 const STEPS = [
   {
-    image: '/images/desktop-background.png',
+    image: '/images/desktop-background.webp',
     fit: 'first-login__image--cover',
     title: 'firstLogin.step1Title',
     text: 'firstLogin.step1Text',
   },
   {
-    image: '/images/deck-background.png',
+    image: '/images/deck-background.webp',
     fit: 'first-login__image--cover',
     title: 'firstLogin.step2Title',
     text: 'firstLogin.step2Text',
   },
   {
-    image: '/images/pack.png',
+    image: '/images/pack.webp',
     fit: 'first-login__image--contain',
     title: 'firstLogin.step3Title',
     text: 'firstLogin.step3Text',

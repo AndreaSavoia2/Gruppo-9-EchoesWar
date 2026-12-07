@@ -104,12 +104,12 @@ export default function Collection() {
   }
 
   return (
-    <AppLayout activePage="collection" mobileBackground={null} desktopBackground="/images/collection-background.png">
+    <AppLayout activePage="collection" mobileBackground={null} desktopBackground="/images/collection-background.webp">
       <div className="collection__column">
         {/* Header: on mobile with the library image behind */}
         <div className="collection__column-2">
           <div aria-hidden="true" className="collection__box">
-            <img src="/images/collection-background.png" alt="" className="collection__image" />
+            <img src="/images/collection-background.webp" alt="" className="collection__image" />
             <div className="collection__box-2" />
           </div>
           <h1 className="collection__title">{t('collection.collection')}</h1>

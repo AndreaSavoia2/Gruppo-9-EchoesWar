@@ -46,7 +46,7 @@ export default function MatchDetails() {
   }, [id])
 
   return (
-    <AppLayout activePage="play" mobileBackground="/images/play-background.png">
+    <AppLayout activePage="play" mobileBackground="/images/play-background.webp">
       <div className="match-details__column">
         <PageHeader title={t('matchDetails.matchDetails')} subtitle={match ? readableDate(match.playedOn) : ''}>
           <Link to={`/match/${id}`} className="match-details__link">{t('matchDetails.result')}</Link>

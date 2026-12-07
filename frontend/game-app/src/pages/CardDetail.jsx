@@ -76,7 +76,7 @@ export default function CardDetail() {
   }
 
   return (
-    <AppLayout activePage="collection" mobileBackground="/images/collection-background.png" desktopBackground="/images/collection-background.png">
+    <AppLayout activePage="collection" mobileBackground="/images/collection-background.webp" desktopBackground="/images/collection-background.webp">
       <div className="card-detail__column">
         <Link to="/collection" className="card-detail__link">{t('cardDetail.collection')}</Link>
 

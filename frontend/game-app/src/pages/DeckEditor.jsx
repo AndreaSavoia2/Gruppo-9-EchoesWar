@@ -56,7 +56,7 @@ export default function DeckEditor() {
   }
 
   return loading || error ? (
-    <AppLayout activePage="collection" mobileBackground="/images/deck-background.png" desktopBackground="/images/deck-background-desktop.png">
+    <AppLayout activePage="collection" mobileBackground="/images/deck-background.webp" desktopBackground="/images/deck-background-desktop.webp">
       {loading && <Skeleton className="deck-editor__skeleton" />}
       {error && <ErrorMessage text={t('deckEditor.cannotLoadTheDeck')} />}
     </AppLayout>
@@ -82,7 +82,7 @@ function StarterDeck({ deck }) {
   // so this is the only place where the player can look at them closely.
   const [enlarged, setEnlarged] = useState(null)
   return (
-    <AppLayout activePage="collection" mobileBackground="/images/deck-background.png" desktopBackground="/images/deck-background-desktop.png">
+    <AppLayout activePage="collection" mobileBackground="/images/deck-background.webp" desktopBackground="/images/deck-background-desktop.webp">
       <div className="deck-editor__starter-deck-column">
         <Link to="/collection/decks" className="deck-editor__starter-deck-link">{t('deckEditor.decks')}</Link>
         <h1 className="deck-editor__starter-deck-title">{deck.name}</h1>
@@ -226,8 +226,8 @@ function Editor({ id, echoes, initialName = '', initialCards = [] }) {
   return (
     <AppLayout
       activePage="collection"
-      mobileBackground="/images/deck-background.png"
-      desktopBackground="/images/deck-background-desktop.png"
+      mobileBackground="/images/deck-background.webp"
+      desktopBackground="/images/deck-background-desktop.webp"
       hideMobileMenu
     >
       <div className="deck-editor__editor-box">

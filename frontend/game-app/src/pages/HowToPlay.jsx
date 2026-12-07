@@ -17,7 +17,7 @@ const mode = [
     description: 'howToPlay.randomDescription',
     mobileIcon: '/icons/random-match.svg',
     desktopIcon: '/icons/swords.svg',
-    image: '/images/random-mode.png',
+    image: '/images/random-mode.webp',
     steps: [
       'howToPlay.randomStep1',
       'howToPlay.randomStep2',
@@ -33,7 +33,7 @@ const mode = [
     description: 'howToPlay.friendDescription',
     mobileIcon: '/icons/add-friend.svg',
     desktopIcon: '/icons/add-friend.svg',
-    image: '/images/desktop-background.png',
+    image: '/images/desktop-background.webp',
     steps: [
       'howToPlay.friendStep1',
       'howToPlay.friendStep2',
@@ -51,7 +51,7 @@ const mode = [
 export default function HowToPlay() {
   const { t } = useLanguage()
   return (
-    <AppLayout activePage="play" mobileBackground="/images/play-background.png">
+    <AppLayout activePage="play" mobileBackground="/images/play-background.webp">
       <div className="how-to-play__column">
         <PageHeader title={t('howToPlay.howDoYouWant')} subtitle={t('howToPlay.firstChooseTheOpponent')}>
           {/* "‹ Home" link: desktop only (on mobile there is the bottom menu) */}

@@ -317,8 +317,8 @@ export default function PackOpening({ packs, summary, onDone, onBack }) {
               }
             }}
           >
-            <img className="opening-pack-bottom" src="/images/pack.png" alt="" />
-            <img className="opening-pack-top" src="/images/pack.png" alt="" />
+            <img className="opening-pack-bottom" src="/images/pack.webp" alt="" />
+            <img className="opening-pack-top" src="/images/pack.webp" alt="" />
             {phase === 'closed' && (
               <span className="opening-tear" aria-hidden="true">
                 <i style={{ width: `${tear * 100}%` }} />
