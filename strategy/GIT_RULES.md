@@ -2,7 +2,7 @@
 
 ## 1. A cosa serve la cartella `strategy/`
 
-La documentazione dei Digital Strategist è già pronta su Drive. La cartella `strategy/` serve a portarla nella repo, accanto a `frontend/` e `backend/`, così tutto il progetto vive in un unico posto e finisce nello ZIP di consegna.
+La cartella `strategy/` serve per la documentazione del lavoro svolto dal team Digital Strategy.
 
 Le sottocartelle seguono i punti del brief: **ogni casella è una richiesta del brief**. Se una casella resta vuota, manca qualcosa.
 
