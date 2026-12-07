@@ -32,6 +32,12 @@ public class MissionController {
 
     private final MissionService missionService;
 
+    /**
+     * Retrieves the active mission catalog and progress for the authenticated user.
+     *
+     * @param customUserDetails authenticated account owner
+     * @return active missions with personal progress
+     */
     @Operation(
             summary = "Retrieve missions and personal progress",
             description = "Returns the active mission catalog. Each mission can be completed only once "
