@@ -24,6 +24,9 @@ import lombok.Setter;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+/**
+ * Association between a deck and one explicitly selected faction.
+ */
 public class DeckFaction {
 
     @EmbeddedId

@@ -25,6 +25,9 @@ import lombok.Setter;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+/**
+ * Persisted quantity of one catalog card inside a deck.
+ */
 public class DeckCard {
 
     @EmbeddedId

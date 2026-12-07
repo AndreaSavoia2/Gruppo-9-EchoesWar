@@ -19,6 +19,9 @@ import java.io.Serializable;
 @EqualsAndHashCode
 @NoArgsConstructor
 @AllArgsConstructor
+/**
+ * Composite identifier for a card entry in a deck.
+ */
 public class DeckCardId implements Serializable {
 
     private static final long serialVersionUID = 1L;
