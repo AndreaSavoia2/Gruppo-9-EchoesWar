@@ -5,7 +5,8 @@
 // dietro, alla chiusura con Esc e al ritorno del focus sul bottone della carta.
 // Nel pannello c'è il testo dell'effetto INTERO (nella griglia può essere tagliato con "…").
 
-import { createCard, createElement, getLanguage, LABELS, pickText } from './card.js';
+import { createCard, createElement, LABELS, pickText } from './card.js';
+import { getLanguage } from './language.js';
 import { fitCardTexts } from './fit-text.js';
 
 /** @typedef {import('./api.js').Card} Card */

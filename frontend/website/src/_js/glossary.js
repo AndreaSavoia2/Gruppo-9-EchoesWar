@@ -5,6 +5,8 @@
 // nome del termine (<dt>), non nella definizione. Sotto il campo, un testo dice quanti risultati ci sono
 // ("1 risultato", "5 risultati"): è un role="status", quindi lo leggono anche gli screen reader.
 
+import { getLanguage } from './language.js';
+
 // Testo del numero di risultati nelle due lingue ({count} è sostituito dal numero)
 const COUNT_TEXT = {
   it: { one: '1 risultato', many: '{count} risultati' },
@@ -73,7 +75,7 @@ function filterTerms(query, items, terms, noResults, count) {
   noResults.hidden = visibleCount > 0;
 
   // il numero si scrive solo se si sta cercando e c'è almeno un risultato (senza risultati parla .no-results)
-  const text = document.documentElement.lang === 'en' ? COUNT_TEXT.en : COUNT_TEXT.it;
+  const text = COUNT_TEXT[getLanguage()];
   if (words.length === 0 || visibleCount === 0) {
     count.textContent = '';
   } else if (visibleCount === 1) {

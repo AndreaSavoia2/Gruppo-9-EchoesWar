@@ -3,7 +3,8 @@
 // collega i filtri (filters.js), la paginazione (pagination.js) e il dettaglio (card-detail.js).
 
 import { fetchAllCards } from './api.js';
-import { createCard, createLabel, getLanguage, pickText } from './card.js';
+import { createCard, createLabel, pickText } from './card.js';
+import { getLanguage } from './language.js';
 import { setupDetail } from './card-detail.js';
 import { setupFilters } from './filters.js';
 import { setupPagination } from './pagination.js';

@@ -3,6 +3,8 @@
 // 2. Voce attiva della navbar (aria-current="page" sul link della pagina in cui siamo).
 // 3. Pulsante "Torna su" fisso in basso a destra (compare dopo aver scorso una schermata).
 
+import { getLanguage } from './language.js';
+
 // Nome accessibile del bottone ☰ nelle due lingue: cambia con lo stato del menu
 const MENU_LABELS = {
   it: { open: 'apri il menu', close: 'chiudi il menu' },
@@ -23,7 +25,7 @@ function setupMenu() {
   }
 
   const nav = button.parentElement;
-  const labels = document.documentElement.lang === 'en' ? MENU_LABELS.en : MENU_LABELS.it;
+  const labels = MENU_LABELS[getLanguage()];
   const desktop = window.matchMedia('(min-width: 64em)'); // 64em = bp-desktop
 
   /**
@@ -113,7 +115,7 @@ function setupScrollUp() {
   button.type = 'button';
   button.className = 'scroll-up';
   button.hidden = true;
-  const label = document.documentElement.lang === 'en' ? SCROLL_UP_LABEL.en : SCROLL_UP_LABEL.it;
+  const label = SCROLL_UP_LABEL[getLanguage()];
   button.setAttribute('aria-label', label);
   button.title = label;
   document.body.append(button);

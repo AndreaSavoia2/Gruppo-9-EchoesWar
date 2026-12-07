@@ -2,7 +2,7 @@
 // Riempie le opzioni dei filtri con i dati delle carte già scaricate (nessuna chiamata in più),
 // gestisce l'apertura dei menu, "Applica" e "Azzera" e nasconde le carte che non corrispondono.
 
-import { getLanguage } from './card.js';
+import { getLanguage } from './language.js';
 
 // I quattro filtri. name = name delle caselle nell'HTML (e id del menu: "filter-" + name);
 // codeField / nameField = campi della carta nel backend (il nome ha il suffisso It o En);
