@@ -63,7 +63,8 @@ const PAGE_SIZE = 10;
  */
 async function fetchPage(pageNumber) {
   // sortBy serve al backend per dividere le carte in pagine sempre nello stesso ordine
-  // (senza ripeterle né saltarle); l'ordine per la lingua della pagina lo fa cards.js
+  // (senza ripeterle né saltarle): vale qualsiasi campo fisso, anche nella pagina EN.
+  // L'ordine alfabetico nella lingua della pagina lo fa cards.js (sortByName)
   const url =
     CATALOG_URL +
     '?pageNumber=' + pageNumber +
@@ -101,20 +102,25 @@ async function fetchPage(pageNumber) {
 }
 
 /**
- * Scarica tutte le carte del catalogo, scorrendo le pagine una dopo l'altra.
- * @returns {Promise<Card[]>} l'elenco di tutte le carte
+ * Scarica tutte le carte del catalogo. Il backend ne manda al massimo 10 per volta (con un
+ * pageSize più grande risponde 400), quindi servono più chiamate: la prima pagina dice quante
+ * pagine ci sono in tutto, poi le altre si chiedono TUTTE INSIEME (Promise.all) invece che una
+ * dopo l'altra: si aspetta il tempo di una risposta sola invece della somma di tutte.
+ * @returns {Promise<Card[]>} l'elenco di tutte le carte, nell'ordine delle pagine
  * @throws {Error} se una qualsiasi richiesta fallisce o la risposta non è valida
  */
 export async function fetchAllCards() {
-  // la prima pagina ci dice anche quante pagine ci sono in tutto
   const firstPage = await fetchPage(0);
-  const allCards = [...firstPage.content];
 
-  // scarichiamo le pagine rimanenti (dalla 1 fino a totalPages - 1)
+  // numeri delle pagine rimanenti: da 1 a totalPages - 1
+  const pageNumbers = [];
   for (let pageNumber = 1; pageNumber < firstPage.totalPages; pageNumber++) {
-    const page = await fetchPage(pageNumber);
-    allCards.push(...page.content);
+    pageNumbers.push(pageNumber);
   }
 
-  return allCards;
+  // Promise.all aspetta tutte le pagine e le restituisce nello stesso ordine in cui le abbiamo
+  // chieste (anche se arrivano in ordine diverso); se una fallisce, fallisce tutto (va in catch)
+  const otherPages = await Promise.all(pageNumbers.map((pageNumber) => fetchPage(pageNumber)));
+
+  return [firstPage, ...otherPages].flatMap((page) => page.content);
 }

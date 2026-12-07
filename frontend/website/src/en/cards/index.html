@@ -10,6 +10,12 @@
     pathEn="/en/cards/"
     imageAlt="Golden emblem with a blue central star and a swirl of four colours."
   />
+  <!-- font delle carte: si scaricano subito invece che quando il CSS li chiede (i testi delle carte
+       si misurano con questi font). Percorso del file sorgente: nella build Vite lo sostituisce con
+       quello del file generato (con l'hash). crossorigin serve sempre per i font -->
+  <link rel="preload" as="font" type="font/woff2" href="../../../../shared/assets/fonts/playfair-display-latin-900-normal.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="../../../../shared/assets/fonts/cormorant-garamond-latin-700-normal.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="../../../../shared/assets/fonts/eb-garamond-latin-wght-normal.woff2" crossorigin>
   <!-- structured data: breadcrumb path of the page -->
   <script type="application/ld+json">
     {
@@ -48,12 +54,12 @@
       <h1>Cards</h1>
     </header>
 
-    <!-- filters: each button opens a menu (fieldset) with the options; the JS handles opening, "Apply" and "Reset" -->
-    <form id="filters" aria-labelledby="filters-title" hidden>
+    <!-- filters: each button opens a menu (fieldset) with the options; the JS handles opening, "Apply" and "Reset". The buttons are disabled until the cards arrive: the form is visible from the start to keep its place -->
+    <form id="filters" aria-labelledby="filters-title">
       <h2 id="filters-title">Filter cards</h2>
       <ul>
         <li>
-          <button type="button" aria-expanded="false" aria-controls="filter-school">School</button>
+          <button type="button" aria-expanded="false" aria-controls="filter-school" disabled>School</button>
           <fieldset id="filter-school" hidden>
             <legend>School</legend>
             <ul></ul>
@@ -64,7 +70,7 @@
           </fieldset>
         </li>
         <li>
-          <button type="button" aria-expanded="false" aria-controls="filter-echo">Echo</button>
+          <button type="button" aria-expanded="false" aria-controls="filter-echo" disabled>Echo</button>
           <fieldset id="filter-echo" hidden>
             <legend>Echo</legend>
             <ul></ul>
@@ -75,7 +81,7 @@
           </fieldset>
         </li>
         <li>
-          <button type="button" aria-expanded="false" aria-controls="filter-rarity">Rarity</button>
+          <button type="button" aria-expanded="false" aria-controls="filter-rarity" disabled>Rarity</button>
           <fieldset id="filter-rarity" hidden>
             <legend>Rarity</legend>
             <ul></ul>
@@ -86,7 +92,7 @@
           </fieldset>
         </li>
         <li>
-          <button type="button" aria-expanded="false" aria-controls="filter-ability">Ability</button>
+          <button type="button" aria-expanded="false" aria-controls="filter-ability" disabled>Ability</button>
           <fieldset id="filter-ability" hidden>
             <legend>Ability</legend>
             <ul></ul>
@@ -97,7 +103,7 @@
           </fieldset>
         </li>
         <li>
-          <button type="reset">Reset all filters</button>
+          <button type="reset" disabled>Reset all filters</button>
         </li>
       </ul>
     </form>
@@ -105,10 +111,24 @@
     <!-- gallery: all cards come from the catalogue (fetch); the JS fills the list with one <li> per card, and each card is built in layers (images + HTML text, accessible label on the card). The JS also handles the loading message, the error and .no-results when there are no cards -->
     <section aria-labelledby="gallery-title">
       <h2 id="gallery-title" class="visually-hidden" tabindex="-1">Card Gallery</h2>
-      <!-- messaggi per gli screen reader: i contenitori sono già nella pagina (vuoti) perché il cambio di testo venga annunciato; il JS scrive il caricamento in #cards-status e l'errore in #cards-error -->
-      <div id="cards-status" role="status"></div>
+      <!-- messaggi per gli screen reader: i contenitori sono già nella pagina (vuoti) perché il cambio di testo venga annunciato; il JS scrive il caricamento in #cards-status (solo per gli screen reader: a vista c'è lo scheletro) e l'errore in #cards-error -->
+      <div id="cards-status" role="status" class="visually-hidden"></div>
       <div id="cards-error" role="alert"></div>
-      <ul id="card-list"></ul>
+      <ul id="card-list" aria-busy="true">
+        <!-- scheletro: 12 segnaposto (una pagina) grandi come le carte, tengono il posto della griglia finché le carte non arrivano; il JS li sostituisce con le carte vere -->
+        <li aria-hidden="true"></li>
+        <li aria-hidden="true"></li>
+        <li aria-hidden="true"></li>
+        <li aria-hidden="true"></li>
+        <li aria-hidden="true"></li>
+        <li aria-hidden="true"></li>
+        <li aria-hidden="true"></li>
+        <li aria-hidden="true"></li>
+        <li aria-hidden="true"></li>
+        <li aria-hidden="true"></li>
+        <li aria-hidden="true"></li>
+        <li aria-hidden="true"></li>
+      </ul>
       <div role="status">
         <p class="no-results" hidden>No results found.</p>
       </div>

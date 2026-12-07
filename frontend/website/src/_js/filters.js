@@ -111,7 +111,7 @@ function fillOptions(form, cards) {
 }
 
 /**
- * Prepara i filtri: riempie le opzioni e collega bottoni e menu.
+ * Prepara i filtri: riempie le opzioni, collega bottoni e menu e attiva i bottoni.
  * Va chiamata dopo che le carte sono state inserite nella pagina.
  * @param {HTMLFormElement} form - il form #filters
  * @param {CardItem[]} items - le carte con il loro <li>
@@ -316,6 +316,10 @@ export function setupFilters(form, items, onChange) {
     }
   });
 
-  // le carte ci sono: i filtri si possono mostrare
-  form.hidden = false;
+  // le carte ci sono: si attivano i bottoni dei filtri. Il form è visibile fin dall'inizio
+  // (con i bottoni disabled nell'HTML) per tenere il suo posto: se comparisse adesso,
+  // spingerebbe giù tutta la galleria
+  for (const button of form.querySelectorAll('button[disabled]')) {
+    button.disabled = false;
+  }
 }

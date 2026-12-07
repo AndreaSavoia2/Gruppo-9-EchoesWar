@@ -298,11 +298,12 @@ $text-shadow-color: color.change(c.$color-oblivion, $alpha: 0.67);
 
 // ---------------------------------------------------------------
 // Messaggi della pagina Carte (contenitori nell'HTML, riempiti da _js/cards.js)
-// Caricamento (#cards-status): solo testo centrato. Errore (#cards-error): riquadro
-// con i colori di feedback e bottone "Riprova". Da vuoti non occupano spazio
-// (regola delle regioni live in _page-sections.scss).
+// Caricamento (#cards-status): visually-hidden, lo legge solo lo screen reader
+// (a vista c'è lo scheletro delle carte); non va messo qui sotto, perché l'id
+// vincerebbe sulla classe e lo renderebbe di nuovo largo e visibile.
+// Errore (#cards-error): riquadro con i colori di feedback e bottone "Riprova".
+// Da vuoto non occupa spazio (regola delle regioni live in _page-sections.scss).
 // ---------------------------------------------------------------
-#cards-status,
 #cards-error {
   @include s.stack(md);
   // colonna stretta e centrata, con un margine ai lati anche sul mobile
@@ -378,6 +379,19 @@ $card-width-em: 46.875; // larghezza della carta in em (750 / 16)
     position: relative;
   }
 
+  // Scheletro del caricamento (12 <li aria-hidden="true"> vuoti nell'HTML): riquadri
+  // grandi come una carta, così la pagina non salta quando arrivano le carte vere
+  > li[aria-hidden="true"] {
+    aspect-ratio: #{$ref-width} / #{$ref-height};
+    border-radius: 4%;
+    background-color: c.$color-bg-secondary;
+
+    // pulsa piano (non con prefers-reduced-motion)
+    @media (prefers-reduced-motion: no-preference) {
+      animation: card-skeleton-pulse 1.5s ease-in-out infinite alternate;
+    }
+  }
+
   // Bottone trasparente sopra la carta: apre il dettaglio (_js/cards.js)
   > li > button {
     position: absolute;
@@ -404,5 +418,11 @@ $card-width-em: 46.875; // larghezza della carta in em (750 / 16)
 
   .card {
     @include fit-container;
+  }
+}
+
+@keyframes card-skeleton-pulse {
+  to {
+    opacity: 0.5;
   }
 }

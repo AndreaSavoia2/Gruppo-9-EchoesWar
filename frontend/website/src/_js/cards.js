@@ -69,9 +69,24 @@ function sortByName(cards, lang) {
 }
 
 /**
+ * Mostra o nasconde lo scheletro: i <li aria-hidden="true"> già nell'HTML, grandi come le carte,
+ * che tengono il posto della griglia finché le carte non arrivano (così la pagina non "salta").
+ * @param {HTMLElement} list - la lista #card-list
+ * @param {boolean} visible - vero per mostrarlo
+ */
+function showSkeleton(list, visible) {
+  for (const placeholder of list.querySelectorAll(':scope > li[aria-hidden="true"]')) {
+    placeholder.hidden = !visible;
+  }
+}
+
+/**
  * Inserisce nella lista un <li> per ogni carta: la carta (solo disegno) e, sopra, un bottone
  * trasparente che la copre tutta e apre il dettaglio. Il bottone ha come etichetta accessibile
  * tutti i dati della carta (la carta disegnata è aria-hidden).
+ * Le carte si preparano NASCOSTE in un DocumentFragment (fuori dalla pagina) e si inseriscono
+ * tutte insieme al posto dello scheletro: il browser ricalcola il layout una volta sola, e poi
+ * la paginazione mostra solo le 12 della prima pagina.
  * @param {import('./api.js').Card[]} cards - le carte da mostrare
  * @param {HTMLElement} list - la lista #card-list
  * @param {function(import('./api.js').Card): void} openDetail - apre il dettaglio di una carta
@@ -80,8 +95,10 @@ function sortByName(cards, lang) {
 function showCards(cards, list, openDetail) {
   const lang = getLanguage();
   const items = [];
+  const fragment = document.createDocumentFragment();
   for (const card of cards) {
     const element = document.createElement('li');
+    element.hidden = true;
     const cardElement = createCard(card);
     const button = document.createElement('button');
     button.type = 'button';
@@ -91,30 +108,34 @@ function showCards(cards, list, openDetail) {
       openDetail(card);
     });
     element.append(cardElement, button);
-    list.append(element);
-    // i testi lunghi si riducono per entrare nei loro riquadri (serve la carta già nella pagina)
+    fragment.append(element);
+    // i testi lunghi si riducono per entrare nei loro riquadri quando la carta compare (fit-text.js)
     watchCardTexts(cardElement);
     items.push({ card, element });
   }
+  // lo scheletro non serve più: le carte prendono il suo posto
+  list.replaceChildren(fragment);
   return items;
 }
 
 /**
  * Scarica le carte e le mostra. Gestisce lo stato di caricamento,
  * l'errore (API che non risponde, con il bottone per riprovare) e la lista vuota (.no-results).
- * Filtri e paginazione compaiono solo se le carte sono arrivate (e ce n'è almeno una).
+ * Paginazione e bottoni dei filtri si attivano solo se le carte sono arrivate (e ce n'è almeno una).
  * Si può richiamare più volte: ogni chiamata riparte da zero.
  * @param {PageElements} page - gli elementi della pagina
  * @param {{loading: string, error: string, retry: string}} messages - i testi nella lingua della pagina
  * @returns {Promise<void>}
  */
 async function loadCards(page, messages) {
-  // durante il caricamento: messaggio visibile, lista "occupata", filtri e paginazione nascosti
+  // durante il caricamento: scheletro visibile, lista "occupata", messaggio per gli screen reader
+  // (#cards-status è visually-hidden: a vista c'è lo scheletro), paginazione nascosta.
+  // I filtri restano al loro posto ma con i bottoni disattivati (li attiva setupFilters)
   page.error.replaceChildren();
   showMessage(page.status, messages.loading);
+  showSkeleton(page.list, true);
   page.list.setAttribute('aria-busy', 'true');
   page.noResults.hidden = true;
-  page.filters.hidden = true;
   page.pagination.hidden = true;
 
   let cards;
@@ -123,6 +144,7 @@ async function loadCards(page, messages) {
   } catch (error) {
     // i dettagli tecnici restano in console: all'utente basta sapere cosa fare
     console.error('Errore nel caricamento delle carte:', error.message);
+    showSkeleton(page.list, false);
     page.list.setAttribute('aria-busy', 'false');
 
     // il caricamento è finito (male): via il suo messaggio, al suo posto l'errore
@@ -145,14 +167,15 @@ async function loadCards(page, messages) {
   page.status.replaceChildren();
   page.list.setAttribute('aria-busy', 'false');
 
-  // nessuna carta: mostriamo il messaggio .no-results (nell'HTML è nascosto con hidden)
+  // nessuna carta: via lo scheletro e mostriamo il messaggio .no-results (nell'HTML è nascosto)
   if (cards.length === 0) {
+    showSkeleton(page.list, false);
     page.noResults.hidden = false;
     return;
   }
 
   // le carte sono nella pagina: la paginazione ne mostra 12 alla volta, i filtri
-  // (che mostrano il form) le restringono e la paginazione riparte dalla prima pagina
+  // (che attivano i loro bottoni) le restringono e la paginazione riparte dalla prima pagina
   const sortedCards = sortByName(cards, getLanguage());
   const items = showCards(sortedCards, page.list, page.openDetail);
   const pagination = setupPagination(page.pagination, items, page.noResults, page.list);
