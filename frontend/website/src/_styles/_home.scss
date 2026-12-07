@@ -89,7 +89,8 @@ main:has(> section > h1) {
   // compare solo scorrendo.
   > section:first-child {
     @include l.side-space;
-    @include s.stack(md);
+    display: flex;
+    flex-direction: column;
     // Più spazio tra titolo e pulsante
     gap: s.$space-2xl;
     align-items: center;

@@ -146,8 +146,9 @@ body > header {
   // Mobile: pannello sotto la navbar, nascosto finché il menu è chiuso
   nav > ul {
     @include side-padding; // link allineati al logo
-    @include s.stack(sm); // link in colonna
-    gap: 0; // le voci sono separate da una linea, non da uno spazio
+    // link in colonna (display: flex lo dà la regola del menu aperto, più sotto), senza spazio
+    // in mezzo: le voci sono separate da una linea
+    flex-direction: column;
     display: none; // chiuso
     position: absolute;
     top: 100%; // subito sotto la navbar
