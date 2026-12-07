@@ -11,11 +11,15 @@ import java.util.UUID;
         name = "CreateChallengeRequest",
         description = "The friend and READY deck selected by the authenticated challenger."
 )
+/**
+ * CreateChallengeRequest component.
+ */
 public record CreateChallengeRequest(
 
         @Schema(
-                description = "Identifier of the accepted friend to invite.",
+                description = "UUID of the accepted friend to invite.",
                 format = "uuid",
+                example = "550e8400-e29b-41d4-a716-446655440000",
                 requiredMode = Schema.RequiredMode.REQUIRED
         )
         @NotNull(message = "The friend identifier is required.")

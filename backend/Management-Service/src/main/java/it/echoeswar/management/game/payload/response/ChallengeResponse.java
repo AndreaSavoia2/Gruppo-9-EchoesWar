@@ -11,6 +11,9 @@ import java.util.UUID;
         name = "ChallengeResponse",
         description = "Friend challenge, selected decks, and the match created after acceptance."
 )
+/**
+ * ChallengeResponse component.
+ */
 public record ChallengeResponse(
 
         @Schema(description = "Challenge identifier.", example = "88")

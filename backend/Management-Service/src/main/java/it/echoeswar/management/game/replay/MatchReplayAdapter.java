@@ -23,6 +23,9 @@ import java.util.Set;
  */
 @Component
 @RequiredArgsConstructor
+/**
+ * MatchReplayAdapter component.
+ */
 public class MatchReplayAdapter {
 
     private static final String[] STATIC_CARD_FIELDS = {

@@ -43,6 +43,9 @@ import java.time.LocalDateTime;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+/**
+ * Match component.
+ */
 public class Match extends CreatedAtEntity {
 
     /** Database identifier returned by match history and detail endpoints. */

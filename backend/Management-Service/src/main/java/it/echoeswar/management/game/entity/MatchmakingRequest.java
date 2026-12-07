@@ -38,6 +38,9 @@ import java.time.LocalDateTime;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+/**
+ * MatchmakingRequest component.
+ */
 public class MatchmakingRequest extends AuditableEntity {
 
     /** Database identifier of the queued search. */

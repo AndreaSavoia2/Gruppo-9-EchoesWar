@@ -32,6 +32,9 @@ import java.util.UUID;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+/**
+ * PlayerRating component.
+ */
 public class PlayerRating extends AuditableEntity {
 
     /** Shared primary key derived from {@link #user}; leave it unset on a new rating. */

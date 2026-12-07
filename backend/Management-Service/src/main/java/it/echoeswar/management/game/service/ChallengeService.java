@@ -54,6 +54,9 @@ import java.util.UUID;
  */
 @Service
 @RequiredArgsConstructor
+/**
+ * ChallengeService component.
+ */
 public class ChallengeService {
 
     private static final EnumSet<MatchStatus> ACTIVE_MATCH_STATUSES = EnumSet.of(

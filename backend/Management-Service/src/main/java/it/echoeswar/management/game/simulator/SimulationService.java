@@ -23,6 +23,9 @@ import org.springframework.stereotype.Service;
  */
 @Service
 @RequiredArgsConstructor
+/**
+ * SimulationService component.
+ */
 public class SimulationService {
 
     private static final com.fasterxml.jackson.databind.ObjectMapper ENGINE_OBJECT_MAPPER =

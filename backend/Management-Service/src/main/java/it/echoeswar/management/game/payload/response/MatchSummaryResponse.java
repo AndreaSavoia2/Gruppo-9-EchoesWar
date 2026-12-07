@@ -11,6 +11,9 @@ import java.time.LocalDateTime;
         name = "MatchSummaryResponse",
         description = "The main information shown in the completed-match history."
 )
+/**
+ * MatchSummaryResponse component.
+ */
 public record MatchSummaryResponse(
 
         @Schema(description = "Match identifier.", example = "101")
