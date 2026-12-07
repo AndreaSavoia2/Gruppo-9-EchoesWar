@@ -10,8 +10,10 @@
   color: c.$color-info;
 }
 
+// Legendary text: the darker gold (text-secondary). The gold of the border on the cream
+// background has a contrast of 2.97, too low for a text (it needs at least 4.5)
 .rarity-text--legendary {
-  color: c.$color-border;
+  color: c.$color-text-secondary;
 }
 
 .rarity-badge--common {
@@ -26,5 +28,5 @@
 
 .rarity-badge--legendary {
   border-color: c.$color-border;
-  color: c.$color-border;
+  color: c.$color-text-secondary; // see .rarity-text--legendary
 }
