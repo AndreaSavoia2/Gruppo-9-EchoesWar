@@ -26,22 +26,33 @@ export async function getPacks() {
 /**
  * Opens one or more packs (one at a time, starting from the oldest).
  * Every pack keeps its own cards: in the animation the player tears them open one by one.
+ * If a pack fails after others were opened, the packs already opened are used up anyway:
+ * their cards are returned (with failed: true) so the player can still see them.
  * CONNECTED: POST /private/packs/purchases/{purchaseId}/open → { cards: [CardResponse], ... }
  * @param {number} amount - how many packs to open
- * @returns {Promise<{ packs: { cardList: object[], summary: string }[], cardList: object[], summary: string }>}
- *   packs = the cards of each pack; cardList and summary = all the cards together
+ * @returns {Promise<{ packs: { cardList: object[], summary: string }[], cardList: object[], summary: string, failed: boolean }>}
+ *   packs = the cards of each pack; cardList and summary = all the cards together;
+ *   failed = true if the opening stopped before the last pack
+ * @throws the error of the backend if not even the first pack could be opened
  */
 export async function openPacks(amount) {
   const { purchases } = await getPacks()
   const toOpen = purchases.slice(0, amount)
   const packs = []
+  let failed = false
   for (const purchase of toOpen) {
-    const opening = await apiPost(`/private/packs/purchases/${purchase.purchaseId}/open`)
-    const cardList = (opening?.cards ?? []).map(cardFromBackend)
-    packs.push({ cardList, summary: summary(cardList) })
+    try {
+      const opening = await apiPost(`/private/packs/purchases/${purchase.purchaseId}/open`)
+      const cardList = (opening?.cards ?? []).map(cardFromBackend)
+      packs.push({ cardList, summary: summary(cardList) })
+    } catch (err) {
+      if (packs.length === 0) throw err // nothing opened: the page shows the error
+      failed = true
+      break
+    }
   }
   const cardList = packs.flatMap((pack) => pack.cardList)
-  return { packs, cardList, summary: summary(cardList) }
+  return { packs, cardList, summary: summary(cardList), failed }
 }
 
 /**

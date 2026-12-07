@@ -44,12 +44,16 @@ export default function Packs() {
   const [sending, setSending] = useState({ inProgress: false, error: null })
   const [amount, setAmount] = useState(1) // how many packs to open together
 
-  /** Opens the packs and shows the animation. */
-  async function openPack(amount) {
+  /**
+   * Opens the packs and shows the animation.
+   * @param {number} count - how many packs (the "chosen" value: the amount state limited to the packs owned)
+   * @returns {Promise<void>}
+   */
+  async function openPack(count) {
     setSending({ inProgress: true, error: null })
     try {
-      const result = await openPacks(amount)
-      setOpening(result)
+      const result = await openPacks(count)
+      setOpening({ ...result, amount: count })
       setSending({ inProgress: false, error: null })
       load() // refreshes the number of packs and the legendary
     } catch {
@@ -103,7 +107,7 @@ export default function Packs() {
             {availableItems > 1 && (
               <div className="packs__amount" role="group" aria-label={t('packs.howMany')}>
                 <button type="button" className="packs__amount-button" onClick={() => setAmount(chosen - 1)} disabled={chosen <= 1 || sending.inProgress} aria-label={t('packs.fewer')}>−</button>
-                <output className="packs__amount-value" aria-live="polite">{chosen}</output>
+                <output className="packs__amount-value">{chosen}</output>
                 <button type="button" className="packs__amount-button" onClick={() => setAmount(chosen + 1)} disabled={chosen >= availableItems || sending.inProgress} aria-label={t('packs.more')}>+</button>
               </div>
             )}
@@ -122,6 +126,7 @@ export default function Packs() {
         <PackOpening
           packs={opening.packs}
           summary={opening.summary}
+          notice={opening.failed ? t('packs.openedOnly', { opened: opening.packs.length, amount: opening.amount }) : ''}
           onDone={() => navigate('/collection')}
           onBack={() => { setOpening(null); setAmount(1) }}
         />

@@ -53,15 +53,20 @@ function useIsMobile() {
  *   its cards (rarity: "Comune" | "Rara" | "Leggendaria"; isNew: true if you did not have it)
  *   and its sentence like "3 comuni, 1 rara e 1 leggendaria."
  * @param {string} props.summary - the same sentence for all the packs together
+ * @param {string} [props.notice] - warning when not all the packs could be opened
+ *   (shown at the start, and again at the end next to the cards found)
  * @param {Function} props.onDone - called by the "Vedi le carte" button
  * @param {Function} props.onBack - called by the "Torna alle buste" button
  * @returns {JSX.Element}
  */
-export default function PackOpening({ packs, summary, onDone, onBack }) {
+export default function PackOpening({ packs, summary, notice = '', onDone, onBack }) {
   const { t, label } = useLanguage()
   const [phase, setPhase] = useState('closed') // 'closed' → 'opening' → 'cards' → 'summary' (mobile only)
   const [open, setOpen] = useState(false) // the strip at the top is flying away
   const [flippedSet, setFlippedSet] = useState(() => new Set())
+  // The same cards as flippedSet, but always up to date: the timers of "Gira tutte"
+  // read it, while flippedSet would still be the one of when the timer started
+  const flippedRef = useRef(new Set())
   const [announcement, setAnnouncement] = useState('')
   const [shaking, setShaking] = useState(false) // true for a moment: the stage shakes
   const [tear, setTear] = useState(0) // 0…1 how much it is torn
@@ -69,6 +74,7 @@ export default function PackOpening({ packs, summary, onDone, onBack }) {
   const dragRef = useRef(null)
   const packRef = useRef(null)
   const handRef = useRef(null)
+  const controlsRef = useRef(null) // the buttons at the bottom
   const timersRef = useRef([]) // ids of the timers still running
   const [flippingAll, setFlippingAll] = useState(false) // "Gira tutte" already pressed
 
@@ -108,6 +114,12 @@ export default function PackOpening({ packs, summary, onDone, onBack }) {
     if (phase === 'closed') packRef.current?.focus()
     if (phase === 'cards' || phase === 'summary') handRef.current?.querySelector('button')?.focus()
   }, [phase, current, packIndex])
+
+  // Desktop: after "Gira tutte" its button disappears and the focus would leave the window;
+  // when all the cards are flipped, it goes on the first button at the bottom
+  useEffect(() => {
+    if (phase === 'cards' && allFlipped && flippingAll) controlsRef.current?.querySelector('button')?.focus()
+  }, [phase, allFlipped, flippingAll])
 
   /** Opens the pack: shake → strip flying away + light → cards. */
   function openPack() {
@@ -158,13 +170,24 @@ export default function PackOpening({ packs, summary, onDone, onBack }) {
   }
 
   /**
+   * Changes the flipped cards (in the ref and in the state together).
+   * @param {Set<number>} flipped - positions of the flipped cards
+   * @returns {void}
+   */
+  function setFlipped(flipped) {
+    flippedRef.current = flipped
+    setFlippedSet(flipped)
+  }
+
+  /**
    * Flips a card. If it is legendary: announcement, sparkles and shaking.
+   * It reads flippedRef: a card flipped by hand while "Gira tutte" is running is not flipped twice.
    * @param {number} i - position of the card
    * @returns {void}
    */
   function flip(i) {
-    if (flippedSet.has(i)) return
-    setFlippedSet((before) => new Set(before).add(i))
+    if (flippedRef.current.has(i)) return
+    setFlipped(new Set(flippedRef.current).add(i))
     if (cardList[i].rarity === 'Leggendaria') {
       setAnnouncement(t('packOpening.legendary'))
       setShaking(true)
@@ -177,7 +200,7 @@ export default function PackOpening({ packs, summary, onDone, onBack }) {
     if (flippingAll) return
     setFlippingAll(true)
     cardList.forEach((_, i) => {
-      if (!flippedSet.has(i)) later(() => flip(i), i * 220)
+      if (!flippedRef.current.has(i)) later(() => flip(i), i * 220)
     })
   }
 
@@ -190,7 +213,7 @@ export default function PackOpening({ packs, summary, onDone, onBack }) {
     setPackIndex(packIndex + 1)
     setPhase('closed')
     setOpen(false)
-    setFlippedSet(new Set())
+    setFlipped(new Set())
     setAnnouncement('')
     setTear(0)
     setHint('packOpening.hintStart')
@@ -213,7 +236,7 @@ export default function PackOpening({ packs, summary, onDone, onBack }) {
 
   /** Mobile: skips the remaining cards of this pack (the next pack still has to be torn open). */
   function skipPack() {
-    setFlippedSet(new Set(cardList.map((_, i) => i)))
+    setFlipped(new Set(cardList.map((_, i) => i)))
     afterPack()
   }
 
@@ -270,6 +293,7 @@ export default function PackOpening({ packs, summary, onDone, onBack }) {
         <div className="opening-stage opening-summary">
           <h2 className="opening-summary-title">{t('packOpening.summaryTitle', { count: allCards.length })}</h2>
           {summary && <p className="opening-pill">{summary}</p>}
+          {notice && <p className="opening-pill" role="alert">{notice}</p>}
           <ul className="opening-summary-grid" aria-label={t('packOpening.cardsFound')}>
             {allCards.map((card, i) => (
               <li key={`${card.id ?? 'c'}-${i}`} className="opening-summary-card">
@@ -288,6 +312,11 @@ export default function PackOpening({ packs, summary, onDone, onBack }) {
     <div className="opening-screen" role="dialog" aria-modal="true" aria-label={t('packOpening.packOpening')}>
       <div className={`opening-stage ${shaking ? 'opening-tremble' : ''} ${phase === 'cards' && mobile ? 'opening-fit' : ''}`}>
         <div className={`opening-rays ${open ? 'opening-lit' : ''}`} />
+
+        {/* Not all the packs could be opened: the warning before the first pack, and at the end with one pack only */}
+        {notice && ((phase === 'closed' && packIndex === 0) || (!manyPacks && allFlipped)) && (
+          <p className="opening-pill" role="alert">{notice}</p>
+        )}
 
         {/* More packs: which one is being opened */}
         {manyPacks && (
@@ -340,8 +369,16 @@ export default function PackOpening({ packs, summary, onDone, onBack }) {
           )
         )}
 
+        {/* Messages for the screen reader: only the hint of the closed pack (it changes after a short drag)
+            and the sentence of the pack when all its cards are flipped. Not on the whole controls box:
+            on mobile it would read all its texts again at every card. */}
+        <p className="visually-hidden" aria-live="polite">
+          {phase === 'closed' && hint ? t(hint) : ''}
+          {phase === 'cards' && allFlipped ? packSummary : ''}
+        </p>
+
         {/* Hints and controls at the bottom */}
-        <div className="opening-controls" aria-live="polite">
+        <div ref={controlsRef} className="opening-controls">
           {phase === 'closed' && hint && <p className="opening-pill">{t(hint)}</p>}
           {/* Mobile: flip the card, then the next one; "Salta" goes straight to the summary */}
           {phase === 'cards' && mobile && !flippedSet.has(current) && (

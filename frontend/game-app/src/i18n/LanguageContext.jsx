@@ -5,7 +5,7 @@ import { LOCALES, translate, translateValue } from './translate'
 // Translations: one dictionary of texts per language.
 // The pages do not write the texts directly: they ask for them with t('key').
 //   t('menu.play')                       → "Gioca" or "Play"
-//   t('password.rule.length', { min: 12 }) → "Almeno 12 caratteri" / "At least 12 characters"
+//   t('password.rule.length', { min: 12, max: 72 }) → "Da 12 a 72 caratteri" / "From 12 to 72 characters"
 const LanguageContext = createContext(null)
 
 /**

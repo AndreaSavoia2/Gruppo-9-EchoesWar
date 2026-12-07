@@ -1,5 +1,5 @@
 import { useLanguage } from '../i18n/LanguageContext'
-import { MIN_PASSWORD, PASSWORD_RULES } from '../utils/password'
+import { MAX_PASSWORD_BYTES, MIN_PASSWORD, PASSWORD_RULES } from '../utils/password'
 import './PasswordRules.scss'
 
 /**
@@ -23,7 +23,7 @@ export default function PasswordRules({ password }) {
             <span aria-hidden="true" className="password-rules__mark">
               {met ? '✓' : '•'}
             </span>
-            {t(`password.rule.${rule.key}`, { min: MIN_PASSWORD })}
+            {t(`password.rule.${rule.key}`, { min: MIN_PASSWORD, max: MAX_PASSWORD_BYTES })}
             <span className="visually-hidden"> ({t(met ? 'password.rule.met' : 'password.rule.missing')})</span>
           </li>
         )

@@ -4,6 +4,8 @@
 
 export const MIN_PASSWORD = 12 // characters
 export const MAX_PASSWORD_BYTES = 72 // bcrypt limit used by the backend (UTF-8 bytes: "è" counts 2)
+// The rule "Da 12 a 72 caratteri" shows the limit to the user: without it, a password that is too long
+// would stay without the tick and the user would not know why (for letters without accents 1 byte = 1 character).
 
 /**
  * Number of characters, counting an emoji or a rare letter as ONE (like the backend).
