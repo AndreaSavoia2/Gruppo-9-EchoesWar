@@ -3,7 +3,8 @@
 // Dal Figma (Filtri 2080:2031, chip Galleria/Filtro 2079:1950): titolo con stella e chip
 // a pillola con freccia. Il Figma ha solo i chip (frame ridotto a metà: 22px = 44px reali);
 // il menu aperto non c'è e l'abbiamo disegnato noi: un pannello sotto la riga dei chip.
-// Il form è nascosto (hidden) finché le carte non sono arrivate: gli stili valgono solo dopo.
+// Il form è visibile da subito (così la pagina non salta), ma i bottoni restano disabled
+// finché le carte non sono arrivate: il JS li attiva in setupFilters.
 // =============================================================
 
 @use "../../../shared/styles/colors" as c;
@@ -24,7 +25,7 @@ $options-max-height: 50vh; // oltre questa altezza le opzioni scorrono
 // ---------------------------------------------------------------
 // Riquadro: titolo, riga dei chip e (da aperto) il menu
 // ---------------------------------------------------------------
-main > form#filters:not([hidden]) {
+main > form#filters {
   @include l.content-width;
   @include s.stack(md);
   // Il menu aperto si posiziona rispetto al form
@@ -93,8 +94,19 @@ main > form#filters > ul > li > button[aria-controls] {
     background: $icon-chevron-down center / contain no-repeat;
   }
 
-  &:hover:not([data-selected]) {
+  &:hover:not([data-selected], :disabled) {
     background-color: c.$color-bg-secondary;
+  }
+
+  // Disattivato durante il caricamento: bordo, testo e freccia più chiari
+  &:disabled {
+    border-color: c.$color-disabled;
+    color: c.$color-disabled;
+    cursor: default;
+
+    &::after {
+      opacity: 0.4;
+    }
   }
 
   // Selezionato: sfondo oro e bordo di 1,5px (0,5px in più con inset, così il chip
@@ -135,8 +147,13 @@ main > form#filters > ul > li > button[type="reset"] {
   text-decoration: underline;
   cursor: pointer;
 
-  &:hover {
+  &:hover:not(:disabled) {
     color: c.$color-text-primary;
+  }
+
+  &:disabled {
+    color: c.$color-disabled;
+    cursor: default;
   }
 }
 
