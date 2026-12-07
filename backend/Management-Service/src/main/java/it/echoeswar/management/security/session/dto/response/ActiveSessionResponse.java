@@ -75,6 +75,13 @@ public record ActiveSessionResponse(
         boolean currentSession
 ) {
 
+    /**
+     * Creates an active-session response for the current authenticated session.
+     *
+     * @param authenticationSession persisted session metadata
+     * @param currentSessionId identifier of the session used for the current request
+     * @return session metadata including the current-session flag
+     */
     public static ActiveSessionResponse from(
             AuthenticationSession authenticationSession,
             UUID currentSessionId
