@@ -36,15 +36,20 @@ import './GameCard.scss'
  * @param {object} props - the component props
  * @param {object} props.card
  * @param {string} [props.className='game-card--full-width']
+ * @param {boolean} [props.eager=false] - true for the big card at the top of a page (card detail):
+ *   its images are downloaded first. Otherwise they are "lazy": a card outside the screen
+ *   (e.g. at the bottom of a long list) downloads its images only when the user gets near it.
  * @returns {JSX.Element}
  */
-export default function GameCard({ card: rawCard, className = 'game-card--full-width' }) {
+export default function GameCard({ card: rawCard, className = 'game-card--full-width', eager = false }) {
   const { t, label } = useLanguage()
   const card = normalizeCard(rawCard)
   const z = CARD_ZONES
   const rootEl = useRef(null)
   // Unique id for the SVG colour filter (letters and numbers only, so that url(#id) always works)
   const tintId = 'tint' + useId().replace(/[^a-zA-Z0-9]/g, '')
+  // Attributes of all the <img> of the card (see the eager prop)
+  const loading = { loading: eager ? 'eager' : 'lazy', decoding: 'async' }
 
   // Position calculations (as in the shared card.html file)
   const bandY = z.artBottom + (z.text[1] - z.artBottom) * 0.42 // "School · Echo" band
@@ -75,7 +80,7 @@ export default function GameCard({ card: rawCard, className = 'game-card--full-w
 
       {/* 1. Illustration (or placeholder) */}
       {card.illustration ? (
-        <img src={card.illustration} alt="" className="game-card__image" style={zone(z.art[0], z.art[1] - 6, z.art[2], z.artBottom + 6)} />
+        <img src={card.illustration} alt="" {...loading} className="game-card__image" style={zone(z.art[0], z.art[1] - 6, z.art[2], z.artBottom + 6)} />
       ) : (
         <div
           className="game-card__grid"
@@ -84,7 +89,7 @@ export default function GameCard({ card: rawCard, className = 'game-card--full-w
       )}
 
       {/* 2. Frame of the rarity */}
-      {card.frame && <img src={card.frame} alt="" className="game-card__image-2" />}
+      {card.frame && <img src={card.frame} alt="" {...loading} fetchPriority={eager ? 'high' : undefined} className="game-card__image-2" />}
 
       {/* 3. Echo colour: the mask (white shape on transparent) says which parts of the frame to colour.
              The SVG filter paints the white shape with the Echo colour.
@@ -101,8 +106,8 @@ export default function GameCard({ card: rawCard, className = 'game-card--full-w
       )}
 
       {/* 4. Icons of the school and of the Echo, in the band under the illustration */}
-      {card.schoolIcon && <img src={card.schoolIcon} alt="" className="game-card__image-3" style={zone(118, bandY - 28, 174, bandY + 28)} />}
-      {card.echoIcon && <img src={card.echoIcon} alt="" className="game-card__image-4" style={zone(440, bandY - 28, 496, bandY + 28)} />}
+      {card.schoolIcon && <img src={card.schoolIcon} alt="" {...loading} className="game-card__image-3" style={zone(118, bandY - 28, 174, bandY + 28)} />}
+      {card.echoIcon && <img src={card.echoIcon} alt="" {...loading} className="game-card__image-4" style={zone(440, bandY - 28, 496, bandY + 28)} />}
 
       {/* 5. Texts. aria-hidden: the screen reader already reads the aria-label of the card */}
       <div aria-hidden="true">

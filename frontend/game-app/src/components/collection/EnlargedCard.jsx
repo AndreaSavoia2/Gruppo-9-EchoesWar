@@ -53,6 +53,7 @@ export default function EnlargedCard({ card, onClose }) {
         <CardImage
           card={card}
           className="enlarged-card__card-image"
+          eager
         />
 
         <p className="enlarged-card__text">{card.name}</p>

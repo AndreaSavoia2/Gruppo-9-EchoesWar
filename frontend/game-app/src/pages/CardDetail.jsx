@@ -93,7 +93,7 @@ export default function CardDetail() {
                 aria-label={t('cardDetail.enlargeTheCard', { name: card.name })}
                 className="card-detail__button"
               >
-                <CardImage card={card} className="card-detail__card-image" />
+                <CardImage card={card} className="card-detail__card-image" eager />
               </button>
               {/* aria-hidden: for the screen reader the button label is enough */}
               <p aria-hidden="true" className="card-detail__caption">
