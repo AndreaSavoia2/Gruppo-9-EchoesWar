@@ -88,9 +88,9 @@ body > header {
     @extend %icon-button;
   }
 
-  // ---------- Profilo: il terzo link figlio diretto dell'header ----------
-  // (attenzione: dipende dall'ordine nell'HTML)
-  > a:nth-of-type(3) {
+  // ---------- Profilo: il link che porta al login della game-app ----------
+  // (si riconosce dall'indirizzo, uguale in IT ed EN: non dipende dall'ordine nell'HTML)
+  > a[href*="/login"] {
     @extend %icon-button;
     color: c.$color-text-primary; // colore dell'icona (currentColor)
 
