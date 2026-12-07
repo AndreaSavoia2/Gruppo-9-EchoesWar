@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Echoes’ War · Aggiorna pacchetto</title>
+<link rel="stylesheet" href="styles/main.scss">
+</head>
+<body>
+<div class="shell">
+<nav id="menu" class="menu" aria-label="Menu principale"></nav>
+<div class="main">
+<header id="header" class="header"></header>
+<main class="content">
+<h1>Aggiorna pacchetto</h1>
+<div id="notice" class="notice" role="status" hidden></div>
+<form data-mode="update" class="card" novalidate>
+<fieldset><legend>Pacchetto da modificare</legend>
+<p class="note">Nome e descrizione non si possono modificare. I valori attuali non vengono caricati: compila tutti i campi.</p>
+<div class="field"><label for="packageId">Pacchetto</label><select id="packageId" name="packageId"><option value="">Seleziona…</option></select><p class="error" data-error="packageId" hidden></p></div>
+</fieldset>
+<fieldset><legend>Composizione</legend>
+<div class="field"><label for="cardCount">Numero di carte</label><input id="cardCount" name="cardCount" type="number" min="1"><p class="error" data-error="cardCount" hidden></p></div>
+<div class="field-pair"><div class="field"><label for="guaranteedCommons">Comuni garantite</label><input id="guaranteedCommons" name="guaranteedCommons" type="number" min="0"><p class="error" data-error="guaranteedCommons" hidden></p></div><div class="field"><label for="guaranteedRares">Rare garantite</label><input id="guaranteedRares" name="guaranteedRares" type="number" min="0"><p class="error" data-error="guaranteedRares" hidden></p></div></div>
+<div class="field"><label for="legendaryCycle">Ciclo per la leggendaria</label><input id="legendaryCycle" name="legendaryCycle" type="number" min="1"><p class="error" data-error="legendaryCycle" hidden></p></div>
+<div class="field"><label for="creditCost">Costo in crediti</label><input id="creditCost" name="creditCost" type="number" min="1"><p class="error" data-error="creditCost" hidden></p></div>
+</fieldset>
+<fieldset><legend>Percentuali di estrazione</legend>
+<p class="note">Sono soglie cumulative: la rara deve essere uguale o maggiore della comune e al massimo 100. La percentuale delle leggendarie la calcola il server.</p>
+<div class="field-pair"><div class="field"><label for="commonPercent">Carta comune (%)</label><input id="commonPercent" name="commonPercent" type="number" min="0" max="100" step="1"><p class="error" data-error="commonPercent" hidden></p></div><div class="field"><label for="rarePercent">Carta rara (%)</label><input id="rarePercent" name="rarePercent" type="number" min="0" max="100" step="1"><p class="error" data-error="rarePercent" hidden></p></div></div>
+<p class="note" id="summary" aria-live="polite"></p>
+</fieldset>
+<button type="submit" class="btn">Salva modifiche</button>
+</form>
+</main>
+</div>
+</div>
+<script type="module" src="js/pages/package.js"></script>
+</body>
+</html>
