@@ -34,7 +34,7 @@
 </head>
 <body>
   <!-- page content -->
-  <load src="_partials/header-it.html"/>
+  <load src="_partials/header-it.html" pathEn="/en/echoes-and-schools/"/>
   <main id="content">
 
     <!-- intestazione della pagina: breadcrumb e titolo -->
@@ -49,8 +49,8 @@
     </header>
 
     <!-- indice: due gruppi (Echi e Scuole), ogni voce porta alla sua scheda -->
-    <nav id="index" aria-labelledby="index-title">
-      <h2 id="index-title">Indice della pagina</h2>
+    <nav class="page-index" aria-labelledby="echoes-index-title">
+      <h2 id="echoes-index-title">Indice della pagina</h2>
       <p id="index-echoes">Echi</p>
       <ol aria-labelledby="index-echoes">
         <li><a href="#dominion">Dominio</a></li>
@@ -70,7 +70,7 @@
     <section id="echoes">
       <h2>4 Echi</h2>
       <p>Dominio · Sapienza · Inganno · Oblio</p>
-      <p>Gli Echi sono energie primordiali che attraversano il mondo e si manifestano nelle capacità di chi riesce a entrare in sintonia con esse. Tu sei un Risonante: puoi armonizzare due Echi e guidare combattenti di tradizioni diverse sotto un’unica guida.</p>
+      <p>Gli Echi sono energie primordiali che attraversano il mondo e si manifestano nelle capacità di chi riesce a entrare in sintonia con esse. Tu sei un Risonante: puoi armonizzare due Echi e guidare combattenti di tradizioni diverse sotto un'unica guida.</p>
 
       <!-- Eco: Dominio -->
       <article id="dominion">
@@ -129,7 +129,7 @@
         >
         <h3>Inganno</h3>
         <p>La volontà di adattarsi</p>
-        <p>L’Inganno esprime astuzia, libertà e capacità di trovare una strada dove gli altri vedono un ostacolo. Non coincide necessariamente con la malvagità: è il potere di cambiare prospettiva, sfuggire alle aspettative e affrontare l’imprevisto.</p>
+        <p>L'Inganno esprime astuzia, libertà e capacità di trovare una strada dove gli altri vedono un ostacolo. Non coincide necessariamente con la malvagità: è il potere di cambiare prospettiva, sfuggire alle aspettative e affrontare l'imprevisto.</p>
         <p><strong>In battaglia</strong></p>
         <ul>
           <li>+1 ATK contro Dominio;</li>
@@ -223,6 +223,6 @@
   <load src="_partials/footer-it.html"/>
   <!--end of the body-->
   <!-- link to the JavaScript file -->
-  <!-- <script src="/_js/main.js" type="module"></script> -->
+  <script src="/_js/main.js" type="module"></script>
 </body>
 </html>

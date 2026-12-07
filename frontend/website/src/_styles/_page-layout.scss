@@ -8,6 +8,7 @@
 // laterali (padding) a tenere il contenuto dentro i 1200px.
 // =============================================================
 
+@use "../../../shared/styles/colors" as c;
 @use "../../../shared/styles/spacing" as s;
 @use "../../../shared/styles/breakpoints" as bp;
 
@@ -19,6 +20,17 @@ $column-width: 62rem; // 992px
 // con il blocco centrato nel riquadro
 $text-width: 44rem; // 704px
 
+// Pagina semplice (pagine legali e 404): sfondo crema pieno, senza il gradiente
+// e senza le spirali ai lati (che sono ::before e ::after del <main>)
+@mixin plain-page {
+  background: c.$color-bg-primary;
+
+  &::before,
+  &::after {
+    content: none;
+  }
+}
+
 // Margini laterali di un blocco a tutta larghezza.
 // 20px / 32px / 48px, e oltre i 1200px di contenuto si allargano da soli
 // (a 1440px diventano 120px, come nel Figma).
@@ -26,11 +38,11 @@ $text-width: 44rem; // 704px
   padding-inline: max(1.25rem, calc((100% - #{s.$content-max-width}) / 2));
 
   @media (min-width: bp.$bp-tablet) {
-    padding-inline: max(2rem, calc((100% - #{s.$content-max-width}) / 2));
+    padding-inline: max(#{s.$space-lg}, calc((100% - #{s.$content-max-width}) / 2));
   }
 
   @media (min-width: bp.$bp-desktop) {
-    padding-inline: max(3rem, calc((100% - #{s.$content-max-width}) / 2));
+    padding-inline: max(#{s.$space-xl}, calc((100% - #{s.$content-max-width}) / 2));
   }
 }
 
@@ -42,20 +54,10 @@ $text-width: 44rem; // 704px
   margin-inline: auto;
 
   @media (min-width: bp.$bp-tablet) {
-    width: min(calc(100% - 4rem), #{$max});
+    width: min(calc(100% - #{s.$space-lg * 2}), #{$max});
   }
 
   @media (min-width: bp.$bp-desktop) {
-    width: min(calc(100% - 6rem), #{$max});
-  }
-}
-
-// Spazio sopra e sotto un blocco fuori dalle sezioni (come
-// s.section-space, ma come margine). 48px / 64px / 64px
-@mixin block-space {
-  margin-block: s.$space-xl;
-
-  @media (min-width: bp.$bp-tablet) {
-    margin-block: s.$space-2xl;
+    width: min(calc(100% - #{s.$space-xl * 2}), #{$max});
   }
 }

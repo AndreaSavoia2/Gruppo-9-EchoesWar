@@ -10,21 +10,13 @@
 @use "../../../shared/styles/colors" as c;
 @use "../../../shared/styles/spacing" as s;
 @use "../../../shared/styles/breakpoints" as bp;
-@use "../../../shared/styles/typography" as t;
+@use "../../../shared/styles/typography-vars" as t;
 @use "page-layout" as l;
-
-// Linea dorata sotto i titoli dei capitoli (dal Figma: 64 × 2px)
-$title-line-width: 4rem; // 64px
-$title-line-height: 2px;
+@use "page-sections";
 
 main.legal {
   // Sfondo crema pieno e niente spirali ai lati
-  background: c.$color-bg-primary;
-
-  &::before,
-  &::after {
-    content: none;
-  }
+  @include l.plain-page;
 
   // ---------- Intestazione ----------
   // Tutto a sinistra, nella stessa colonna di testo dei capitoli (come nel Figma)
@@ -34,14 +26,14 @@ main.legal {
       text-align: left;
     }
 
-    nav[aria-label="Breadcrumb"] ol {
+    > nav:first-child ol {
       justify-content: flex-start;
     }
   }
 
   // Il primo paragrafo, se ne seguono altri, è il sottotitolo
-  // (Privacy e Cookie): Inter medio marrone, come nel Figma.
-  // Nei Termini l'unico paragrafo è la data e resta testo normale.
+  // (Privacy e Cookie, in IT ed EN): Inter medio marrone, come nel Figma.
+  // Nei Termini (IT ed EN) c'è solo la data, quindi resta testo normale.
   > header > h1 + p:has(+ p) {
     color: c.$color-text-secondary;
     font-size: t.$font-size-subtitle-mobile;
@@ -69,10 +61,8 @@ main.legal {
       text-align: left;
 
       &::after {
-        width: $title-line-width;
-        height: $title-line-height;
-        margin: s.$space-xs 0 0;
-        background: c.$color-border;
+        @include page-sections.title-line;
+        margin-inline: 0;
       }
     }
 

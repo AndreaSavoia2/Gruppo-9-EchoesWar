@@ -1,0 +1,147 @@
+// Styles of GameCard.jsx
+@use "../../../../shared/styles/colors" as c;
+@use "../../styles/text" as t;
+
+// Fonts and colours of the card drawing only (the card frame is an image,
+// these values are chosen to match it, so they are not in shared).
+$card-font-text: "EB Garamond", serif;              // card text
+$card-font-name: "Cormorant Garamond", serif;       // card name and placeholder
+$card-font-stat: "Playfair Display", serif;         // attack / defence numbers
+$card-color-ink: #3a2916;                           // dark brown text on the frame
+$card-color-placeholder-light: #7d6a58;             // placeholder gradient, centre
+$card-color-placeholder-dark: #2b241d;              // placeholder gradient, edge
+$card-color-placeholder-text: rgba(#f4e8d0, 0.4);   // placeholder text
+$card-color-stat: #fff;                             // attack / defence numbers
+$card-color-band: #f3e5c2;                          // text on the type band
+
+.game-card {
+  container-type: inline-size;
+  position: relative;
+  aspect-ratio: 750/1050;
+  flex-shrink: 0;
+  font-family: $card-font-text;
+  -webkit-user-select: none;
+  user-select: none;
+
+  &--frame {
+    color: $card-color-ink;
+  }
+
+  &--not-frame {
+    color: c.$color-bg-primary;
+  }
+}
+
+.game-card__box {
+  position: absolute;
+  inset: 0;
+  border-radius: 4%;
+  border-style: solid;
+  border-width: calc(12 * var(--u));
+  border-color: c.$color-border;
+  background-color: c.$color-text-primary;
+}
+
+.game-card__image {
+  position: absolute;
+  object-fit: cover;
+}
+
+.game-card__grid {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  background-image: radial-gradient(circle at 50% 35%, $card-color-placeholder-light, $card-color-placeholder-dark 80%);
+  font-family: $card-font-name;
+  font-weight: t.$font-weight-bold;
+  letter-spacing: 0.2em;
+  color: $card-color-placeholder-text;
+}
+
+.game-card__image-2 {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.game-card__icon {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  mix-blend-mode: multiply;
+}
+
+.game-card__image-3 {
+  position: absolute;
+}
+
+.game-card__image-4 {
+  position: absolute;
+}
+
+.game-card__row {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-family: $card-font-name;
+  line-height: 1.05;
+  font-weight: t.$font-weight-bold;
+}
+
+.game-card__row-2 {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.game-card__box-2 {
+  width: 100%;
+  text-align: center;
+  line-height: 1.18;
+}
+
+.game-card__b {
+  margin-bottom: 0.25em;
+  display: block;
+  font-weight: t.$font-weight-bold;
+}
+
+.game-card__i {
+  font-weight: t.$font-weight-medium;
+}
+
+.game-card__stat-value {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: $card-font-stat;
+  line-height: 1;
+  font-weight: 900;
+  color: $card-color-stat;
+  font-variant-numeric: tabular-nums;
+}
+
+.game-card__band {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  overflow: hidden;
+  line-height: 1;
+  font-weight: t.$font-weight-bold;
+  white-space: nowrap;
+  color: $card-color-band;
+}
+
+.game-card--full-width {
+  width: 100%;
+}

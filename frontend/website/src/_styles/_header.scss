@@ -7,7 +7,8 @@
 @use "../../../shared/styles/colors" as c;
 @use "../../../shared/styles/spacing" as s;
 @use "../../../shared/styles/breakpoints" as bp;
-@use "../../../shared/styles/typography" as t;
+@use "../../../shared/styles/typography-vars" as t;
+@use "../../../shared/styles/buttons" as b;
 
 // Dimensioni del logo (da verificare sul Figma: qui solo l'altezza,
 // la larghezza si calcola da sola con width: auto)
@@ -25,22 +26,18 @@ $header-shadow:
   0 1px 0 c.$color-border,
   0 4px 12px color.change(c.$color-text-secondary, $alpha: 0.18);
 
-// Icona dei rombi (file in public/images/icons), usata come ornamento
-// sotto la voce del menu della pagina attiva
-$icon-diamonds: url("/images/icons/icon-diamonds.svg");
-
 // Spazio interno a sinistra e a destra: stessi valori di s.page-container,
 // ma senza larghezza massima, così l'header resta largo quanto lo schermo.
 // 20px / 32px / 48px
 @mixin side-padding {
-  padding-inline: 0.75rem; // 20px
+  padding-inline: s.$space-xs; // 12px
 
   @media (min-width: bp.$bp-tablet) {
-    padding-inline: 2rem; // 32px
+    padding-inline: s.$space-lg; // 32px
   }
 
   @media (min-width: bp.$bp-desktop) {
-    padding-inline: 3rem; // 48px
+    padding-inline: s.$space-xl; // 48px
   }
 }
 
@@ -91,9 +88,9 @@ body > header {
     @extend %icon-button;
   }
 
-  // ---------- Profilo: il terzo link figlio diretto dell'header ----------
-  // (attenzione: dipende dall'ordine nell'HTML)
-  > a:nth-of-type(3) {
+  // ---------- Profilo: il link che porta al login della game-app ----------
+  // (si riconosce dall'indirizzo, uguale in IT ed EN: non dipende dall'ordine nell'HTML)
+  > a[href*="/login"] {
     @extend %icon-button;
     color: c.$color-text-primary; // colore dell'icona (currentColor)
 
@@ -113,11 +110,35 @@ body > header {
     padding: 0;
     border: 0;
     background: none;
-    color: c.$color-text-secondary; // colore dell'icona (currentColor)
+    // colore dell'icona (currentColor): sempre quello scuro, da chiuso e da aperto. Niente colore
+    // diverso all'hover: sul touch l'hover resta "appiccicato" dopo il tocco e cambierebbe il colore
+    color: c.$color-text-primary;
     cursor: pointer;
 
-    &:hover {
-      color: c.$color-text-primary;
+    // Le tre righe dell'icona (dal basso: line 1, 2, 3) ruotano attorno al proprio centro
+    svg line {
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      svg line {
+        transition: transform 0.2s ease, opacity 0.2s ease;
+      }
+    }
+
+    // Menu aperto: le tre righe diventano una "x", così si capisce che lo stesso bottone chiude.
+    // La riga di mezzo sparisce; la prima e la terza (a 5,5px dal centro) si incrociano ruotando.
+    &[aria-expanded="true"] svg line:nth-child(1) {
+      transform: translateY(5.5px) rotate(45deg);
+    }
+
+    &[aria-expanded="true"] svg line:nth-child(2) {
+      opacity: 0;
+    }
+
+    &[aria-expanded="true"] svg line:nth-child(3) {
+      transform: translateY(-5.5px) rotate(-45deg);
     }
   }
 
@@ -125,8 +146,9 @@ body > header {
   // Mobile: pannello sotto la navbar, nascosto finché il menu è chiuso
   nav > ul {
     @include side-padding; // link allineati al logo
-    @include s.stack(sm); // link in colonna
-    gap: 0; // le voci sono separate da una linea, non da uno spazio
+    // link in colonna (display: flex lo dà la regola del menu aperto, più sotto), senza spazio
+    // in mezzo: le voci sono separate da una linea
+    flex-direction: column;
     display: none; // chiuso
     position: absolute;
     top: 100%; // subito sotto la navbar
@@ -159,7 +181,7 @@ body > header {
     position: relative;
     display: flex;
     align-items: center;
-    min-height: 2.75rem; // 44px, area cliccabile
+    @include s.touch-target;
     font-family: t.$font-title;
     font-weight: t.$font-weight-semibold;
     color: c.$color-text-primary;
@@ -177,11 +199,12 @@ body > header {
       &::after {
         content: "";
         position: absolute;
-        bottom: 0.25rem;
+        bottom: s.$space-3xs;
         left: 0;
         width: 1rem; // 16px
         height: 0.5rem; // 8px
-        background: $icon-diamonds center / contain no-repeat;
+        // rombi: la stessa icona del bottone oro e degli ornamenti dei titoli (shared/styles/_buttons.scss)
+        background: b.$icon-diamonds center / contain no-repeat;
       }
     }
   }
@@ -243,7 +266,7 @@ body > header {
       content: "";
       position: absolute;
       right: 0;
-      bottom: 0.5rem;
+      bottom: s.$space-2xs;
       left: 0;
       height: 1px;
       background-color: c.$color-border;
@@ -251,9 +274,17 @@ body > header {
       transition: transform 0.2s ease;
     }
 
-    nav a:hover::before,
-    nav a:focus-visible::before {
+    // La pagina attiva ha già i suoi rombi e il suo colore: hover e focus non devono
+    // sovrapporsi (la linea passerebbe sui rombi e le altre voci sembrerebbero "attive")
+    nav a:not([aria-current="page"]):hover::before,
+    nav a:not([aria-current="page"]):focus-visible::before {
       transform: scaleX(1);
+    }
+
+    // Sulle altre voci l'hover mostra solo la linea dorata: il testo resta scuro,
+    // così il marrone indica sempre e solo la pagina in cui siamo
+    nav a:not([aria-current="page"]):hover {
+      color: c.$color-text-primary;
     }
   }
 }

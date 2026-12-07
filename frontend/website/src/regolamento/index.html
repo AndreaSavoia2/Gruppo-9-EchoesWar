@@ -34,7 +34,7 @@
 </head>
 <body>
   <!-- page content -->
-  <load src="_partials/header-it.html"/>
+  <load src="_partials/header-it.html" pathEn="/en/rules/"/>
   <main id="content">
 
     <!-- intestazione della pagina: breadcrumb, titolo e introduzione -->
@@ -50,13 +50,13 @@
     </header>
 
     <!-- indice: ogni voce porta al capitolo corrispondente -->
-    <nav id="index" aria-labelledby="index-title">
-      <h2 id="index-title"> Indice della pagina</h2>
+    <nav class="page-index" aria-labelledby="rules-index-title">
+      <h2 id="rules-index-title"> Indice della pagina</h2>
       <ol>
         <li><a href="#goal">Obiettivo della partita</a></li>
         <li><a href="#cards">Le caratteristiche delle carte</a></li>
         <li><a href="#deck">Come costruire il mazzo</a></li>
-        <li><a href="#echoes">Gli Echi e i loro vantaggi</a></li>
+        <li><a href="#echo-advantages">Gli Echi e i loro vantaggi</a></li>
         <li><a href="#challenge">Come avviare una sfida</a></li>
         <li><a href="#round">Come si svolge un round</a></li>
         <li><a href="#damage">Danni e distruzione delle carte</a></li>
@@ -68,11 +68,11 @@
     <!-- capitolo 1 -->
     <section id="goal">
       <h2>Obiettivo della partita</h2>
-      <p>Ogni partita è una sfida tra due Risonanti. Ciascuno inizia con 10 punti vita (PV) e schiera i combattenti del proprio mazzo. L’obiettivo è <strong>portare a 0 i PV avversari</strong> oppure <strong>costringere l’altro giocatore a pescare una carta necessaria quando il suo mazzo è esaurito</strong>. Una partita può durare al massimo 100 round.</p>
+      <p>Ogni partita è una sfida tra due Risonanti. Ciascuno inizia con 10 punti vita (PV) e schiera i combattenti del proprio mazzo. L'obiettivo è <strong>portare a 0 i PV avversari</strong> oppure <strong>costringere l'altro giocatore a pescare una carta necessaria quando il suo mazzo è esaurito</strong>. Una partita può durare al massimo 100 round.</p>
       <img
         src="/images/rules/match-mobile.webp"
         srcset="/images/rules/match-mobile.webp 400w, /images/rules/match-desktop.webp 800w"
-        sizes="(min-width: 64em) 400px, 100vw"
+        sizes="(min-width: 20em) 320px, 100vw"
         alt="Un giovane con un mantello blu e oro gioca una carta su un tavolo di pietra, accanto al suo mazzo, tra rovine ad arco e isole fluttuanti."
         width="400"
         height="560"
@@ -88,7 +88,7 @@
       <img
         src="/images/rules/card-anatomy-it-mobile.webp"
         srcset="/images/rules/card-anatomy-it-mobile.webp 400w, /images/rules/card-anatomy-it-desktop.webp 800w"
-        sizes="(min-width: 64em) 480px, 100vw"
+        sizes="(min-width: 30em) 480px, 100vw"
         alt="Carta di esempio, il Cadetto, con le sue parti indicate: costo, nome, rarità, Eco, Scuola, descrizione, attacco (ATK) e difesa (DEF)."
         width="400"
         height="560"
@@ -105,7 +105,7 @@
         </div>
         <div>
           <dt>Eco</dt>
-          <dd>L’energia primordiale della carta: Dominio, Sapienza, Inganno oppure Oblio. Determina i possibili vantaggi negli scontri.</dd>
+          <dd>L'energia primordiale della carta: Dominio, Sapienza, Inganno oppure Oblio. Determina i possibili vantaggi negli scontri.</dd>
         </div>
         <div>
           <dt>Scuola</dt>
@@ -120,7 +120,6 @@
           <dd>Il livello di rarità è riconoscibile dalla cornice: Comune (bronzo), Rara (argento), Leggendaria (oro).</dd>
         </div>
       </dl>
-      <p><a href="#index">Torna all'indice</a></p>
     </section>
 
     <!-- capitolo 3 -->
@@ -130,7 +129,7 @@
       <img
         src="/images/rules/deck-building-mobile.webp"
         srcset="/images/rules/deck-building-mobile.webp 400w, /images/rules/deck-building-desktop.webp 800w"
-        sizes="(min-width: 64em) 400px, 100vw"
+        sizes="(min-width: 20em) 320px, 100vw"
         alt="Una mano appoggia una carta sopra un mazzo, su un tavolo illuminato da una candela."
         width="400"
         height="560"
@@ -148,35 +147,34 @@
     </section>
 
     <!-- capitolo 4 -->
-    <section id="echoes">
+    <section id="echo-advantages">
       <h2>Gli Echi e i loro vantaggi</h2>
       <p>Ogni Eco possiede vantaggi specifici negli scontri. Il ciclo dei vantaggi è:</p>
       <p>Dominio è forte contro Sapienza; Sapienza contro Oblio; Oblio contro Inganno; Inganno contro Dominio.</p>
-      <p>Quando un combattente affronta l’Eco contro cui è forte, ottiene <strong>+1 ATK</strong> solo per quell’attacco.</p>
+      <p>Quando un combattente affronta l'Eco contro cui è forte, ottiene <strong>+1 ATK</strong> solo per quell'attacco.</p>
       <p>Sono inoltre presenti due relazioni di debolezza reciproca: Dominio ↔ Oblio e Sapienza ↔ Inganno. In entrambi i casi, ciascun combattente riceve <strong>+1 ATK</strong>.</p>
       <img
         src="/images/rules/echo-system-it-mobile.webp"
         srcset="/images/rules/echo-system-it-mobile.webp 400w, /images/rules/echo-system-it-desktop.webp 800w"
-        sizes="(min-width: 25em) 400px, 100vw"
+        sizes="(min-width: 20em) 320px, 100vw"
         alt="Schema del ciclo dei vantaggi degli Echi: Dominio è forte contro Sapienza, Sapienza contro Oblio, Oblio contro Inganno e Inganno contro Dominio; due frecce a doppio verso collegano Dominio con Oblio e Sapienza con Inganno."
         width="400"
         height="560"
         loading="lazy"
       >
       <aside>
-        <p><strong>Esempio:</strong> una carta Dominio con 4 ATK contro una carta Sapienza attacca con 5 ATK. Negli scontri tra carte dello stesso Eco non si applicano bonus. I modificatori vengono calcolati per ciascun attacco, anche se gli attacchi sono simultanei, e non modificano permanentemente l’ATK.</p>
+        <p><strong>Esempio:</strong> una carta Dominio con 4 ATK contro una carta Sapienza attacca con 5 ATK. Negli scontri tra carte dello stesso Eco non si applicano bonus. I modificatori vengono calcolati per ciascun attacco, anche se gli attacchi sono simultanei, e non modificano permanentemente l'ATK.</p>
       </aside>
-      <p><a href="#index">Torna all'indice</a></p>
     </section>
 
     <!-- capitolo 5 -->
     <section id="challenge">
       <h2>Come avviare una sfida</h2>
-      <p>Un Risonante propone una sfida scegliendo uno dei propri mazzi. L’avversario accetta e sceglie a sua volta un mazzo.</p>
+      <p>Un Risonante propone una sfida scegliendo uno dei propri mazzi. L'avversario accetta e sceglie a sua volta un mazzo.</p>
       <img
         src="/images/rules/challenge-start-mobile.webp"
         srcset="/images/rules/challenge-start-mobile.webp 400w, /images/rules/challenge-start-desktop.webp 800w"
-        sizes="(min-width: 64em) 400px, 100vw"
+        sizes="(min-width: 20em) 320px, 100vw"
         alt="Due giocatori, uno in armatura e uno con un cappuccio verde, si sfidano a un tavolo di pietra, ciascuno con alcune carte in mano e altre schierate davanti."
         width="400"
         height="560"
@@ -189,7 +187,7 @@
     <!-- capitolo 6 -->
     <section id="round">
       <h2>Come si svolge un round</h2>
-      <p>Un round è una fase dello scontro tra i due combattenti attivi. Le carte attaccano contemporaneamente: l’attacco di ciascuna riduce la DEF residua dell’altra, considerando gli eventuali bonus degli Echi.</p>
+      <p>Un round è una fase dello scontro tra i due combattenti attivi. Le carte attaccano contemporaneamente: l'attacco di ciascuna riduce la DEF residua dell'altra, considerando gli eventuali bonus degli Echi.</p>
       <p>Anche se una carta viene distrutta in quello scontro, il suo attacco è comunque conteggiato: gli attacchi avvengono nello stesso momento.</p>
       <p>Se una carta sopravvive, rimane sul campo con la DEF che le resta. Il combattimento prosegue con un nuovo round tra le carte ancora attive. Non si pesca una nuova carta automaticamente a ogni round.</p>
     </section>
@@ -225,8 +223,8 @@
       <img
         src="/images/rules/victory-mobile.webp"
         srcset="/images/rules/victory-mobile.webp 400w, /images/rules/victory-desktop.webp 800w"
-        sizes="(min-width: 64em) 400px, 100vw"
-        alt="Una medaglia dorata con una corona d’alloro e una stella blu al centro, posata su tre carte di combattenti; accanto, un mazzo di carte."
+        sizes="(min-width: 20em) 320px, 100vw"
+        alt="Una medaglia dorata con una corona d'alloro e una stella blu al centro, posata su tre carte di combattenti; accanto, un mazzo di carte."
         width="400"
         height="560"
         loading="lazy"
@@ -244,7 +242,6 @@
         <p>Se non è già stato determinato un vincitore, al termine del 100° round vince chi ha più PV. In caso di parità, vince chi ha più carte rimaste nel mazzo di pesca. Se anche questo valore è identico, la partita termina in pareggio.</p>
       </section>
       <p>La verifica della sconfitta per 0 PV viene prima delle successive verifiche di fine partita.</p>
-      <p><a href="#index">Torna all'indice</a></p>
     </section>
 
     <!-- link utili a fine pagina -->
@@ -259,6 +256,6 @@
   <load src="_partials/footer-it.html"/>
   <!--end of the body-->
   <!-- link to the JavaScript file -->
-  <!-- <script src="/_js/main.js" type="module"></script> -->
+  <script src="/_js/main.js" type="module"></script>
 </body>
 </html>

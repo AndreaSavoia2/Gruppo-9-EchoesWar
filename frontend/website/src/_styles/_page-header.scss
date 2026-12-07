@@ -9,7 +9,7 @@
 @use "../../../shared/styles/colors" as c;
 @use "../../../shared/styles/spacing" as s;
 @use "../../../shared/styles/breakpoints" as bp;
-@use "../../../shared/styles/typography" as t;
+@use "../../../shared/styles/typography-vars" as t;
 @use "page-layout" as l;
 
 // Foto in alto (file in public/images/decorations)
@@ -78,7 +78,9 @@ main > header {
   }
 
   // ---------- Breadcrumb ----------
-  nav[aria-label="Breadcrumb"] ol {
+  // Si riconosce dalla posizione: è il primo elemento dell'intestazione
+  // (non dal testo dell'aria-label, che potrebbe cambiare tra IT ed EN).
+  > nav:first-child ol {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -92,7 +94,7 @@ main > header {
   }
 
   // Separatore "/" tra le voci (decorativo: non viene letto)
-  nav[aria-label="Breadcrumb"] li + li::before {
+  > nav:first-child li + li::before {
     content: "/";
     content: "/" / "";
     margin-right: s.$space-3xs;
@@ -101,7 +103,7 @@ main > header {
 
   // Link nel colore del testo: il marrone sul gradiente scende sotto 4,5:1
   // nelle pagine corte, dove l'azzurro arriva già all'altezza del breadcrumb
-  nav[aria-label="Breadcrumb"] a {
+  > nav:first-child a {
     color: c.$color-text-primary;
     text-decoration: none;
 
@@ -111,7 +113,7 @@ main > header {
   }
 
   // Pagina corrente: in grassetto, per distinguerla dal link
-  nav[aria-label="Breadcrumb"] [aria-current="page"] {
+  > nav:first-child [aria-current="page"] {
     font-weight: t.$font-weight-semibold;
   }
 }

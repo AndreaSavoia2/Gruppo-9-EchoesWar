@@ -6,8 +6,7 @@ File condivisi da website, game-app e backoffice.
 | --- | --- |
 | `assets/fonts/` | Font del sito e delle carte |
 | `assets/icons/` | Icone di interfaccia usate in più parti (le icone relative alle carte sono su R2) |
-| `assets/logo/` | Logo di Echoes' War |
-| `styles/` | Variabili colori, tipografia, breakpoint, reset, stile della carta |
+| `styles/` | Variabili (colori, tipografia, spaziature, breakpoint), font, reset, stili dei testi, bottone oro |
 
 ## Regole
 

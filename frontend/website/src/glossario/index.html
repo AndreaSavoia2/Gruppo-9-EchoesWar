@@ -34,7 +34,7 @@
 </head>
 <body>
   <!-- page content -->
-  <load src="_partials/header-it.html"/>
+  <load src="_partials/header-it.html" pathEn="/en/glossary/"/>
   <main id="content">
 
     <!-- intestazione della pagina: breadcrumb, titolo e introduzione -->
@@ -50,19 +50,24 @@
       <p>Il mondo di Echoes' War, parola per parola. Qui trovi i termini utili per conoscere le carte e seguire le battaglie.</p>
     </header>
 
-    <!-- ricerca: il JS filtra i termini; "Torna all'indice" riporta qui -->
-    <form id="index" role="search">
+    <!-- ricerca: il JS filtra i termini -->
+    <form id="search-form" role="search">
       <label for="search" class="visually-hidden">Cerca un termine</label>
       <input type="search" id="search" name="search" placeholder="Cerca un termine" autocomplete="off">
       <button type="submit">Cerca</button>
     </form>
-    <p id="no-results" role="status" hidden>Nessun termine trovato. Prova con un’altra parola.</p>
+    <!-- numero di risultati: lo scrive il JS ("3 risultati"); vuoto finché non si cerca -->
+    <p id="results-count" role="status"></p>
+    <!-- il contenitore con role="status" è sempre nella pagina: quando il JS mostra il messaggio, lo screen reader lo annuncia -->
+    <div role="status">
+      <p class="no-results" hidden>Nessun risultato trovato.</p>
+    </div>
 
     <!-- termini raggruppati per lettera -->
     <section id="terms">
       <h2>Termini del gioco</h2>
 
-      <section id="letter-a">
+      <section>
         <h3>A</h3>
         <dl>
           <div>
@@ -72,7 +77,7 @@
         </dl>
       </section>
 
-      <section id="letter-c">
+      <section>
         <h3>C</h3>
         <dl>
           <div>
@@ -81,7 +86,7 @@
           </div>
           <div>
             <dt>Collezione</dt>
-            <dd>L’insieme delle carte che possiedi sul tuo account.</dd>
+            <dd>L'insieme delle carte che possiedi sul tuo account.</dd>
           </div>
           <div>
             <dt>Costo</dt>
@@ -94,7 +99,7 @@
         </dl>
       </section>
 
-      <section id="letter-d">
+      <section>
         <h3>D</h3>
         <dl>
           <div>
@@ -108,7 +113,7 @@
         </dl>
       </section>
 
-      <section id="letter-e">
+      <section>
         <h3>E</h3>
         <dl>
           <div>
@@ -118,7 +123,7 @@
         </dl>
       </section>
 
-      <section id="letter-m">
+      <section>
         <h3>M</h3>
         <dl>
           <div>
@@ -132,7 +137,7 @@
         </dl>
       </section>
 
-      <section id="letter-p">
+      <section>
         <h3>P</h3>
         <dl>
           <div>
@@ -146,7 +151,7 @@
         </dl>
       </section>
 
-      <section id="letter-r">
+      <section>
         <h3>R</h3>
         <dl>
           <div>
@@ -168,7 +173,7 @@
         </dl>
       </section>
 
-      <section id="letter-s">
+      <section>
         <h3>S</h3>
         <dl>
           <div>
@@ -177,19 +182,18 @@
           </div>
           <div>
             <dt>Scuola</dt>
-            <dd>La disciplina del combattente: Guerrieri, Maghi o Furfanti. È distinta dall’Eco.</dd>
+            <dd>La disciplina del combattente: Guerrieri, Maghi o Furfanti. È distinta dall'Eco.</dd>
           </div>
         </dl>
       </section>
 
-      <!-- un solo link a fine pagina: il glossario è corto -->
-      <p><a href="#index">Torna all'indice</a></p>
     </section>
 
   </main>
   <load src="_partials/footer-it.html"/>
   <!--end of the body-->
   <!-- link to the JavaScript file -->
-  <!-- <script src="/_js/main.js" type="module"></script> -->
+  <script src="/_js/main.js" type="module"></script>
+  <script src="/_js/glossary.js" type="module"></script>
 </body>
 </html>
