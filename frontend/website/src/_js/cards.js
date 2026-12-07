@@ -8,7 +8,7 @@ import { getLanguage } from './language.js';
 import { setupDetail } from './card-detail.js';
 import { setupFilters } from './filters.js';
 import { setupPagination } from './pagination.js';
-import { watchCardTexts } from './fit-text.js';
+import { loadCardFonts, watchCardTexts } from './fit-text.js';
 
 // Messaggi di stato (caricamento, errore e bottone per riprovare) nelle due lingue.
 const MESSAGES = {
@@ -138,9 +138,10 @@ async function loadCards(page, messages) {
   page.noResults.hidden = true;
   page.pagination.hidden = true;
 
+  // catalogo e font delle carte in parallelo: le carte si adattano una volta sola, con i font giusti
   let cards;
   try {
-    cards = await fetchAllCards();
+    [cards] = await Promise.all([fetchAllCards(), loadCardFonts()]);
   } catch (error) {
     // i dettagli tecnici restano in console: all'utente basta sapere cosa fare
     console.error('Errore nel caricamento delle carte:', error.message);

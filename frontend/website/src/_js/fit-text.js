@@ -33,6 +33,12 @@ const RESIZE_DELAY = 150;
 // dalla parte visibile, così sono pronte prima di entrare in vista
 const NEAR_MARGIN = '100% 0px';
 
+// Font dei testi che si adattano (le misure dipendono da questi): nome (Cormorant Garamond 700),
+// fasce ed effetto (EB Garamond normale, file variabile) e descrizione (EB Garamond corsivo 500).
+// I numeri in Playfair Display non si adattano, quindi non servono
+const CARD_FONTS = ['700 1em "Cormorant Garamond"', '400 1em "EB Garamond"', 'italic 500 1em "EB Garamond"'];
+const CARD_FONT_FAMILIES = ['Cormorant Garamond', 'EB Garamond'];
+
 // Larghezza di ogni carta all'ultimo adattamento (assente = da rifare): una carta che torna
 // visibile con la stessa larghezza (es. cambio di pagina avanti e indietro) non si rifà
 const fittedWidths = new WeakMap();
@@ -253,8 +259,28 @@ function requestFit() {
   }
 }
 
-/** I font sono cambiati: tutte le carte vanno rifatte (le misure di prima non valgono più). */
-function onFontsChange() {
+/**
+ * Scarica i font delle carte. cards.js la chiama insieme al download del catalogo, così le due
+ * attese vanno in parallelo e le carte si adattano UNA volta sola, già con i font giusti (invece
+ * di adattarsi col font di riserva e poi di nuovo quando arriva quello vero).
+ * Se un font non arriva non blocca niente: le carte usano il font di riserva.
+ * @returns {Promise<void>}
+ */
+export function loadCardFonts() {
+  return Promise.all(CARD_FONTS.map((font) => document.fonts.load(font))).then(() => {}, () => {});
+}
+
+/**
+ * È finito il caricamento di qualche font. Se tra questi c'è un font delle carte, le misure
+ * fatte prima non valgono più e le carte si rifanno (quelle vicine subito, le altre quando
+ * ci si avvicinano). Gli altri font della pagina (Inter, Cinzel) non toccano le carte.
+ * @param {FontFaceSetLoadEvent} event - l'evento loadingdone, con i font appena caricati
+ */
+function onFontsChange(event) {
+  const cardFontLoaded = event.fontfaces.some((face) => CARD_FONT_FAMILIES.includes(face.family.replaceAll('"', '')));
+  if (!cardFontLoaded) {
+    return;
+  }
   for (const card of watchedCards) {
     fittedWidths.delete(card);
   }
@@ -280,8 +306,8 @@ function isNearViewport(card) {
  *   adatta SUBITO, perché il ResizeObserver arriva prima che la pagina venga disegnata e così non
  *   si vede mai il testo non adattato; se invece cambia larghezza (finestra ridimensionata) si
  *   aspetta che il resize finisca (debounce);
- * - font: quando sono pronti, o se ne carica uno nuovo (es. il corsivo, che il browser scarica
- *   solo quando serve), le misure fatte prima non valgono più e le carte si rifanno.
+ * - font: di norma sono già arrivati (loadCardFonts); se un font delle carte arriva dopo
+ *   l'adattamento, le misure fatte prima non valgono più e le carte si rifanno, una volta.
  */
 function startWatching() {
   intersectionObserver = new IntersectionObserver((entries) => {
@@ -316,7 +342,6 @@ function startWatching() {
     }
   });
 
-  document.fonts.ready.then(onFontsChange);
   document.fonts.addEventListener('loadingdone', onFontsChange);
 }
 

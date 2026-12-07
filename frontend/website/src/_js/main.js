@@ -142,7 +142,11 @@ function setupScrollUp() {
     document.body.focus({ preventScroll: true });
   });
 
-  update();
+  // Niente controllo iniziale: leggere window.scrollY qui, mentre la pagina si sta ancora
+  // caricando e subito dopo aver aggiunto il bottone (una scrittura), costringe il browser a
+  // calcolare SUBITO tutto il layout della pagina (forced reflow, un task lungo su mobile).
+  // Non serve: all'apertura la pagina è in cima e il bottone è già nascosto; se invece il browser
+  // la riapre più in basso (ricarica, "indietro", link con #) manda comunque un evento scroll.
 }
 
 setupMenu();

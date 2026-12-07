@@ -10,12 +10,7 @@
     pathEn="/en/cards/"
     imageAlt="Emblema dorato con stella blu centrale e vortice di quattro colori."
   />
-  <!-- font delle carte: si scaricano subito invece che quando il CSS li chiede (i testi delle carte
-       si misurano con questi font). Percorso del file sorgente: nella build Vite lo sostituisce con
-       quello del file generato (con l'hash). crossorigin serve sempre per i font -->
-  <link rel="preload" as="font" type="font/woff2" href="../../../shared/assets/fonts/playfair-display-latin-900-normal.woff2" crossorigin>
-  <link rel="preload" as="font" type="font/woff2" href="../../../shared/assets/fonts/cormorant-garamond-latin-700-normal.woff2" crossorigin>
-  <link rel="preload" as="font" type="font/woff2" href="../../../shared/assets/fonts/eb-garamond-latin-wght-normal.woff2" crossorigin>
+  <load src="_partials/header-photo-preload.html" />
   <!-- dati strutturati: percorso di navigazione della pagina -->
   <script type="application/ld+json">
     {
