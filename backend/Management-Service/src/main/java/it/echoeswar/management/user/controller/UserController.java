@@ -38,6 +38,12 @@ public class UserController {
 
     private final UserService userService;
 
+    /**
+     * Searches active, non-deleted accounts by username fragment.
+     *
+     * @param username complete username or case-insensitive fragment
+     * @return matching public user identities
+     */
     @Operation(
             summary = "Search users by username",
             description = "Returns active, non-deleted users whose username contains the supplied value. "

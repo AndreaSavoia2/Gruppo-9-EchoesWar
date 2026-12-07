@@ -32,14 +32,33 @@ public record UserSearchResponse(
         )
         String username,
 
+        @Schema(
+                description = "Identifier of an existing friendship relationship, when applicable.",
+                format = "int64",
+                nullable = true,
+                accessMode = Schema.AccessMode.READ_ONLY
+        )
         @JsonInclude(JsonInclude.Include.NON_NULL)
         Long friendshipId
 ) {
 
+        /**
+         * Creates a public search response without friendship context.
+         *
+         * @param user persisted account
+         * @return public search response
+         */
         public static UserSearchResponse from(User user) {
                 return new UserSearchResponse(user.getId(), user.getUsername(), null);
         }
 
+        /**
+         * Creates a public search response with friendship context.
+         *
+         * @param user persisted account
+         * @param friendshipId existing friendship identifier
+         * @return public search response
+         */
         public static UserSearchResponse from(User user, Long friendshipId) {
                 return new UserSearchResponse(user.getId(), user.getUsername(),friendshipId);
         }
