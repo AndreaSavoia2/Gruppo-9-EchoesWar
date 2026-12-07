@@ -58,15 +58,15 @@ export const FIELDS = {
   package: {
     nameIt: 'nameIt', nameEn: 'nameEn',
     descriptionIt: 'descriptionIt', descriptionEn: 'descriptionEn',
-    cardCount: 'cardsPerPackage', guaranteedCommons: 'guaranteeCommonCards',
-    guaranteedRares: 'guaranteeRareCards', legendaryCycle: 'cycleLength',
+    cardCount: 'cardsPerPackage', guaranteedCommons: 'guaranteCommonCards',
+    guaranteedRares: 'guaranteRareCards', legendaryCycle: 'cycleLength',
     creditCost: 'priceCredits',
     commonPercent: 'randomCommonThreshold', rarePercent: 'randomRareThreshold',
   },
   /** Update: no name and description. The packageId is added by api.js. */
   updatePackage: {
-    cardCount: 'cardsPerPackage', guaranteedCommons: 'guaranteeCommonCards',
-    guaranteedRares: 'guaranteeRareCards', legendaryCycle: 'cycleLength',
+    cardCount: 'cardsPerPackage', guaranteedCommons: 'guaranteCommonCards',
+    guaranteedRares: 'guaranteRareCards', legendaryCycle: 'cycleLength',
     creditCost: 'priceCredits',
     commonPercent: 'randomCommonThreshold', rarePercent: 'randomRareThreshold',
   },
