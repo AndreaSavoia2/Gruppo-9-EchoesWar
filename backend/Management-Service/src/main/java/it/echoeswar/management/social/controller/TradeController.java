@@ -51,6 +51,13 @@ public class TradeController {
 
     private final TradeService tradeService;
 
+    /**
+     * Creates a card-trade proposal.
+     *
+     * @param customUserDetails authenticated sender
+     * @param request trade proposal data
+     * @return created trade proposal
+     */
     @Operation(
             summary = "Create a card-trade proposal",
             description = "Reserves one offered card for a designated friend. The sender is always the authenticated user."
@@ -83,6 +90,15 @@ public class TradeController {
         );
     }
 
+    /**
+     * Retrieves the authenticated user trade history.
+     *
+     * @param customUserDetails authenticated participant
+     * @param status optional lifecycle filter
+     * @param pageNumber zero-based page number
+     * @param pageSize number of proposals per page
+     * @return paginated trade history
+     */
     @Operation(
             summary = "Retrieve personal trade history",
             description = "Returns a zero-based page of trade proposals in which the authenticated user is a participant."
@@ -109,6 +125,13 @@ public class TradeController {
         return ResponseApi.buildResponse(HttpStatus.OK, history);
     }
 
+    /**
+     * Retrieves a trade visible to the authenticated participant.
+     *
+     * @param customUserDetails authenticated participant
+     * @param tradeId trade identifier
+     * @return trade details
+     */
     @Operation(
             summary = "Retrieve a trade proposal",
             description = "Returns a proposal only when the authenticated user is its sender or designated recipient."
@@ -125,6 +148,12 @@ public class TradeController {
         return ResponseApi.buildResponse(HttpStatus.OK, trade);
     }
 
+    /**
+     * Retrieves pending proposals received by the authenticated user.
+     *
+     * @param customUserDetails authenticated recipient
+     * @return incoming trade proposals
+     */
     @Operation(
             summary = "Retrieve incoming pending proposals",
             description = "Returns the pending proposals addressed to the authenticated user."
@@ -140,6 +169,12 @@ public class TradeController {
         return ResponseApi.buildResponse(HttpStatus.OK, proposals);
     }
 
+    /**
+     * Retrieves pending proposals created by the authenticated user.
+     *
+     * @param customUserDetails authenticated sender
+     * @return outgoing trade proposals
+     */
     @Operation(
             summary = "Retrieve outgoing pending proposals",
             description = "Returns the pending proposals created by the authenticated user."
@@ -155,6 +190,12 @@ public class TradeController {
         return ResponseApi.buildResponse(HttpStatus.OK, proposals);
     }
 
+    /**
+     * Retrieves trading eligibility for the authenticated user.
+     *
+     * @param customUserDetails authenticated user
+     * @return trading eligibility
+     */
     @Operation(
             summary = "Retrieve trading eligibility",
             description = "Shows the match unlock, cooldown, and active-outgoing-proposal conditions for the authenticated user."
@@ -170,6 +211,13 @@ public class TradeController {
         return ResponseApi.buildResponse(HttpStatus.OK, eligibility);
     }
 
+    /**
+     * Checks availability of the card requested by a pending trade.
+     *
+     * @param customUserDetails authenticated participant
+     * @param tradeId trade identifier
+     * @return requested-card availability
+     */
     @Operation(
             summary = "Check requested-card availability",
             description = "Checks whether the designated recipient currently owns an unreserved copy of the card requested by a pending proposal."
@@ -189,6 +237,13 @@ public class TradeController {
         return ResponseApi.buildResponse(HttpStatus.OK, availability);
     }
 
+    /**
+     * Accepts a pending trade proposal.
+     *
+     * @param customUserDetails authenticated recipient
+     * @param tradeId trade identifier
+     * @return completed trade
+     */
     @Operation(
             summary = "Accept a pending trade proposal",
             description = "The designated recipient atomically transfers both cards and starts both participants' cooldowns."
@@ -205,6 +260,13 @@ public class TradeController {
         return ResponseApi.buildResponse(HttpStatus.OK, trade, "Trade completed successfully.");
     }
 
+    /**
+     * Rejects a pending trade proposal.
+     *
+     * @param customUserDetails authenticated recipient
+     * @param tradeId trade identifier
+     * @return rejected trade
+     */
     @Operation(
             summary = "Reject a pending trade proposal",
             description = "Only the designated recipient may reject a non-expired pending proposal."
@@ -221,6 +283,13 @@ public class TradeController {
         return ResponseApi.buildResponse(HttpStatus.OK, trade, "Trade proposal rejected successfully.");
     }
 
+    /**
+     * Cancels an outgoing pending trade proposal.
+     *
+     * @param customUserDetails authenticated sender
+     * @param tradeId trade identifier
+     * @return cancelled trade
+     */
     @Operation(
             summary = "Cancel a pending trade proposal",
             description = "Only the sender may cancel a non-expired pending proposal."

@@ -70,6 +70,11 @@ public record FriendshipRequestResponse(
      * @param recipient participant who did not send the request
      * @return the mapped friendship-request response
      */
+    /**
+     * Creates a public response from the persisted entity.
+     *
+     * @return mapped public response
+     */
     public static FriendshipRequestResponse from(Friendship friendship, User recipient) {
         User requester = friendship.getRequestedByUser();
         return FriendshipRequestResponse.builder()
