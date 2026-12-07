@@ -5,6 +5,9 @@ export default defineConfig({
   server: {
     port: 5173,
     open: true,
+    fs: {
+      allow: [resolve(import.meta.dirname, '..')],
+    },
     proxy: {
       '/api': {
         target: 'http://localhost:8080',
@@ -18,10 +21,10 @@ export default defineConfig({
   build: {
     rollupOptions: {
       input: {
-        index: resolve(__dirname, 'index.html'),
-        carta: resolve(__dirname, 'carta.html'),
-        pacchetto: resolve(__dirname, 'pacchetto.html'),
-        aggiornaPacchetto: resolve(__dirname, 'aggiorna-pacchetto.html'),
+        index: resolve(import.meta.dirname, 'index.html'),
+        card: resolve(import.meta.dirname, 'card.html'),
+        package: resolve(import.meta.dirname, 'package.html'),
+        updatePackage: resolve(import.meta.dirname, 'update-package.html'),
       },
     },
   },

@@ -1,105 +1,109 @@
 /**
- * @file Configurazione unica del backoffice.
- * Tutto ciò che dipende dal backend è qui: quando arriva Swagger si aggiorna solo questo file.
- * I valori con TODO-BE sono provvisori.
+ * @file Single configuration file of the backoffice.
+ * Everything that depends on the backend lives here: when Swagger changes, only this file needs updating.
  */
 
-/** URL base delle API (Management-Service, porta 8080). */
+/** Base URL of the APIs (Management-Service, port 8080). Empty: same origin, forwarded by the Vite proxy. */
 export const API_BASE_URL = '';
 
-/** Percorsi degli endpoint, presi dal controller del backend. */
+/** Endpoint paths, taken from the backend controllers. */
 export const ENDPOINTS = {
   login: '/api/v1/auth/login',
-  /** GET: emette il token CSRF (serve solo per rinnovare la sessione). */
+  /** GET: issues the CSRF token (only needed to renew the session). */
   csrf: '/api/v1/auth/csrf',
-  /** POST: rinnova l'access token con il cookie di refresh + header CSRF. */
+  /** POST: renews the access token with the refresh cookie + CSRF header. */
   refresh: '/api/v1/auth/refresh',
-  /** POST: chiude la sessione sul server. */
+  /** POST: closes the session on the server. */
   logout: '/api/v1/auth/logout',
-  /** GET: utente corrente (campo `role`, es. ROLE_ADMIN). */
+  /** GET: current user (field `role`, e.g. ROLE_ADMIN). */
   me: '/api/v1/auth/me',
-  eco: '/api/v1/private/factions',
-  scuole: '/api/v1/private/schools',
-  tier: '/api/v1/private/tiers',
-  effetti: '/api/v1/private/effects',
-  pacchetti: '/api/v1/private/packs',            // lista (GET): solo id, codice, nomi e descrizioni (senza regole)
-  creaPacchetto: '/api/v1/private/packages',     // POST
-  aggiornaPacchetto: '/api/v1/private/packages/pull-rules', // PUT, con packageId nel body
-  carte: '/api/v1/private/cards',                // POST
-  /** PUT multipart (campo `file`, solo WebP, max 5 MB): carica o sostituisce l'illustrazione di una carta già creata. */
-  immagineCarta: (id) => `/api/v1/private/cards/${id}/image`,
+  factions: '/api/v1/private/factions',
+  schools: '/api/v1/private/schools',
+  tiers: '/api/v1/private/tiers',
+  effects: '/api/v1/private/effects',
+  /** GET list: only id, code, names and descriptions (no rules). */
+  packs: '/api/v1/private/packs',
+  /** POST. */
+  createPackage: '/api/v1/private/packages',
+  /** PUT, with packageId in the body. */
+  updatePackage: '/api/v1/private/packages/pull-rules',
+  /** POST. */
+  cards: '/api/v1/private/cards',
+  /** PUT multipart (field `file`, WebP only, max 5 MB): uploads or replaces the artwork of an existing card. */
+  cardImage: (id) => `/api/v1/private/cards/${id}/image`,
 };
 
-/** Campi del login e del token nella risposta (data.accessToken). */
-export const LOGIN = { utente: 'email', password: 'password', token: 'accessToken' };
+/** Login request fields and token field in the response (data.accessToken). */
+export const LOGIN = { user: 'email', password: 'password', token: 'accessToken' };
 
-/** Il backend autentica con JWT nell'header `Authorization: Bearer <token>` (dura 15 minuti). */
-export const AUTENTICAZIONE = 'bearer';
+/** Role the user must have to use the backoffice (field `role` of /me). */
+export const ADMIN_ROLE = 'ROLE_ADMIN';
 
-/** Ruolo che deve avere l'utente per usare il backoffice (campo `role` di /me). */
-export const RUOLO_ADMIN = 'ROLE_ADMIN';
-
-/** Metodo HTTP per aggiornare un pacchetto (crea una nuova versione delle regole). */
-export const METODO_AGGIORNA = 'PUT';
+/** HTTP method used to update a package (creates a new version of its rules). */
+export const UPDATE_PACKAGE_METHOD = 'PUT';
 
 /**
- * Mappa "nome nel form" → "nome nel JSON del backend".
- * Una chiave tolta da qui non viene inviata al server. TODO-BE: nomi esatti.
+ * Maps "form field name" to "backend JSON name".
+ * A key removed from here is not sent to the server.
+ * The card artwork is not part of the JSON: it is uploaded as a file (see ENDPOINTS.cardImage).
  */
-export const CAMPI = {
-  carta: {
-    nomeIt: 'nameIt', nomeEn: 'nameEn',
-    descrizioneIt: 'descriptionIt', descrizioneEn: 'descriptionEn',
-    attacco: 'attack', difesa: 'defense', costo: 'playCost',
-    maxCopieMazzo: 'maxCopyDeck',
-    // artUrl non si invia: l'illustrazione si carica con un file (vedi ENDPOINTS.immagineCarta)
-    ecoId: 'echoesId', scuolaId: 'schoolId', tierId: 'tierId', effettoId: 'effectId',
+export const FIELDS = {
+  card: {
+    nameIt: 'nameIt', nameEn: 'nameEn',
+    descriptionIt: 'descriptionIt', descriptionEn: 'descriptionEn',
+    attack: 'attack', defense: 'defense', cost: 'playCost',
+    maxDeckCopies: 'maxCopyDeck',
+    echoId: 'echoesId', schoolId: 'schoolId', tierId: 'tierId', effectId: 'effectId',
   },
-  pacchetto: {
-    nomeIt: 'nameIt', nomeEn: 'nameEn',
-    descrizioneIt: 'descriptionIt', descrizioneEn: 'descriptionEn',
-    numeroCarte: 'cardsPerPackage', comuniGarantite: 'guaranteCommonCards',
-    rareGarantite: 'guaranteRareCards', cicloLeggendaria: 'cycleLength',
-    costoCrediti: 'priceCredits',
-    percentualeComune: 'randomCommonThreshold', percentualeRara: 'randomRareThreshold',
+  package: {
+    nameIt: 'nameIt', nameEn: 'nameEn',
+    descriptionIt: 'descriptionIt', descriptionEn: 'descriptionEn',
+    cardCount: 'cardsPerPackage', guaranteedCommons: 'guaranteeCommonCards',
+    guaranteedRares: 'guaranteeRareCards', legendaryCycle: 'cycleLength',
+    creditCost: 'priceCredits',
+    commonPercent: 'randomCommonThreshold', rarePercent: 'randomRareThreshold',
   },
-  /** Aggiornamento: niente nome e descrizione. Il packageId lo aggiunge api.js. */
-  aggiornaPacchetto: {
-    numeroCarte: 'cardsPerPackage', comuniGarantite: 'guaranteCommonCards',
-    rareGarantite: 'guaranteRareCards', cicloLeggendaria: 'cycleLength',
-    costoCrediti: 'priceCredits',
-    percentualeComune: 'randomCommonThreshold', percentualeRara: 'randomRareThreshold',
-  },
-};
-
-/** Come leggere id ed etichetta di un elemento delle liste. TODO-BE. */
-export const OPZIONE = {
-  valore: (x) => x.id,
-  /** Mostra "CODICE – Nome" se il codice esiste (utile per i pacchetti), altrimenti solo il nome. */
-  etichetta: (x) => {
-    const nome = x.nome ?? x.nomeIt ?? x.name ?? x.nameIt;
-    // Solo i pacchetti hanno un codice leggibile (PACK_01); per Eco, Scuola e Tier basta il nome.
-    const codice = /^PACK_/i.test(x.code ?? '') ? x.code : null;
-    return codice && nome ? `${codice} – ${nome}` : (nome ?? x.code ?? x.id);
+  /** Update: no name and description. The packageId is added by api.js. */
+  updatePackage: {
+    cardCount: 'cardsPerPackage', guaranteedCommons: 'guaranteeCommonCards',
+    guaranteedRares: 'guaranteeRareCards', legendaryCycle: 'cycleLength',
+    creditCost: 'priceCredits',
+    commonPercent: 'randomCommonThreshold', rarePercent: 'randomRareThreshold',
   },
 };
 
-/** Legge il codice generato dal server nella risposta di creazione. (campo `code`). */
-export const CODICE_CREATO = (r) => r?.code ?? r?.codice;
+/** How to read the id and the label of an item of the lists. */
+export const OPTION = {
+  value: (item) => item.id,
+  /** Shows "CODE – Name" when the code is a readable pack code (PACK_01), otherwise just the name. */
+  label: (item) => {
+    const name = item.name ?? item.nameIt;
+    const code = /^PACK_/i.test(item.code ?? '') ? item.code : null;
+    return code && name ? `${code} – ${name}` : (name ?? item.code ?? item.id);
+  },
+};
 
-/** Limiti e regole di validazione (devono coincidere con quelli del server). */
-export const REGOLE = {
-  maxCopieMazzo: 3,
-  maxStat: 127,          // attacco e difesa: 0-127 (tipo byte nel server)
-  minCosto: 1,           // costo di gioco: vincolo del database chk_cards_play_cost (BETWEEN 1 AND 10)
-  maxCosto: 10,
-  maxCreditiPacchetto: 10000,
-  maxNome: 150,
-  maxDescrizione: 5000,
-  maxImmagineByte: 5 * 1024 * 1024, // limite del server (5 MB)
-  tipoImmagine: 'image/webp',       // il server accetta solo WebP
-  richiediSelect: true,  // le 3 liste ora esistono
-  richiediPercentuali: true, // nel server sono int obbligatori
-  /** Regola del server (ValidatePackUtils, restrizioni di Alessia): comune <= rara <= 100. */
-  comuneNonMaggioreDiRara: true,
+/** Reads the code generated by the server in the creation response (field `code`). */
+export const CREATED_CODE = (response) => response?.code;
+
+/** Limits and validation rules (they must match the server ones). */
+export const RULES = {
+  maxDeckCopies: 3,
+  /** Attack and defense: 0-127 (byte type on the server). */
+  maxStat: 127,
+  /** Play cost: database constraint chk_cards_play_cost (BETWEEN 1 AND 10). */
+  minCost: 1,
+  maxCost: 10,
+  maxPackageCredits: 10000,
+  maxName: 150,
+  maxDescription: 5000,
+  /** Server limit (5 MB). */
+  maxImageBytes: 5 * 1024 * 1024,
+  /** The server accepts only WebP. */
+  imageType: 'image/webp',
+  requireSelects: true,
+  /** Mandatory ints on the server. */
+  requirePercentages: true,
+  /** `effectId` is not @NotNull in the backend: a card may have no effect. */
+  optionalEffect: true,
 };

@@ -1,0 +1,39 @@
+@use "../../shared/styles/colors" as c;
+@use "../../shared/styles/spacing" as sp;
+@use "../../shared/styles/typography" as t;
+
+$login-overlay: rgba(c.$color-bg-primary, 0.35);
+
+.login {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: sp.$space-sm;
+  background:
+    linear-gradient($login-overlay, $login-overlay),
+    url("../assets/echoes-war.jpg") center / cover;
+
+  .card {
+    width: 100%;
+    max-width: 25rem;
+    text-align: center;
+  }
+
+  h1 {
+    margin-bottom: sp.$space-3xs;
+    font-size: 2rem;
+    color: c.$color-text-secondary;
+  }
+
+  .field {
+    text-align: left;
+  }
+}
+
+.login-subtitle {
+  margin-bottom: sp.$space-md;
+  font-family: t.$font-title;
+  font-size: t.$font-size-caption;
+  letter-spacing: 0.2em;
+  color: c.$color-text-secondary;
+}

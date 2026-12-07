@@ -1,123 +1,119 @@
 /**
- * @file Regole di validazione dei form. Funzioni pure: ricevono i valori e
- * restituiscono un oggetto { nomeCampo: messaggio }. Vuoto = tutto valido.
- * Devono restare allineate ai controlli del server.
+ * @file Form validation rules. Pure functions: they receive the values and
+ * return an object { fieldName: message }. Empty = everything valid.
+ * They must stay aligned with the server checks.
  */
-import { REGOLE } from './config.js';
+import { RULES } from './config.js';
 
 /**
  * @param {*} v
- * @returns {boolean} true se il valore è vuoto.
+ * @returns {boolean} true if the value is empty.
  */
-const vuoto = (v) => v === null || v === undefined || Number.isNaN(v) || String(v).trim() === '';
+const isEmpty = (v) => v === null || v === undefined || Number.isNaN(v) || String(v).trim() === '';
 
 /**
- * Controlla un numero con limiti opzionali.
+ * Checks a number with optional limits.
  * @param {number|null} v
- * @param {{min?: number, max?: number, intero?: boolean}} [limiti]
- * @returns {string|null} Messaggio d'errore o null.
+ * @param {{min?: number, max?: number, integer?: boolean}} [limits]
+ * @returns {string|null} Error message or null.
  */
-function numero(v, { min, max, intero = true } = {}) {
-  if (vuoto(v)) return 'Campo obbligatorio.';
-  if (intero && !Number.isInteger(v)) return 'Inserisci un numero intero.';
+function checkNumber(v, { min, max, integer = true } = {}) {
+  if (isEmpty(v)) return 'Campo obbligatorio.';
+  if (integer && !Number.isInteger(v)) return 'Inserisci un numero intero.';
   if (min !== undefined && v < min) return `Inserisci un valore di almeno ${min}.`;
   if (max !== undefined && v > max) return `Inserisci un valore non superiore a ${max}.`;
   return null;
 }
 
 /**
- * L'illustrazione è facoltativa: se c'è deve essere un WebP entro il limite del server.
+ * The artwork is optional: when present it must be a WebP within the server limit.
  * @param {File|null} file
- * @returns {string|null} Messaggio d'errore o null.
+ * @returns {string|null} Error message or null.
  */
-function validaImmagine(file) {
+function checkImage(file) {
   if (!file) return null;
-  if (file.type !== REGOLE.tipoImmagine) return 'Formato non valido: è accettato solo WebP.';
-  if (file.size > REGOLE.maxImmagineByte) return `Immagine troppo grande (massimo ${REGOLE.maxImmagineByte / 1024 / 1024} MB).`;
+  if (file.type !== RULES.imageType) return 'Formato non valido: è accettato solo WebP.';
+  if (file.size > RULES.maxImageBytes) return `Immagine troppo grande (massimo ${RULES.maxImageBytes / 1024 / 1024} MB).`;
   return null;
 }
 
 /**
- * Testi obbligatori (nomi e descrizioni).
- * @param {object} v Valori.
+ * Mandatory names and optional descriptions.
+ * @param {object} v Values.
  * @returns {object}
  */
-function testiObbligatori(v) {
-  const e = {};
-  for (const campo of ['nomeIt', 'nomeEn']) { // le descrizioni sono facoltative nel server
-    if (vuoto(v[campo])) e[campo] = 'Campo obbligatorio.';
-    else if (String(v[campo]).length > REGOLE.maxNome) e[campo] = `Massimo ${REGOLE.maxNome} caratteri.`;
+function checkTexts(v) {
+  const errors = {};
+  for (const field of ['nameIt', 'nameEn']) {
+    if (isEmpty(v[field])) errors[field] = 'Campo obbligatorio.';
+    else if (String(v[field]).length > RULES.maxName) errors[field] = `Massimo ${RULES.maxName} caratteri.`;
   }
-  for (const campo of ['descrizioneIt', 'descrizioneEn']) {
-    if (!vuoto(v[campo]) && String(v[campo]).length > REGOLE.maxDescrizione) e[campo] = `Massimo ${REGOLE.maxDescrizione} caratteri.`;
+  for (const field of ['descriptionIt', 'descriptionEn']) {
+    if (!isEmpty(v[field]) && String(v[field]).length > RULES.maxDescription) errors[field] = `Massimo ${RULES.maxDescription} caratteri.`;
   }
-  return e;
+  return errors;
 }
 
 /**
- * Rimuove dall'oggetto i campi senza messaggio.
- * @param {object} e Oggetto con messaggi o null.
+ * Removes from the object the fields without a message.
+ * @param {object} errors Object with messages or null.
  * @returns {object}
  */
-function soloErrori(e) {
-  return Object.fromEntries(Object.entries(e).filter(([, msg]) => msg));
+function onlyErrors(errors) {
+  return Object.fromEntries(Object.entries(errors).filter(([, message]) => message));
 }
 
 /**
- * Validazione del form "Crea carta".
- * @param {object} v Valori del form.
+ * Validation of the "Create card" form.
+ * @param {object} v Form values.
  * @returns {Object<string,string>}
  */
-export function validaCarta(v) {
-  const e = {
-    ...testiObbligatori(v),
-    attacco: numero(v.attacco, { min: 0, max: REGOLE.maxStat }),
-    difesa: numero(v.difesa, { min: 0, max: REGOLE.maxStat }),
-    costo: numero(v.costo, { min: REGOLE.minCosto, max: REGOLE.maxCosto }),
-    maxCopieMazzo: numero(v.maxCopieMazzo, { min: 1, max: REGOLE.maxCopieMazzo }),
-    artFile: validaImmagine(v.artFile),
+export function validateCard(v) {
+  const errors = {
+    ...checkTexts(v),
+    attack: checkNumber(v.attack, { min: 0, max: RULES.maxStat }),
+    defense: checkNumber(v.defense, { min: 0, max: RULES.maxStat }),
+    cost: checkNumber(v.cost, { min: RULES.minCost, max: RULES.maxCost }),
+    maxDeckCopies: checkNumber(v.maxDeckCopies, { min: 1, max: RULES.maxDeckCopies }),
+    artFile: checkImage(v.artFile),
   };
-  if (REGOLE.richiediSelect) {
-    for (const s of ['ecoId', 'scuolaId', 'tierId', 'effettoId']) if (vuoto(v[s])) e[s] = 'Seleziona un’opzione.';
+  if (RULES.requireSelects) {
+    const required = ['echoId', 'schoolId', 'tierId', ...(RULES.optionalEffect ? [] : ['effectId'])];
+    for (const field of required) if (isEmpty(v[field])) errors[field] = 'Seleziona un’opzione.';
   }
-  return soloErrori(e);
+  return onlyErrors(errors);
 }
 
 /**
- * Validazione dei form pacchetto (creazione e aggiornamento).
- * @param {object} v Valori del form.
- * @param {{aggiorna?: boolean}} [opzioni] In aggiornamento: niente nome/descrizione, serve l'id.
+ * Validation of the package forms (create and update).
+ * @param {object} v Form values.
+ * @param {{update?: boolean}} [options] When updating: no name/description, the id is required.
  * @returns {Object<string,string>}
  */
-export function validaPacchetto(v, { aggiorna = false } = {}) {
-  const e = aggiorna
-    ? { pacchettoId: vuoto(v.pacchettoId) ? 'Seleziona il pacchetto da modificare.' : null }
-    : testiObbligatori(v); // il codice lo genera il server
-  Object.assign(e, {
-    numeroCarte: numero(v.numeroCarte, { min: 1 }),
-    comuniGarantite: numero(v.comuniGarantite, { min: 0 }),
-    rareGarantite: numero(v.rareGarantite, { min: 0 }),
-    cicloLeggendaria: numero(v.cicloLeggendaria, { min: 1 }),
-    costoCrediti: numero(v.costoCrediti, { min: 1, max: REGOLE.maxCreditiPacchetto }), // TODO: regole più dettagliate da Elena
+export function validatePackage(v, { update = false } = {}) {
+  const errors = update
+    ? { packageId: isEmpty(v.packageId) ? 'Seleziona il pacchetto da modificare.' : null }
+    : checkTexts(v);
+  Object.assign(errors, {
+    cardCount: checkNumber(v.cardCount, { min: 1 }),
+    guaranteedCommons: checkNumber(v.guaranteedCommons, { min: 0 }),
+    guaranteedRares: checkNumber(v.guaranteedRares, { min: 0 }),
+    legendaryCycle: checkNumber(v.legendaryCycle, { min: 1 }),
+    creditCost: checkNumber(v.creditCost, { min: 1, max: RULES.maxPackageCredits }),
   });
-  if (!e.numeroCarte && !e.comuniGarantite && !e.rareGarantite
-      && v.comuniGarantite + v.rareGarantite >= v.numeroCarte) {
-    e.comuniGarantite = `Comuni + rare (${v.comuniGarantite + v.rareGarantite}) devono essere meno del numero di carte (${v.numeroCarte}).`;
-    e.rareGarantite = e.comuniGarantite;
+  if (!errors.cardCount && !errors.guaranteedCommons && !errors.guaranteedRares
+      && v.guaranteedCommons + v.guaranteedRares >= v.cardCount) {
+    errors.guaranteedCommons = `Comuni + rare (${v.guaranteedCommons + v.guaranteedRares}) devono essere meno del numero di carte (${v.cardCount}).`;
+    errors.guaranteedRares = errors.guaranteedCommons;
   }
-  // Percentuali (soglie 0-100, intere): per pacchetto, obbligatorie se REGOLE.richiediPercentuali.
-  const soglia = (x) => (vuoto(x) ? (REGOLE.richiediPercentuali ? 'Campo obbligatorio.' : null) : numero(x, { min: 0, max: 100 }));
-  const pc = soglia(v.percentualeComune);
-  const pr = soglia(v.percentualeRara);
-  e.percentualeComune = pc;
-  e.percentualeRara = pr;
-  if (!pr && !vuoto(v.percentualeRara) && v.percentualeRara < 1) e.percentualeRara = 'La percentuale delle rare deve essere almeno 1.';
-  if (!pc && !pr && !vuoto(v.percentualeComune) && !vuoto(v.percentualeRara)) {
-    if (REGOLE.comuneNonMaggioreDiRara && v.percentualeComune > v.percentualeRara) {
-      e.percentualeComune = 'La percentuale delle comuni non può essere maggiore di quella delle rare.';
-    } else if (!REGOLE.comuneNonMaggioreDiRara && v.percentualeComune < v.percentualeRara) {
-      e.percentualeComune = 'La percentuale delle comuni non può essere minore di quella delle rare.';
-    }
+  const threshold = (x) => (isEmpty(x) ? (RULES.requirePercentages ? 'Campo obbligatorio.' : null) : checkNumber(x, { min: 0, max: 100 }));
+  const commonError = threshold(v.commonPercent);
+  const rareError = threshold(v.rarePercent);
+  errors.commonPercent = commonError;
+  errors.rarePercent = rareError;
+  if (!rareError && !isEmpty(v.rarePercent) && v.rarePercent < 1) errors.rarePercent = 'La percentuale delle rare deve essere almeno 1.';
+  if (!commonError && !rareError && !isEmpty(v.commonPercent) && !isEmpty(v.rarePercent) && v.commonPercent > v.rarePercent) {
+    errors.commonPercent = 'La percentuale delle comuni non può essere maggiore di quella delle rare.';
   }
-  return soloErrori(e);
+  return onlyErrors(errors);
 }

@@ -1,241 +1,240 @@
 /**
- * @file Client HTTP verso il backend e gestione della sessione admin.
+ * @file HTTP client towards the backend and admin session handling.
  */
-import { API_BASE_URL, ENDPOINTS, LOGIN, CAMPI, METODO_AGGIORNA, RUOLO_ADMIN } from './config.js';
+import { API_BASE_URL, ENDPOINTS, LOGIN, FIELDS, UPDATE_PACKAGE_METHOD, ADMIN_ROLE } from './config.js';
 
-const CHIAVE_TOKEN = 'backoffice_token';
-const CHIAVE_SCADUTA = 'backoffice_sessione_scaduta';
-let rinnovoInCorso = null;
+const TOKEN_KEY = 'backoffice_token';
+const EXPIRED_KEY = 'backoffice_session_expired';
+let refreshInProgress = null;
 
-/** Campi del form che sono id numerici (select) e vanno inviati come numeri. */
-const INTERI = new Set(['ecoId', 'scuolaId', 'tierId', 'effettoId']);
+/** Form fields that are numeric ids (selects) and must be sent as numbers, or null when empty. */
+const ID_FIELDS = new Set(['echoId', 'schoolId', 'tierId', 'effectId']);
 
-/** Descrizioni facoltative: se vuote si inviano come null (il server le accetta nulle). */
-const FACOLTATIVI = new Set(['descrizioneIt', 'descrizioneEn']);
+/** Optional descriptions: when empty they are sent as null (the server accepts nulls). */
+const OPTIONAL_TEXT_FIELDS = new Set(['descriptionIt', 'descriptionEn']);
 
-/** Errore restituito dal backend (o dalla rete, con status 0). */
+/** Error returned by the backend (or by the network, with status 0). */
 export class ApiError extends Error {
   /**
-   * @param {number} status Codice HTTP (0 = server non raggiungibile).
-   * @param {string} messaggio Messaggio del server, se presente.
-   * @param {Object<string,string>} [campi] Errori per campo ({nomeCampo: messaggio}); chiavi del server
-   *   finché non passano da {@link tradotto}, poi nomi del form.
+   * @param {number} status HTTP status code (0 = server unreachable).
+   * @param {string} message Server message, if any.
+   * @param {Object<string,string>} [fields] Per-field errors ({fieldName: message}); server keys
+   *   until they go through {@link translated}, then form field names.
    */
-  constructor(status, messaggio, campi = {}) {
-    super(messaggio);
+  constructor(status, message, fields = {}) {
+    super(message);
     this.status = status;
-    this.campi = campi;
+    this.fields = fields;
   }
 }
 
-/** @returns {string|null} Token di sessione salvato. */
+/** @returns {string|null} Saved session token. */
 export function getToken() {
-  return sessionStorage.getItem(CHIAVE_TOKEN);
+  return sessionStorage.getItem(TOKEN_KEY);
 }
 
 /**
- * Chiude la sessione (anche sul server, senza aspettare la risposta) e torna al login.
- * @param {boolean} [scaduta] true se il server ha rifiutato il token (il token dura 15 minuti).
+ * Closes the session (also on the server, without waiting for the response) and goes back to the login.
+ * @param {boolean} [expired] true if the server rejected the token (it lasts 15 minutes).
  */
-export function esci(scaduta = false) {
+export function signOut(expired = false) {
   const token = getToken();
   if (token) {
-    // Revoca il refresh token sul server. keepalive: la richiesta parte anche se la pagina cambia.
     fetch(API_BASE_URL + ENDPOINTS.logout, {
       method: 'POST', headers: { Authorization: `Bearer ${token}` }, credentials: 'include', keepalive: true,
     }).catch(() => {});
   }
-  sessionStorage.removeItem(CHIAVE_TOKEN);
-  if (scaduta) sessionStorage.setItem(CHIAVE_SCADUTA, '1');
+  sessionStorage.removeItem(TOKEN_KEY);
+  if (expired) sessionStorage.setItem(EXPIRED_KEY, '1');
   window.location.href = 'index.html';
 }
 
-/** @returns {boolean} true (una sola volta) se si arriva al login perché la sessione è scaduta. */
-export function sessioneScaduta() {
-  const scaduta = sessionStorage.getItem(CHIAVE_SCADUTA) === '1';
-  sessionStorage.removeItem(CHIAVE_SCADUTA);
-  return scaduta;
+/** @returns {boolean} true (only once) when the login is reached because the session expired. */
+export function consumeSessionExpired() {
+  const expired = sessionStorage.getItem(EXPIRED_KEY) === '1';
+  sessionStorage.removeItem(EXPIRED_KEY);
+  return expired;
 }
 
-/** Da chiamare all'avvio di ogni pagina protetta: senza token rimanda al login. */
-export function richiediAccesso() {
+/** To be called at the start of every protected page: without a token it redirects to the login. */
+export function requireAccess() {
   if (!getToken()) window.location.href = 'index.html';
 }
 
 /**
- * Rinnova l'access token (dura 15 minuti) con il cookie di refresh che il server ha impostato al login.
- * Il refresh è protetto da CSRF: si chiede prima il token a /auth/csrf e lo si rimanda nell'header.
- * Così la password non viene mai conservata nel browser.
- * @returns {Promise<boolean>} true se il rinnovo è riuscito.
+ * Renews the access token (it lasts 15 minutes) with the refresh cookie set by the server at login.
+ * The refresh is CSRF-protected: the token is requested from /auth/csrf first and sent back in the header.
+ * This way the password is never kept in the browser.
+ * @returns {Promise<boolean>} true if the renewal succeeded.
  */
-async function rinnovaSessione() {
-  rinnovoInCorso ??= (async () => {
+async function renewSession() {
+  refreshInProgress ??= (async () => {
     try {
-      const csrf = await richiesta(ENDPOINTS.csrf, { auth: false, cookie: true });
-      const dati = await richiesta(ENDPOINTS.refresh, {
-        metodo: 'POST', auth: false, cookie: true,
+      const csrf = await request(ENDPOINTS.csrf, { auth: false, cookie: true });
+      const data = await request(ENDPOINTS.refresh, {
+        method: 'POST', auth: false, cookie: true,
         headers: { [csrf?.headerName ?? 'X-XSRF-TOKEN']: csrf?.token ?? '' },
       });
-      if (!dati?.[LOGIN.token]) return false;
-      sessionStorage.setItem(CHIAVE_TOKEN, dati[LOGIN.token]);
+      if (!data?.[LOGIN.token]) return false;
+      sessionStorage.setItem(TOKEN_KEY, data[LOGIN.token]);
       return true;
     } catch {
       return false;
     } finally {
-      rinnovoInCorso = null;
+      refreshInProgress = null;
     }
   })();
-  return rinnovoInCorso;
+  return refreshInProgress;
 }
 
 /**
- * Chiamata generica al backend.
- * @param {string} percorso Percorso dell'endpoint.
- * @param {{metodo?: string, corpo?: object|FormData, auth?: boolean, cookie?: boolean, headers?: object}} [opzioni]
- *   `auth`: manda il Bearer token. `cookie`: invia/riceve i cookie (login, csrf, refresh). Un FormData viene inviato come multipart.
- * @param {boolean} [tentativoRinnovo] true se è già il secondo tentativo dopo un rinnovo di sessione.
- * @returns {Promise<any>} Contenuto di `data` nella busta ResponseApi (null se vuoto).
+ * Generic backend call.
+ * @param {string} path Endpoint path.
+ * @param {{method?: string, body?: object|FormData, auth?: boolean, cookie?: boolean, headers?: object}} [options]
+ *   `auth`: sends the Bearer token. `cookie`: sends/receives cookies (login, csrf, refresh). A FormData is sent as multipart.
+ * @param {boolean} [isRetry] true if this is already the second attempt after a session renewal.
+ * @returns {Promise<any>} Content of `data` in the ResponseApi envelope (null if empty).
  * @throws {ApiError}
  */
-async function richiesta(percorso, { metodo = 'GET', corpo, auth = true, cookie = false, headers: extra = {} } = {}, tentativoRinnovo = false) {
-  const multipart = corpo instanceof FormData; // il browser imposta da solo Content-Type con il boundary
-  const headers = { ...(multipart || !corpo ? {} : { 'Content-Type': 'application/json' }), ...extra };
+async function request(path, { method = 'GET', body, auth = true, cookie = false, headers: extra = {} } = {}, isRetry = false) {
+  const multipart = body instanceof FormData;
+  const headers = { ...(multipart || !body ? {} : { 'Content-Type': 'application/json' }), ...extra };
   if (auth && getToken()) headers.Authorization = `Bearer ${getToken()}`;
-  let risposta;
+  let response;
   try {
-    risposta = await fetch(API_BASE_URL + percorso, {
-      method: metodo, headers, body: multipart ? corpo : (corpo ? JSON.stringify(corpo) : undefined),
+    response = await fetch(API_BASE_URL + path, {
+      method, headers, body: multipart ? body : (body ? JSON.stringify(body) : undefined),
       credentials: cookie ? 'include' : 'omit',
     });
   } catch {
     throw new ApiError(0, '');
   }
-  const dati = await risposta.json().catch(() => null);
-  if (!risposta.ok) {
-    if (risposta.status === 401 && auth) {
-      if (!tentativoRinnovo && await rinnovaSessione()) {
-        return richiesta(percorso, { metodo, corpo, auth, cookie, headers: extra }, true);
+  const data = await response.json().catch(() => null);
+  if (!response.ok) {
+    if (response.status === 401 && auth) {
+      if (!isRetry && await renewSession()) {
+        return request(path, { method, body, auth, cookie, headers: extra }, true);
       }
-      esci(true);
+      signOut(true);
     }
-    // Errori del server: { message, error, errors: {campo: messaggio} } (busta ResponseApi)
-    throw new ApiError(risposta.status, dati?.message ?? dati?.error ?? '', dati?.errors ?? {});
+    throw new ApiError(response.status, data?.message ?? data?.error ?? '', data?.errors ?? {});
   }
-  return dati?.data ?? null;
+  return data?.data ?? null;
 }
 
 /**
- * Trasforma i valori del form nel JSON per il backend, usando la mappa di config.js.
- * @param {Object<string,string>} mappa Nome form → nome backend.
- * @param {object} valori Valori letti dal form.
+ * Turns the form values into the backend JSON, using the map from config.js.
+ * @param {Object<string,string>} map Form name to backend name.
+ * @param {object} values Values read from the form.
  * @returns {object}
  */
-function costruisciPayload(mappa, valori) {
+function buildPayload(map, values) {
   const payload = {};
-  for (const [interno, esterno] of Object.entries(mappa)) {
-    const v = valori[interno];
-    // Gli id delle select arrivano come stringa: il server si aspetta numeri.
-    if (INTERI.has(interno)) payload[esterno] = v !== '' && v !== null ? Number(v) : v;
-    else payload[esterno] = FACOLTATIVI.has(interno) && v === '' ? null : v;
+  for (const [formName, backendName] of Object.entries(map)) {
+    const value = values[formName];
+    if (ID_FIELDS.has(formName)) payload[backendName] = value === '' || value === null ? null : Number(value);
+    else payload[backendName] = OPTIONAL_TEXT_FIELDS.has(formName) && value === '' ? null : value;
   }
   return payload;
 }
 
 /**
- * Esegue una chiamata di scrittura e, se fallisce, traduce gli errori per campo
- * dai nomi del server ai nomi del form, così si mostrano sotto il campo giusto.
- * @param {Object<string,string>} mappa Nome form → nome backend.
- * @param {Promise<any>} chiamata
+ * Runs a write call and, if it fails, translates the per-field errors
+ * from the server names to the form names, so they show under the right field.
+ * @param {Object<string,string>} map Form name to backend name.
+ * @param {Promise<any>} call
  * @returns {Promise<any>}
- * @throws {ApiError} Con `campi` già nei nomi del form.
+ * @throws {ApiError} With `fields` already in form names.
  */
-async function tradotto(mappa, chiamata) {
+async function translated(map, call) {
   try {
-    return await chiamata;
+    return await call;
   } catch (e) {
-    if (e instanceof ApiError && Object.keys(e.campi).length) {
-      const inversa = Object.fromEntries(Object.entries(mappa).map(([f, s]) => [s, f]));
-      e.campi = Object.fromEntries(Object.entries(e.campi).map(([k, m]) => [inversa[k] ?? k, m]));
+    if (e instanceof ApiError && Object.keys(e.fields).length) {
+      const reverse = Object.fromEntries(Object.entries(map).map(([formName, backendName]) => [backendName, formName]));
+      e.fields = Object.fromEntries(Object.entries(e.fields).map(([key, message]) => [reverse[key] ?? key, message]));
     }
     throw e;
   }
 }
 
 /**
- * Login admin: salva il token in sessione e verifica che l'utente sia amministratore.
- * Il server imposta anche il cookie di refresh (per questo la chiamata usa `cookie: true`).
- * @param {string} utente Email dell'admin.
+ * Admin login: saves the token in the session and checks that the user is an administrator.
+ * The server also sets the refresh cookie (that is why the call uses `cookie: true`).
+ * @param {string} email Admin email.
  * @param {string} password
- * @throws {ApiError} 401 credenziali errate; 403 utente senza il ruolo admin.
+ * @throws {ApiError} 401 wrong credentials; 403 user without the admin role; 500 missing token in the response.
  */
-export async function login(utente, password) {
-  const dati = await richiesta(ENDPOINTS.login, {
-    metodo: 'POST', auth: false, cookie: true, corpo: { [LOGIN.utente]: utente, [LOGIN.password]: password },
+export async function login(email, password) {
+  const data = await request(ENDPOINTS.login, {
+    method: 'POST', auth: false, cookie: true, body: { [LOGIN.user]: email, [LOGIN.password]: password },
   });
-  sessionStorage.setItem(CHIAVE_TOKEN, dati?.[LOGIN.token] ?? '');
+  const token = data?.[LOGIN.token];
+  if (!token) throw new ApiError(500, 'Accesso non riuscito: il server non ha restituito il token di sessione.');
+  sessionStorage.setItem(TOKEN_KEY, token);
   try {
-    const io = await richiesta(ENDPOINTS.me);
-    if (io?.role !== RUOLO_ADMIN) throw new ApiError(403, 'Questo utente non è un amministratore.');
+    const me = await request(ENDPOINTS.me);
+    if (me?.role !== ADMIN_ROLE) throw new ApiError(403, 'Questo utente non è un amministratore.');
   } catch (e) {
-    sessionStorage.removeItem(CHIAVE_TOKEN);
+    sessionStorage.removeItem(TOKEN_KEY);
     throw e;
   }
 }
 
 /**
- * Legge una lista del backend.
- * @param {'eco'|'scuole'|'tier'|'effetti'|'pacchetti'} nome
+ * Reads a backend list.
+ * @param {'factions'|'schools'|'tiers'|'effects'|'packs'} name
  * @returns {Promise<Array>}
  */
-export async function getLista(nome) {
-  return (await richiesta(ENDPOINTS[nome])) ?? [];
+export async function getList(name) {
+  return (await request(ENDPOINTS[name])) ?? [];
 }
 
-/** @param {object} valori Valori del form carta. */
-export function creaCarta(valori) {
-  return tradotto(CAMPI.carta, richiesta(ENDPOINTS.carte, { metodo: 'POST', corpo: costruisciPayload(CAMPI.carta, valori) }));
+/** @param {object} values Card form values. */
+export function createCard(values) {
+  return translated(FIELDS.card, request(ENDPOINTS.cards, { method: 'POST', body: buildPayload(FIELDS.card, values) }));
 }
 
 /**
- * Carica (o sostituisce) l'illustrazione di una carta già creata.
- * @param {number} id Id della carta (dalla risposta di creazione).
- * @param {File} file Immagine WebP.
- * @returns {Promise<any>} La carta aggiornata.
+ * Uploads (or replaces) the artwork of an already created card.
+ * @param {number} id Card id (from the creation response).
+ * @param {File} file WebP image.
+ * @returns {Promise<any>} The updated card.
  */
-export function caricaImmagineCarta(id, file) {
-  const corpo = new FormData();
-  corpo.append('file', file);
-  return richiesta(ENDPOINTS.immagineCarta(id), { metodo: 'PUT', corpo });
+export function uploadCardImage(id, file) {
+  const body = new FormData();
+  body.append('file', file);
+  return request(ENDPOINTS.cardImage(id), { method: 'PUT', body });
 }
 
-/** @param {object} valori Valori del form pacchetto. */
-export function creaPacchetto(valori) {
-  return tradotto(CAMPI.pacchetto, richiesta(ENDPOINTS.creaPacchetto, { metodo: 'POST', corpo: costruisciPayload(CAMPI.pacchetto, valori) }));
+/** @param {object} values Package form values. */
+export function createPackage(values) {
+  return translated(FIELDS.package, request(ENDPOINTS.createPackage, { method: 'POST', body: buildPayload(FIELDS.package, values) }));
 }
 
 /**
- * Crea una nuova versione delle regole del pacchetto.
- * @param {string|number} id Id del pacchetto da modificare (va nel body come packageId).
- * @param {object} valori Valori del form (senza nome e descrizione).
+ * Creates a new version of the package rules.
+ * @param {string|number} id Id of the package to update (goes in the body as packageId).
+ * @param {object} values Form values (without name and description).
  */
-export function aggiornaPacchetto(id, valori) {
-  const corpo = { packageId: Number(id), ...costruisciPayload(CAMPI.aggiornaPacchetto, valori) };
-  return tradotto({ ...CAMPI.aggiornaPacchetto, pacchettoId: 'packageId' },
-    richiesta(ENDPOINTS.aggiornaPacchetto, { metodo: METODO_AGGIORNA, corpo }));
+export function updatePackage(id, values) {
+  const body = { packageId: Number(id), ...buildPayload(FIELDS.updatePackage, values) };
+  return translated({ ...FIELDS.updatePackage, packageId: 'packageId' },
+    request(ENDPOINTS.updatePackage, { method: UPDATE_PACKAGE_METHOD, body }));
 }
 
 /**
- * Messaggio comprensibile per un errore del backend.
- * @param {unknown} errore
+ * Human-readable message for a backend error.
+ * @param {unknown} error
  * @returns {string}
  */
-export function messaggioErrore(errore) {
-  if (!(errore instanceof ApiError)) return 'Si è verificato un errore imprevisto.';
-  if (errore.status === 0) return 'Server non raggiungibile. Controlla che il backend sia avviato e che CORS ammetta questa origine e il metodo usato (GET, POST, PUT).';
-  if (errore.status === 409) return errore.message || 'Le regole del pacchetto non sono valide.';
-  if (errore.status === 404) return errore.message || 'Elemento non trovato (Eco, Scuola, Tier o pacchetto).';
-  if (errore.status === 403) return 'Non hai i permessi di amministratore.';
-  if (errore.status === 400) return errore.message || 'Dati non validi.';
-  if (errore.status === 401) return 'Sessione scaduta: accedi di nuovo.';
-  return errore.message || `Errore del server (${errore.status}).`;
+export function errorMessage(error) {
+  if (!(error instanceof ApiError)) return 'Si è verificato un errore imprevisto.';
+  if (error.status === 0) return 'Server non raggiungibile. Controlla che il backend sia avviato e che CORS ammetta questa origine e il metodo usato (GET, POST, PUT).';
+  if (error.status === 409) return error.message || 'Le regole del pacchetto non sono valide.';
+  if (error.status === 404) return error.message || 'Elemento non trovato (Eco, Scuola, Tier, Effetto o pacchetto).';
+  if (error.status === 403) return 'Non hai i permessi di amministratore.';
+  if (error.status === 400) return error.message || 'Dati non validi.';
+  if (error.status === 401) return 'Sessione scaduta: accedi di nuovo.';
+  return error.message || `Errore del server (${error.status}).`;
 }

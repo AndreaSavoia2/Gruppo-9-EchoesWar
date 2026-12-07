@@ -1,31 +1,31 @@
 /**
- * @file Pagina di accesso admin.
+ * @file Admin login page.
  */
-import { login, getToken, messaggioErrore, sessioneScaduta } from '../api.js';
-import { leggiForm, mostraErrori, mostraAvviso, nascondiAvviso, impostaCaricamento } from '../form-utils.js';
+import { login, getToken, errorMessage, consumeSessionExpired } from '../api.js';
+import { readForm, showErrors, showNotice, hideNotice, setLoading } from '../form-utils.js';
 
-const form = document.getElementById('form-login');
-if (getToken()) window.location.href = 'carta.html';
-if (sessioneScaduta()) mostraAvviso('errore', 'Sessione scaduta: accedi di nuovo.');
+const form = document.getElementById('login-form');
+if (getToken()) window.location.href = 'card.html';
+if (consumeSessionExpired()) showNotice('error', 'Sessione scaduta: accedi di nuovo.');
 
-form.addEventListener('submit', async (ev) => {
-  ev.preventDefault();
-  nascondiAvviso();
-  const v = leggiForm(form);
-  const errori = {};
-  if (!v.utente) errori.utente = 'Inserisci l’email.';
-  if (!v.password) errori.password = 'Inserisci la password.';
-  mostraErrori(form, errori);
-  if (Object.keys(errori).length) return;
-  const bottone = form.querySelector('button[type="submit"]');
-  impostaCaricamento(bottone, true);
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  hideNotice();
+  const values = readForm(form);
+  const errors = {};
+  if (!values.email) errors.email = 'Inserisci l’email.';
+  if (!values.password) errors.password = 'Inserisci la password.';
+  showErrors(form, errors);
+  if (Object.keys(errors).length) return;
+  const button = form.querySelector('button[type="submit"]');
+  setLoading(button, true);
   try {
-    await login(v.utente, v.password);
-    window.location.href = 'carta.html';
+    await login(values.email, values.password);
+    window.location.href = 'card.html';
   } catch (e) {
-    mostraAvviso('errore', e.status === 401 ? 'Email o password non corrette.'
-      : e.status === 403 ? 'Questo utente non ha i permessi di amministratore.' : messaggioErrore(e));
+    showNotice('error', e.status === 401 ? 'Email o password non corrette.'
+      : e.status === 403 ? 'Questo utente non ha i permessi di amministratore.' : errorMessage(e));
   } finally {
-    impostaCaricamento(bottone, false);
+    setLoading(button, false);
   }
 });

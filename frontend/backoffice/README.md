@@ -2,17 +2,17 @@
 
 Interfaccia di amministrazione per il gioco di carte **Echoes' War**. Permette a un utente con ruolo `ROLE_ADMIN` di creare carte, creare pacchetti e aggiornare le regole dei pacchetti esistenti, parlando con il **Management-Service** (backend, porta 8080).
 
-È un'applicazione web statica (HTML + JavaScript a moduli + SCSS/CSS), senza framework, costruita con **Vite**.
+È un'applicazione web statica (HTML + JavaScript a moduli + SCSS), senza framework, costruita con **Vite**. Codice e commenti sono in inglese; i testi mostrati all'utente sono in italiano.
 
 ## 1. Requisiti
 
-- **Node.js 20.19 o superiore** (richiesto dalle dipendenze di `sass`).
+- **Node.js 20.19 o superiore** (richiesto da Vite 8).
 - **Backend avviato** su `http://localhost:8080` (vedi il README del backend: `docker compose up --build`).
 - Un **utente amministratore** per accedere (vedi la sezione 8).
 
 ## 2. Avvio rapido
 
-Dalla cartella `frontend/backoffice/`:
+Dalla cartella `frontend/backoffice/` (serve anche `frontend/shared/`, che è nel repository):
 
 ```bash
 npm install
@@ -30,26 +30,33 @@ Si apre `http://localhost:5173` con la pagina di accesso.
 ## 3. Struttura delle cartelle
 
 ```
-backoffice/
-├── index.html                  Pagina di accesso
-├── carta.html                  Crea carta
-├── pacchetto.html              Crea pacchetto
-├── aggiorna-pacchetto.html     Aggiorna pacchetto
-├── vite.config.js              Configurazione Vite (pagine + proxy)
-├── css/style.css               Stili specifici del backoffice
-├── assets/echoes-war.jpg       Immagine di sfondo del login
-├── shared/                     Stili e font comuni (vedi shared/styles/README.md)
-└── js/
-    ├── config.js               Tutto ciò che dipende dal backend (URL, endpoint, campi, regole)
-    ├── api.js                  Client HTTP, login, sessione, rinnovo del token
-    ├── validators.js           Regole di validazione dei form
-    ├── form-utils.js           Lettura form, errori sotto i campi, avvisi, select
-    ├── layout.js               Intestazione e menu delle pagine protette
-    └── pages/
-        ├── login.js
-        ├── carta.js
-        └── pacchetto.js        Serve sia "Crea" che "Aggiorna" pacchetto
+frontend/
+├── shared/                     Stili e font comuni a tutto il frontend (vedi shared/styles/README.md)
+└── backoffice/
+    ├── index.html                  Pagina di accesso
+    ├── card.html                   Crea carta
+    ├── package.html                Crea pacchetto
+    ├── update-package.html         Aggiorna pacchetto
+    ├── vite.config.js              Configurazione Vite (pagine + proxy)
+    ├── styles/
+    │   ├── main.scss               Entry point: importa shared/styles/main e i partial qui sotto
+    │   ├── _layout.scss            Shell, menu, intestazione
+    │   ├── _forms.scss             Card, campi, bottoni, avvisi
+    │   └── _login.scss             Pagina di accesso
+    ├── assets/echoes-war.jpg       Immagine di sfondo del login
+    └── js/
+        ├── config.js               Tutto ciò che dipende dal backend (URL, endpoint, campi, regole)
+        ├── api.js                  Client HTTP, login, sessione, rinnovo del token
+        ├── validators.js           Regole di validazione dei form
+        ├── form-utils.js           Lettura form, errori sotto i campi, avvisi, select
+        ├── layout.js               Intestazione e menu delle pagine protette
+        └── pages/
+            ├── login.js
+            ├── card.js
+            └── package.js          Serve sia "Crea" che "Aggiorna" pacchetto
 ```
+
+Il backoffice **non ha una copia** di `shared/`: usa `frontend/shared/` tramite `@use "../../shared/styles/main"` in `styles/main.scss`. `vite.config.js` autorizza il dev server a servire i font da quella cartella (`server.fs.allow`).
 
 ## 4. Configurazione
 
@@ -70,7 +77,7 @@ Vantaggi: niente problemi di CORS e il cookie di sessione funziona perché tutto
 
 ### Mappe dei campi
 
-`CAMPI` collega il nome del campo nel form al nome nel JSON del backend (es. `nomeIt` → `nameIt`, `costo` → `playCost`). Una chiave tolta da lì non viene inviata al server.
+`FIELDS` collega il nome del campo nel form al nome nel JSON del backend (es. `cost` → `playCost`, `echoId` → `echoesId`). Una chiave tolta da lì non viene inviata al server.
 
 ## 5. Autenticazione e sessione
 
@@ -92,9 +99,9 @@ Messaggi di errore del login:
 
 ## 6. Pagine
 
-Tutte le pagine tranne il login richiedono sessione attiva (`richiediAccesso()` rimanda al login se manca il token). Il menu si definisce in `js/layout.js`: per aggiungere una sezione basta una riga in `VOCI` e una pagina HTML da inserire anche in `vite.config.js`.
+Tutte le pagine tranne il login richiedono sessione attiva (`requireAccess()` rimanda al login se manca il token). Il menu si definisce in `js/layout.js`: per aggiungere una sezione basta una riga in `MENU_ITEMS` e una pagina HTML da inserire anche in `vite.config.js`.
 
-### Crea carta (`carta.html`)
+### Crea carta (`card.html`)
 
 Campi e regole (devono coincidere con quelle del server):
 
@@ -106,13 +113,14 @@ Campi e regole (devono coincidere con quelle del server):
 | Costo | Intero da **1 a 10** (vincolo del database `chk_cards_play_cost`) |
 | Copie massime nel mazzo | Intero da 1 a 3 |
 | Illustrazione | Facoltativa, solo **WebP**, max 5 MB |
-| Eco, Scuola, Tier, Effetto | Obbligatori, scelti da liste caricate dal backend |
+| Eco, Scuola, Tier | Obbligatori, scelti da liste caricate dal backend |
+| Effetto | Facoltativo (`effectId` non è `@NotNull` nel backend): la prima opzione è "Nessun effetto" e si invia `null`. Con `RULES.optionalEffect = false` in `config.js` torna obbligatorio |
 
 Il **codice della carta** (es. `DOM01`) lo genera il server.
 
 L'illustrazione è un **secondo passaggio**: prima si crea la carta (`POST /cards`), poi si carica il file (`PUT /cards/{id}/image`). Se il caricamento dell'immagine fallisce, la carta esiste già: il pulsante diventa "Riprova caricamento immagine" e si può riprovare scegliendo di nuovo il file, senza creare duplicati.
 
-### Crea pacchetto (`pacchetto.html`)
+### Crea pacchetto (`package.html`)
 
 | Campo | Regola |
 | --- | --- |
@@ -126,7 +134,7 @@ L'illustrazione è un **secondo passaggio**: prima si crea la carta (`POST /card
 
 Le percentuali sono soglie cumulative: la leggendaria la calcola il server (`100 − rara`). Sotto il form compare un riepilogo con le probabilità effettive. Il codice (es. `PACK_01`) lo genera il server.
 
-### Aggiorna pacchetto (`aggiorna-pacchetto.html`)
+### Aggiorna pacchetto (`update-package.html`)
 
 Crea una **nuova versione delle regole** di un pacchetto esistente (`PUT /packages/pull-rules`, con `packageId` nel body). Nome e descrizione non si possono modificare e i valori attuali **non vengono caricati**: vanno compilati tutti i campi di composizione e le percentuali.
 
@@ -173,7 +181,7 @@ In alternativa si può confermare l'account dal link nell'email, che in locale a
 | "Server non raggiungibile" | Backend spento, o `npm run dev` non in esecuzione (serve il proxy) |
 | "Email o password non corrette" (401) | Credenziali errate o account non ancora attivo |
 | "L'utente non ha i permessi di amministratore" (403) | L'utente ha `ROLE_USER`: impostare `role_id = 2` |
-| Le liste Eco/Scuola/Tier/Effetto sono vuote | Il backend non risponde o l'utente non è admin; controllare la console del browser |
+| Le liste Eco/Scuola/Tier/Effetto sono vuote | Il backend non risponde o l'utente non è admin; controllare la console del browser. L'avviso elenca tutte le liste non caricate |
 | Errore sul costo della carta | Il costo deve essere tra 1 e 10 |
 | "Sessione scaduta" dopo un po' | Il refresh non è riuscito (cookie scaduto, 7 giorni) o il backend è stato riavviato |
 
@@ -181,6 +189,6 @@ In alternativa si può confermare l'account dal link nell'email, che in locale a
 
 - Lavorare solo in `frontend/backoffice/`. Per `frontend/shared/` avvisare prima gli altri.
 - Branch: `fe-backoffice/nome-lavoro`. Le Pull Request vanno **verso `frontend`**, mai verso `main` (vedi `frontend/GIT_RULES.md`).
-- Gli stili comuni (font, reset, tipografia) vengono da `shared/styles/main.scss`; quelli propri del backoffice sono in `css/style.css`.
+- Gli stili comuni (font, reset, tipografia, colori, spaziature, breakpoint) vengono da `frontend/shared/styles/`; quelli propri del backoffice sono in `styles/`. Si scrive mobile first, con i breakpoint `bp.$bp-tablet` / `bp.$bp-desktop` (in em) e senza colori o font definiti localmente.
+- Codice e commenti in inglese, come in website e game-app.
 - Le validazioni in `js/validators.js` e i limiti in `REGOLE` (`js/config.js`) devono restare allineati ai controlli del backend.
-- Le modifiche rispetto alla versione precedente sono elencate in `CAMBIOS.md`.

@@ -1,0 +1,118 @@
+@use "../../shared/styles/colors" as c;
+@use "../../shared/styles/spacing" as sp;
+@use "../../shared/styles/breakpoints" as bp;
+@use "../../shared/styles/typography" as t;
+
+.card {
+  padding: sp.$space-md;
+  background-color: c.$color-bg-secondary;
+  border: 1px solid c.$color-border;
+  border-radius: sp.$radius-sm;
+  box-shadow: 0 6px 20px rgba(c.$color-text-primary, 0.1);
+}
+
+fieldset {
+  min-width: 0;
+  margin-bottom: sp.$space-md;
+  padding: sp.$space-xs sp.$space-sm 0;
+  border: 1px solid c.$color-border;
+  border-radius: sp.$radius-sm;
+}
+
+legend {
+  padding: 0 sp.$space-2xs;
+  font-family: t.$font-title;
+  font-weight: t.$font-weight-bold;
+  color: c.$color-text-secondary;
+}
+
+.field-pair {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0 sp.$space-sm;
+
+  @media (min-width: bp.$bp-tablet) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.field {
+  min-width: 0;
+  margin-bottom: sp.$space-sm;
+}
+
+label {
+  display: block;
+  margin-bottom: sp.$space-3xs;
+  font-weight: t.$font-weight-semibold;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  padding: sp.$space-2xs sp.$space-xs;
+  background-color: c.$color-bg-primary;
+  border: 1px solid c.$color-border;
+  border-radius: sp.$radius-sm;
+
+  &:focus {
+    border-color: c.$color-text-secondary;
+  }
+
+  &[aria-invalid="true"] {
+    border-color: c.$color-error;
+    box-shadow: inset 3px 0 0 c.$color-error;
+  }
+}
+
+.error {
+  margin-top: sp.$space-3xs;
+  font-size: t.$font-size-caption;
+  color: c.$color-error;
+}
+
+.note {
+  margin-bottom: sp.$space-xs;
+  font-size: t.$font-size-caption;
+  color: c.$color-text-secondary;
+}
+
+.btn {
+  @include sp.touch-target;
+  padding: 0 sp.$space-md;
+  font-size: t.$font-size-button;
+  font-weight: t.$font-weight-medium;
+  color: c.$color-text-primary;
+  background-color: c.$color-bg-decorative;
+  border: 1px solid c.$color-border;
+  border-radius: sp.$radius-sm;
+
+  &:hover {
+    filter: brightness(0.95);
+  }
+
+  &:disabled {
+    cursor: wait;
+    opacity: 0.6;
+  }
+}
+
+.notice {
+  margin-bottom: sp.$space-sm;
+  padding: sp.$space-xs sp.$space-sm;
+  border: 1px solid;
+  border-radius: sp.$radius-sm;
+
+  &-success {
+    color: c.$color-success;
+    background-color: c.$color-success-bg;
+    border-color: c.$color-success;
+  }
+
+  &-error {
+    color: c.$color-error;
+    background-color: c.$color-error-bg;
+    border-color: c.$color-error;
+  }
+}
