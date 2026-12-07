@@ -243,7 +243,7 @@ export default function PackOpening({ packs, summary, onDone, onBack }) {
           <span className="opening-faces">
             {/* Back of the card: the same image as the first card of the deck piles (MatchDeck) */}
             <span className="opening-face opening-back">
-              <img src="/images/deck/front.png" alt="" />
+              <img src="/images/deck/front.webp" alt="" />
             </span>
             <span className="opening-face opening-front">
               <CardImage card={card} className="pack-opening__card-image" />
