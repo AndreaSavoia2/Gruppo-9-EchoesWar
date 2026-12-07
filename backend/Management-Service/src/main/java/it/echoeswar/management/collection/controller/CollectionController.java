@@ -33,6 +33,9 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * REST controller exposing operations for the authenticated user's card collection.
+ */
 @RequiredArgsConstructor
 @RestController
 @RequestMapping("/api")
@@ -45,6 +48,16 @@ public class CollectionController {
     private final UserCardService userCardService;
     private final CardConversionService cardConversionService;
 
+    /**
+     * Retrieves a paginated view of cards owned by the authenticated user.
+     *
+     * @param customUserDetails authenticated collection owner
+     * @param pageNumber zero-based page index
+     * @param pageSize number of entries per page
+     * @param sortBy card property used for sorting
+     * @param direction sorting direction, ASC or DESC
+     * @return the requested collection page
+     */
     @Operation(
             summary = "Retrieve the current user's card collection",
             description = "Returns a zero-based page of cards owned by the authenticated user. "
@@ -102,24 +115,28 @@ public class CollectionController {
             @Parameter(
                     in = ParameterIn.QUERY,
                     description = "Zero-based index of the page to retrieve.",
+                    required = true,
                     example = "0"
             )
             @RequestParam(defaultValue = "0") int pageNumber,
             @Parameter(
                     in = ParameterIn.QUERY,
                     description = "Number of cards to include in each page.",
+                    required = true,
                     example = "6"
             )
             @RequestParam(defaultValue = "6") @Min(1) @Max(10) int pageSize,
             @Parameter(
                     in = ParameterIn.QUERY,
                     description = "Collection-card property used to sort the result. Nested card properties are supported.",
+                    required = true,
                     example = "card.nameIt"
             )
             @RequestParam(defaultValue = "card.id") String sortBy,
             @Parameter(
                     in = ParameterIn.QUERY,
                     description = "Sorting direction. Accepted values are ASC and DESC.",
+                    required = true,
                     example = "DESC"
             )
             @RequestParam(defaultValue = "DESC") String direction
@@ -136,6 +153,13 @@ public class CollectionController {
                 ResponseApi.buildResponse(HttpStatus.OK, result);
     }
 
+    /**
+     * Converts ten unreserved duplicate copies of a card into credits.
+     *
+     * @param customUserDetails authenticated collection owner
+     * @param cardId identifier of the card to convert
+     * @return the conversion outcome and updated wallet balance
+     */
     @Operation(
             summary = "Convert ten duplicate card copies into credits",
             description = "Destroys exactly ten available copies of the specified card and grants credits based on "

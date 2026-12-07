@@ -55,6 +55,9 @@ public class CardConversionService {
      * @param userId authenticated collection owner
      * @param cardId card to convert
      * @return conversion outcome and the wallet balance after the grant
+     * @throws IllegalArgumentException if {@code userId} or {@code cardId} is invalid
+     * @throws ResourceNotFoundException if the user or credit wallet does not exist
+     * @throws ResourceConflictException if no conversion batch is available or the card is reserved
      */
     @Transactional
     public CardConversionResponse convertDuplicates(UUID userId, Long cardId) {
@@ -121,6 +124,12 @@ public class CardConversionService {
                 .build();
     }
 
+    /**
+     * Returns the credit value assigned to a tier for one conversion batch.
+     *
+     * @param tierCode card tier
+     * @return credits granted for the batch
+     */
     private long creditsFor(TierCode tierCode) {
         return switch (tierCode) {
             case COMMON -> 5L;
