@@ -10,6 +10,9 @@ import org.springframework.data.repository.query.Param;
 import java.util.Optional;
 import java.util.UUID;
 
+/**
+ * Repository for querying and locking credit wallets.
+ */
 public interface CreditWalletRepository extends JpaRepository<CreditWallet, Long> {
 
     Optional<CreditWallet> findByUserId(UUID userId);

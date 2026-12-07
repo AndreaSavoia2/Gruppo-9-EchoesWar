@@ -8,6 +8,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.UUID;
 
+/**
+ * Repository for querying credit transaction history.
+ */
 public interface CreditTransactionRepository extends JpaRepository<CreditTransaction, Long> {
 
     @EntityGraph(

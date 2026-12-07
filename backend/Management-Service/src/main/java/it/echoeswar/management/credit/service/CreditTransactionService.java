@@ -20,8 +20,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Map;
 import java.util.UUID;
 
-// TODO: Manca Documentazione completa
-
+/**
+ * Read service for credit transaction history and current balances.
+ */
 @RequiredArgsConstructor
 @Service
 public class CreditTransactionService {
@@ -29,6 +30,16 @@ public class CreditTransactionService {
     private final CreditTransactionRepository creditTransactionRepository;
     private final CreditWalletRepository creditWalletRepository;
 
+    /**
+     * Retrieves one paginated and sorted page of transactions for a user.
+     *
+     * @param user authenticated transaction owner
+     * @param pageNumber zero-based page index
+     * @param pageSize number of transactions per page
+     * @param sortBy transaction property used for sorting
+     * @param direction sorting direction, ASC or DESC
+     * @return page content and pagination metadata
+     */
     @Transactional(readOnly = true)
     public Map<String, Object> getAllTransactionForUser(CustomUserDetails user,
                                                         int pageNumber,
