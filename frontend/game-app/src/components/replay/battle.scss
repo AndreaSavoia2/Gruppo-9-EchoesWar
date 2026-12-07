@@ -26,14 +26,16 @@
 .battle-face-back {
   position: absolute;
   inset: 0;
-  display: grid;
-  place-items: center;
+  overflow: hidden; // the image follows the rounded corners
   border-radius: 8px;
-  border: 1.5px solid c.$color-border;
   background: c.$color-bg-secondary;
   transform: rotateY(180deg);
 }
-.battle-face-back img { width: 34%; }
+.battle-face-back img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
 
 @keyframes battle-fly {
   from { transform: translateX(calc(-1 * var(--battle-distance))) scale(0.56) rotate(-8deg); }
