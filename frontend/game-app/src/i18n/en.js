@@ -285,6 +285,13 @@ export default {
   // selectableCard
   'selectableCard.chosen': '✓ Chosen',
 
+  // pagination
+  // Page buttons under a list (Pagination.jsx)
+  'pagination.label': 'Pages',
+  'pagination.previous': 'Previous page',
+  'pagination.next': 'Next page',
+  'pagination.status': 'Page {page} of {pageCount}',
+
   // acceptChallenge
   'acceptChallenge.youAcceptedSChallenge': '✓ You accepted {challenger}\'s challenge. Choose the deck: the match starts straight away.',
   'acceptChallenge.youAcceptedSChallenge2': 'You accepted {challenger}\'s challenge. Choose the deck: the match starts straight away.',
@@ -397,11 +404,6 @@ export default {
   'chooseRandomDeck.startTheMatch': 'Start the match',
 
   // collection
-  // Page buttons under a list (Pagination.jsx)
-  'pagination.label': 'Pages',
-  'pagination.previous': 'Previous page',
-  'pagination.next': 'Next page',
-  'pagination.status': 'Page {page} of {pageCount}',
   'collection.collection': 'Collection',
   'collection.cardsInYourCollection': '{total} cards in your collection',
   'collection.closeTheMenu': 'Close the menu',

@@ -195,7 +195,7 @@ Every `.jsx` file has its `.scss` file next to it, with the same name: it contai
 | `styles/_base.scss` | removes the browser styles |
 | `styles/_animations.scss` | shared animations |
 | `styles/_variables.scss` | app-only colours (`v.`) |
-| `styles/_text.scss` | text sizes and weights (`t.`) |
+| `shared/styles/_typography-vars.scss` | fonts, text sizes and weights (`t.`), from shared |
 
 ### `public/`
 

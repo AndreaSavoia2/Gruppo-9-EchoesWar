@@ -1,12 +1,10 @@
 // Styles of GameCard.jsx
 @use "../../../../shared/styles/colors" as c;
-@use "../../styles/text" as t;
+@use "../../../../shared/styles/typography-vars" as t;
 
-// Fonts and colours of the card drawing only (the card frame is an image,
-// these values are chosen to match it, so they are not in shared).
-$card-font-text: "EB Garamond", serif;              // card text
-$card-font-name: "Cormorant Garamond", serif;       // card name and placeholder
-$card-font-stat: "Playfair Display", serif;         // attack / defence numbers
+// Colours of the card drawing only (the card frame is an image, these values
+// are chosen to match it; the website does not use them, so they are not in shared).
+// The fonts of the card are in shared: t.$font-card-text, t.$font-card-name, t.$font-card-number.
 $card-color-ink: #3a2916;                           // dark brown text on the frame
 $card-color-placeholder-light: #7d6a58;             // placeholder gradient, centre
 $card-color-placeholder-dark: #2b241d;              // placeholder gradient, edge
@@ -19,7 +17,7 @@ $card-color-band: #f3e5c2;                          // text on the type band
   position: relative;
   aspect-ratio: 750/1050;
   flex-shrink: 0;
-  font-family: $card-font-text;
+  font-family: t.$font-card-text;
   -webkit-user-select: none;
   user-select: none;
 
@@ -52,7 +50,7 @@ $card-color-band: #f3e5c2;                          // text on the type band
   display: grid;
   place-items: center;
   background-image: radial-gradient(circle at 50% 35%, $card-color-placeholder-light, $card-color-placeholder-dark 80%);
-  font-family: $card-font-name;
+  font-family: t.$font-card-name;
   font-weight: t.$font-weight-bold;
   letter-spacing: 0.2em;
   color: $card-color-placeholder-text;
@@ -89,7 +87,7 @@ $card-color-band: #f3e5c2;                          // text on the type band
   align-items: center;
   justify-content: center;
   text-align: center;
-  font-family: $card-font-name;
+  font-family: t.$font-card-name;
   line-height: 1.05;
   font-weight: t.$font-weight-bold;
 }
@@ -123,9 +121,9 @@ $card-color-band: #f3e5c2;                          // text on the type band
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: $card-font-stat;
+  font-family: t.$font-card-number;
   line-height: 1;
-  font-weight: 900;
+  font-weight: t.$font-weight-black;
   color: $card-color-stat;
   font-variant-numeric: tabular-nums;
 }

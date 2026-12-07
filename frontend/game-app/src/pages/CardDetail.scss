@@ -2,7 +2,7 @@
 @use "../../../shared/styles/colors" as c;
 @use "../../../shared/styles/spacing" as sp;
 @use "../../../shared/styles/breakpoints" as bp;
-@use "../styles/text" as t;
+@use "../../../shared/styles/typography-vars" as t;
 
 .card-detail__column {
   margin-top: -1 * sp.$space-md;
@@ -64,7 +64,6 @@
 }
 
 .card-detail__button {
-  position: relative;
   height: 23.6875rem; // 379px
   width: 16.875rem; // 270px
   cursor: zoom-in;

@@ -1,7 +1,7 @@
 // Styles of ModeCard.jsx
 @use "../../../shared/styles/colors" as c;
 @use "../../../shared/styles/spacing" as sp;
-@use "../styles/text" as t;
+@use "../../../shared/styles/typography-vars" as t;
 
 .mode-card {
   display: flex;

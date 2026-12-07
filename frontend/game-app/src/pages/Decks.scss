@@ -2,8 +2,8 @@
 @use "../../../shared/styles/colors" as c;
 @use "../../../shared/styles/spacing" as sp;
 @use "../../../shared/styles/breakpoints" as bp;
-@use "../styles/text" as t;
-@use "../styles/variables" as v;
+@use "../../../shared/styles/buttons" as b;
+@use "../../../shared/styles/typography-vars" as t;
 
 .decks__column {
   display: flex;
@@ -56,7 +56,7 @@
   @media (min-width: bp.$bp-desktop) {
     margin-left: auto;
     width: auto;
-    box-shadow: v.$pill-shadow;
+    box-shadow: b.$pill-shadow;
   }
 
   &--is-full {

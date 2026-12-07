@@ -285,6 +285,13 @@ export default {
   // selectableCard
   'selectableCard.chosen': '✓ Scelta',
 
+  // pagination
+  // Page buttons under a list (Pagination.jsx)
+  'pagination.label': 'Pagine',
+  'pagination.previous': 'Pagina precedente',
+  'pagination.next': 'Pagina successiva',
+  'pagination.status': 'Pagina {page} di {pageCount}',
+
   // acceptChallenge
   'acceptChallenge.youAcceptedSChallenge': '✓ Hai accettato la sfida di {challenger}. Scegli il mazzo: la partita parte subito.',
   'acceptChallenge.youAcceptedSChallenge2': 'Hai accettato la sfida di {challenger}. Scegli il mazzo: la partita parte subito.',
@@ -397,11 +404,6 @@ export default {
   'chooseRandomDeck.startTheMatch': 'Inizia la partita',
 
   // collection
-  // Page buttons under a list (Pagination.jsx)
-  'pagination.label': 'Pagine',
-  'pagination.previous': 'Pagina precedente',
-  'pagination.next': 'Pagina successiva',
-  'pagination.status': 'Pagina {page} di {pageCount}',
   'collection.collection': 'Collezione',
   'collection.cardsInYourCollection': '{total} carte nella tua collezione',
   'collection.closeTheMenu': 'Chiudi il menu',

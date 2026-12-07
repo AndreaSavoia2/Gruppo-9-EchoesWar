@@ -21,7 +21,8 @@ With the real backend (backend Docker running, see `backend/README.md`):
 npm run dev
 ```
 
-Then open the address shown in the terminal (usually `http://localhost:5173`).
+Then open `http://localhost:5173` (the port is always 5173: it is fixed in `vite.config.js`,
+because the static website links to it).
 
 ## Configuration (`.env`)
 
