@@ -29,7 +29,7 @@ export default function MissionRow({ title, reward, progress, total, claimed = f
       <div className="mission-row__column">
         <p className="mission-row__text">{title}</p>
         <p className="mission-row__caption">{t('missionRow.reward', { reward })}</p>
-        <ProgressBar progress={progress} total={total} />
+        <ProgressBar progress={progress} total={total} label={title} />
       </div>
       {claimed && <span className="mission-row__label">{t('missionRow.completed')}</span>}
       {completed && !claimed && onClaim && (
