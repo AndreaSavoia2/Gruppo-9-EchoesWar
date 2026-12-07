@@ -23,6 +23,14 @@ public class MailToSend {
     private final Duration verificationTtl;
     private final Duration passwordResetTtl;
 
+    /**
+     * Creates the bilingual mail renderer with image and token-duration configuration.
+     *
+     * @param mailService service used to build addressed mail objects
+     * @param publicBaseUrl public base URL for email image assets
+     * @param verificationTtl lifetime of email-verification links
+     * @param passwordResetTtl lifetime of password-reset links
+     */
     public MailToSend(MailService mailService,
             @Value("${storage.s3.public-base-url}") String publicBaseUrl,
             @Value("${app.mail.verification-token-ttl}") Duration verificationTtl,
