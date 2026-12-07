@@ -26,6 +26,7 @@ const MESSAGES = {
 /**
  * Gli elementi della pagina Carte.
  * @typedef {Object} PageElements
+ * @property {HTMLElement} title - il titolo #gallery-title (tabindex="-1": riceve il focus da "Riprova")
  * @property {HTMLElement} list - la lista #card-list
  * @property {HTMLElement} status - il contenitore #cards-status (messaggio di caricamento)
  * @property {HTMLElement} error - il contenitore #cards-error (errore e bottone "Riprova")
@@ -130,6 +131,9 @@ async function loadCards(page, messages) {
     retryButton.type = 'button';
     retryButton.textContent = messages.retry;
     retryButton.addEventListener('click', () => {
+      // il bottone sta per sparire (loadCards svuota #cards-error): prima spostiamo il focus
+      // sul titolo della galleria, che resta, così tastiera e screen reader non ripartono da inizio pagina
+      page.title.focus();
       loadCards(page, messages);
     });
     page.error.append(retryButton);
@@ -163,6 +167,7 @@ function init() {
   const lang = getLanguage();
 
   const page = {
+    title: document.getElementById('gallery-title'),
     list: list,
     status: document.getElementById('cards-status'),
     error: document.getElementById('cards-error'),
