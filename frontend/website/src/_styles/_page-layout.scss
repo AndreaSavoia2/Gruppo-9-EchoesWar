@@ -61,13 +61,3 @@ $text-width: 44rem; // 704px
     width: min(calc(100% - #{s.$space-xl * 2}), #{$max});
   }
 }
-
-// Spazio sopra e sotto un blocco fuori dalle sezioni (come
-// s.section-space, ma come margine). 48px / 64px / 64px
-@mixin block-space {
-  margin-block: s.$space-xl;
-
-  @media (min-width: bp.$bp-tablet) {
-    margin-block: s.$space-2xl;
-  }
-}
