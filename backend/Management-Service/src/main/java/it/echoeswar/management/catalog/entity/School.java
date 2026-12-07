@@ -16,6 +16,9 @@ import lombok.Setter;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+/**
+ * Persistence entity representing a card school in the catalog.
+ */
 public class School extends AuditableEntity {
 
     @Id

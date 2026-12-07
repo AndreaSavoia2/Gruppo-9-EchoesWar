@@ -16,6 +16,9 @@ import lombok.Setter;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+/**
+ * Persistence entity representing a card rarity tier and its visual assets.
+ */
 public class Tier extends AuditableEntity {
 
     @Id

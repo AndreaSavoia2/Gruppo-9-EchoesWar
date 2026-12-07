@@ -12,6 +12,9 @@ import org.springframework.data.repository.query.Param;
 import java.util.Collection;
 import java.util.List;
 
+/**
+ * Repository for querying and persisting catalog cards.
+ */
 public interface CardRepository extends JpaRepository<Card, Long> {
 
     /** Loads the cards referenced by a match snapshot with all CardResponse associations. */

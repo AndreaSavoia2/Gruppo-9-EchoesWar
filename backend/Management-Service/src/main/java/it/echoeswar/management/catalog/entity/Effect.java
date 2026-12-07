@@ -16,6 +16,9 @@ import lombok.Setter;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+/**
+ * Persistence entity representing an effect available to catalog cards.
+ */
 public class Effect extends AuditableEntity {
 
     @Id
