@@ -32,15 +32,7 @@ main:has(> #team) > header > div {
     color: c.$color-text-secondary;
 
     &::after {
-      content: "";
-      display: block;
-      width: page-sections.$ornament-width;
-      height: page-sections.$ornament-height;
-      margin: s.$space-xs auto 0;
-      background:
-        b.$icon-diamonds center / 1rem page-sections.$ornament-height no-repeat,
-        page-sections.$ornament-line left center / calc(50% - 1.25rem) 1px no-repeat,
-        page-sections.$ornament-line right center / calc(50% - 1.25rem) 1px no-repeat;
+      @include page-sections.ornament;
     }
   }
 

@@ -65,6 +65,20 @@ $ornament-width: 10rem;
 $ornament-height: 0.5rem;
 $ornament-line: linear-gradient(c.$color-border, c.$color-border);
 
+// Ornamento sotto un titolo: due linee dorate e i rombi al centro.
+// Va dentro un ::after (titoli dei capitoli, riquadri della Home, Nexus9 in Chi siamo)
+@mixin ornament {
+  content: "";
+  display: block;
+  width: $ornament-width;
+  height: $ornament-height;
+  margin: s.$space-xs auto 0;
+  background:
+    b.$icon-diamonds center / 1rem $ornament-height no-repeat,
+    $ornament-line left center / calc(50% - 1.25rem) 1px no-repeat,
+    $ornament-line right center / calc(50% - 1.25rem) 1px no-repeat;
+}
+
 // Spirali ad acquerello ai lati della pagina, nei colori degli Echi:
 // rosso (Dominio), blu (Sapienza) e nero (Oblio) sono sfondi di <main>;
 // verde (Inganno) e rosso-blu sono ruotate di 180° e usano ::before e
@@ -151,15 +165,7 @@ main > section > h2 {
   text-align: center;
 
   &::after {
-    content: "";
-    display: block;
-    width: $ornament-width;
-    height: $ornament-height;
-    margin: s.$space-xs auto 0;
-    background:
-      b.$icon-diamonds center / 1rem $ornament-height no-repeat,
-      $ornament-line left center / calc(50% - 1.25rem) 1px no-repeat,
-      $ornament-line right center / calc(50% - 1.25rem) 1px no-repeat;
+    @include ornament;
   }
 }
 

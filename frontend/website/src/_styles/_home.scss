@@ -208,15 +208,7 @@ main:has(> section > h1) {
       text-align: center;
 
       &::after {
-        content: "";
-        display: block;
-        width: page-sections.$ornament-width;
-        height: page-sections.$ornament-height;
-        margin: s.$space-xs auto 0;
-        background:
-          b.$icon-diamonds center / 1rem page-sections.$ornament-height no-repeat,
-          page-sections.$ornament-line left center / calc(50% - 1.25rem) 1px no-repeat,
-          page-sections.$ornament-line right center / calc(50% - 1.25rem) 1px no-repeat;
+        @include page-sections.ornament;
       }
     }
 
@@ -324,13 +316,8 @@ main:has(> section > h1) {
     }
 
     > ul.echoes > li > img {
-      width: $echo-badge-mobile;
-      height: auto;
-      margin-top: $echo-badge-mobile * -0.5;
+      @include e.badge($echo-badge-mobile);
       padding: s.$space-xs;
-      border: 2px solid c.$color-border;
-      border-radius: s.$radius-pill;
-      background: radial-gradient(circle at 50% 40%, e.$badge-center, c.$color-bg-decorative);
 
       @media (min-width: bp.$bp-tablet) {
         width: e.$badge-size;
@@ -349,12 +336,7 @@ main:has(> section > h1) {
       }
 
       > ul.echoes > li:nth-child(#{$position}) > img {
-        background: radial-gradient(
-          circle at 50% 40%,
-          color.mix(c.$color-bg-primary, $color, 12%),
-          $color 55%,
-          color.scale($color, $lightness: -40%)
-        );
+        @include e.badge-color($color);
       }
 
       $position: $position + 1;
