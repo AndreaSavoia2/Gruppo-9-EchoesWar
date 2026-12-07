@@ -53,14 +53,9 @@ main > dialog#card-detail {
     top: 0;
     z-index: 1;
     justify-self: end;
+    @include cards.round-button;
     width: $close-size;
     height: $close-size;
-    padding: 0;
-    border: 1px solid c.$color-text-primary;
-    border-radius: s.$radius-pill;
-    background-color: c.$color-bg-primary;
-    color: c.$color-text-primary;
-    cursor: pointer;
 
     &::before,
     &::after {
@@ -91,7 +86,7 @@ main > dialog#card-detail {
     margin-inline: auto;
 
     .card {
-      font-size: calc(100cqw / #{cards.$card-width-em});
+      @include cards.fit-container;
     }
   }
 

@@ -178,12 +178,8 @@ main:has(> section > h1) {
     }
 
     &::after {
-      content: "";
-      display: block;
-      width: 4rem; // 64px
-      height: 2px;
-      margin: s.$space-xs auto 0;
-      background: c.$color-border;
+      @include page-sections.title-line;
+      margin-inline: auto;
     }
   }
 
@@ -220,10 +216,7 @@ main:has(> section > h1) {
     // Ventaglio di carte (sezione Carte): immagine decorativa centrata sotto il testo; da desktop
     // sta a destra, come nel Figma, e il testo e il pulsante restano nella colonna di sinistra
     > img {
-      display: block;
-      width: min(100%, 18rem); // 288px
-      height: auto;
-      margin-inline: auto;
+      @include page-sections.card-fan;
     }
 
     @media (min-width: bp.$bp-desktop) {
@@ -283,15 +276,10 @@ main:has(> section > h1) {
     > ul.echoes > li {
       @extend %info-card;
       @include s.stack(sm);
+      @include e.badge-card($echo-badge-mobile);
       align-items: center;
-      // Il cerchio sporge sopra la scheda: si lascia lo spazio
-      margin-top: $echo-badge-mobile * 0.5;
-      padding-top: 0;
       // Su mobile meno margine ai lati, per dare spazio al testo
       padding-inline: s.$space-xs;
-      border-width: 2px;
-      border-top-width: 0;
-      background-image: linear-gradient(to bottom, transparent, b.$button-light);
       font-family: t.$font-title;
       font-size: t.$font-size-h3;
       font-weight: t.$font-weight-black;

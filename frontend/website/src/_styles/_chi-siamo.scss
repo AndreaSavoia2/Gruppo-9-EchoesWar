@@ -49,10 +49,7 @@ main:has(> #team) > header > div {
 // testo e il pulsante "Gioca ora"
 // ---------------------------------------------------------------
 #game > img {
-  display: block;
-  width: min(100%, 18rem);
-  height: auto;
-  margin-inline: auto;
+  @include page-sections.card-fan;
 }
 
 // Pulsante "Gioca ora" in fondo al riquadro: link con lo stesso stile dei

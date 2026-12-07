@@ -39,6 +39,18 @@ $echo-colors: (
   background: radial-gradient(circle at 50% 40%, $badge-center, c.$color-bg-decorative);
 }
 
+// Scheda con il cerchio dell'icona che sporge sopra (dal Figma): bordo di 2px sui lati
+// e sotto, niente bordo in alto (lì c'è il cerchio), sfumatura dal trasparente all'oro chiaro.
+// $size è la misura del cerchio: la scheda scende di metà, per lasciargli spazio.
+// Usato qui e nelle schede degli Echi della Home (insieme a %info-card)
+@mixin badge-card($size) {
+  margin-top: $size * 0.5;
+  padding-top: 0;
+  border-width: 2px;
+  border-top-width: 0;
+  background-image: linear-gradient(to bottom, transparent, b.$button-light);
+}
+
 // Sfondo del cerchio nel colore pieno dell'Eco (come nel Figma): il colore della
 // variabile al centro, un tono più scuro sul bordo per dare profondità
 @mixin badge-color($color) {
@@ -145,13 +157,7 @@ main > .page-index:has(> #index-echoes) {
 #schools > article {
   @extend %info-card;
   @include s.stack(sm);
-  // Dal Figma: bordo di 2px sui lati e sotto, sfumatura dal trasparente all'oro chiaro.
-  // Il bordo in alto manca: lì c'è il cerchio dell'icona, che sporge a metà
-  padding-top: 0;
-  margin-top: $badge-size * 0.5;
-  border-width: 2px;
-  border-top-width: 0;
-  background-image: linear-gradient(to bottom, transparent, b.$button-light);
+  @include badge-card($badge-size);
 
   // Icona dentro un cerchio con anello dorato, a cavallo del bordo superiore
   > img {

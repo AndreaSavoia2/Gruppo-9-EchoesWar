@@ -11,6 +11,7 @@
 @use "../../../shared/styles/breakpoints" as bp;
 @use "../../../shared/styles/typography-vars" as t;
 @use "../../../shared/styles/buttons" as b;
+@use "page-layout" as l;
 
 $number-size-mobile: 7.5rem; // 120px
 $number-size-desktop: 10rem; // 160px
@@ -18,12 +19,7 @@ $text-width: 35rem; // 560px
 
 main.not-found {
   // Sfondo crema pieno e niente spirali ai lati (come le pagine legali)
-  background: c.$color-bg-primary;
-
-  &::before,
-  &::after {
-    content: none;
-  }
+  @include l.plain-page;
 
   // Contenuto centrato nello schermo, sopra il footer
   align-items: center;

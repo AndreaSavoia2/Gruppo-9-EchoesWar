@@ -8,6 +8,7 @@
 // laterali (padding) a tenere il contenuto dentro i 1200px.
 // =============================================================
 
+@use "../../../shared/styles/colors" as c;
 @use "../../../shared/styles/spacing" as s;
 @use "../../../shared/styles/breakpoints" as bp;
 
@@ -18,6 +19,17 @@ $column-width: 62rem; // 992px
 // Larghezza del testo dentro ai riquadri: righe di circa 90 caratteri,
 // con il blocco centrato nel riquadro
 $text-width: 44rem; // 704px
+
+// Pagina semplice (pagine legali e 404): sfondo crema pieno, senza il gradiente
+// e senza le spirali ai lati (che sono ::before e ::after del <main>)
+@mixin plain-page {
+  background: c.$color-bg-primary;
+
+  &::before,
+  &::after {
+    content: none;
+  }
+}
 
 // Margini laterali di un blocco a tutta larghezza.
 // 20px / 32px / 48px, e oltre i 1200px di contenuto si allargano da soli
