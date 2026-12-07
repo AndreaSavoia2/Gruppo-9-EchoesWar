@@ -1,0 +1,7 @@
+# robots.txt di Echoes' War
+# Tutti i crawler possono visitare tutto il sito.
+# La 404 non si blocca qui: ha già il meta noindex, che il crawler deve poter leggere.
+User-agent: *
+Allow: /
+
+Sitemap: https://echoeswar.it/sitemap.xml
