@@ -88,9 +88,9 @@ body > header {
     @extend %icon-button;
   }
 
-  // ---------- Profilo: il terzo link figlio diretto dell'header ----------
-  // (attenzione: dipende dall'ordine nell'HTML)
-  > a:nth-of-type(3) {
+  // ---------- Profilo: il link che porta al login della game-app ----------
+  // (si riconosce dall'indirizzo, uguale in IT ed EN: non dipende dall'ordine nell'HTML)
+  > a[href*="/login"] {
     @extend %icon-button;
     color: c.$color-text-primary; // colore dell'icona (currentColor)
 
@@ -129,18 +129,16 @@ body > header {
 
     // Menu aperto: le tre righe diventano una "x", così si capisce che lo stesso bottone chiude.
     // La riga di mezzo sparisce; la prima e la terza (a 5,5px dal centro) si incrociano ruotando.
-    &[aria-expanded="true"] svg {
-      line:nth-child(1) {
-        transform: translateY(5.5px) rotate(45deg);
-      }
+    &[aria-expanded="true"] svg line:nth-child(1) {
+      transform: translateY(5.5px) rotate(45deg);
+    }
 
-      line:nth-child(2) {
-        opacity: 0;
-      }
+    &[aria-expanded="true"] svg line:nth-child(2) {
+      opacity: 0;
+    }
 
-      line:nth-child(3) {
-        transform: translateY(-5.5px) rotate(-45deg);
-      }
+    &[aria-expanded="true"] svg line:nth-child(3) {
+      transform: translateY(-5.5px) rotate(-45deg);
     }
   }
 
@@ -148,8 +146,9 @@ body > header {
   // Mobile: pannello sotto la navbar, nascosto finché il menu è chiuso
   nav > ul {
     @include side-padding; // link allineati al logo
-    @include s.stack(sm); // link in colonna
-    gap: 0; // le voci sono separate da una linea, non da uno spazio
+    // link in colonna (display: flex lo dà la regola del menu aperto, più sotto), senza spazio
+    // in mezzo: le voci sono separate da una linea
+    flex-direction: column;
     display: none; // chiuso
     position: absolute;
     top: 100%; // subito sotto la navbar
@@ -182,7 +181,7 @@ body > header {
     position: relative;
     display: flex;
     align-items: center;
-    min-height: 2.75rem; // 44px, area cliccabile
+    @include s.touch-target;
     font-family: t.$font-title;
     font-weight: t.$font-weight-semibold;
     color: c.$color-text-primary;
@@ -200,7 +199,7 @@ body > header {
       &::after {
         content: "";
         position: absolute;
-        bottom: 0.25rem;
+        bottom: s.$space-3xs;
         left: 0;
         width: 1rem; // 16px
         height: 0.5rem; // 8px
@@ -267,7 +266,7 @@ body > header {
       content: "";
       position: absolute;
       right: 0;
-      bottom: 0.5rem;
+      bottom: s.$space-2xs;
       left: 0;
       height: 1px;
       background-color: c.$color-border;

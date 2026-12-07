@@ -2,7 +2,7 @@
 // Riempie le opzioni dei filtri con i dati delle carte già scaricate (nessuna chiamata in più),
 // gestisce l'apertura dei menu, "Applica" e "Azzera" e nasconde le carte che non corrispondono.
 
-import { getLanguage } from './card.js';
+import { getLanguage } from './language.js';
 
 // I quattro filtri. name = name delle caselle nell'HTML (e id del menu: "filter-" + name);
 // codeField / nameField = campi della carta nel backend (il nome ha il suffisso It o En);
@@ -162,9 +162,13 @@ export function setupFilters(form, items, onChange) {
 
   /**
    * Chiude un menu e rimette le caselle come nell'ultima scelta applicata.
+   * Se il menu è già chiuso non fa niente.
    * @param {HTMLButtonElement} button - il bottone del menu
    */
   function closeMenu(button) {
+    if (button.getAttribute('aria-expanded') !== 'true') {
+      return;
+    }
     const menu = form.querySelector('#' + button.getAttribute('aria-controls'));
     menu.hidden = true;
     button.setAttribute('aria-expanded', 'false');
@@ -260,7 +264,9 @@ export function setupFilters(form, items, onChange) {
   // "Azzera tutti i filtri" (il bottone fuori dai menu): il form si azzera da solo con il
   // reset nativo e noi mostriamo di nuovo tutte le carte. L'evento reset arriva PRIMA che le
   // caselle vengano svuotate: con setTimeout(…, 0) aspettiamo il browser, poi le rileggiamo.
+  // Anche il menu aperto si chiude: closeAllMenus rimette le caselle come prima, poi il reset le svuota.
   form.addEventListener('reset', () => {
+    closeAllMenus();
     setTimeout(applyFilters, 0);
   });
 
@@ -282,6 +288,30 @@ export function setupFilters(form, items, onChange) {
       if (button.getAttribute('aria-expanded') === 'true') {
         closeMenu(button);
         button.focus();
+      }
+    }
+  });
+
+  // clic fuori dal form (es. sulle carte): chiude il menu aperto, come il menu hamburger.
+  // I clic dentro il form li gestisce l'ascolto qui sopra
+  document.addEventListener('click', (event) => {
+    if (!form.contains(event.target)) {
+      closeAllMenus();
+    }
+  });
+
+  // il focus esce dal menu (es. con Tab dopo "Azzera" si arriva al bottone del filtro dopo):
+  // si chiude il menu, che altrimenti resterebbe aperto sopra le carte.
+  // Bottone e menu stanno nello stesso <li>: finché il focus resta lì il menu rimane aperto.
+  // relatedTarget è l'elemento che riceve il focus; è null se il focus non va su un elemento
+  // (es. clic su una parte non cliccabile del pannello): in quel caso non si chiude niente
+  form.addEventListener('focusout', (event) => {
+    if (!event.relatedTarget) {
+      return;
+    }
+    for (const button of menuButtons) {
+      if (!button.parentElement.contains(event.relatedTarget)) {
+        closeMenu(button);
       }
     }
   });

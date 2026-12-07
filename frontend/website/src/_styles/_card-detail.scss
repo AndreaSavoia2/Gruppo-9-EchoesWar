@@ -13,7 +13,7 @@
 @use "../../../shared/styles/typography-vars" as t;
 @use "cards";
 
-$close-size: 2.75rem; // 44px: area cliccabile minima
+$close-size: s.$touch-target-mobile; // 44px: area cliccabile minima
 $close-bar-length: 1.25rem; // 20px: lunghezza dei due trattini della "x"
 $card-max-width: 26rem; // 416px
 // Carta alta al massimo quanto lo schermo (meno i margini): il rapporto è 5:7 (750 x 1050)
@@ -53,14 +53,9 @@ main > dialog#card-detail {
     top: 0;
     z-index: 1;
     justify-self: end;
+    @include cards.round-button;
     width: $close-size;
     height: $close-size;
-    padding: 0;
-    border: 1px solid c.$color-text-primary;
-    border-radius: s.$radius-pill;
-    background-color: c.$color-bg-primary;
-    color: c.$color-text-primary;
-    cursor: pointer;
 
     &::before,
     &::after {
@@ -91,7 +86,7 @@ main > dialog#card-detail {
     margin-inline: auto;
 
     .card {
-      font-size: calc(100cqw / #{cards.$card-width-em});
+      @include cards.fit-container;
     }
   }
 

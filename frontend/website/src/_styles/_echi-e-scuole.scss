@@ -27,6 +27,41 @@ $echo-colors: (
   oblivion: c.$color-oblivion
 );
 
+// Cerchio dell'icona: anello dorato, a cavallo del bordo superiore della scheda
+// (sporge di metà della sua misura). Il padding lo decide chi lo usa.
+// Usato qui e nelle schede degli Echi della Home
+@mixin badge($size) {
+  width: $size;
+  height: auto;
+  margin-top: $size * -0.5;
+  border: 2px solid c.$color-border;
+  border-radius: s.$radius-pill;
+  background: radial-gradient(circle at 50% 40%, $badge-center, c.$color-bg-decorative);
+}
+
+// Scheda con il cerchio dell'icona che sporge sopra (dal Figma): bordo di 2px sui lati
+// e sotto, niente bordo in alto (lì c'è il cerchio), sfumatura dal trasparente all'oro chiaro.
+// $size è la misura del cerchio: la scheda scende di metà, per lasciargli spazio.
+// Usato qui e nelle schede degli Echi della Home (insieme a %info-card)
+@mixin badge-card($size) {
+  margin-top: $size * 0.5;
+  padding-top: 0;
+  border-width: 2px;
+  border-top-width: 0;
+  background-image: linear-gradient(to bottom, transparent, b.$button-light);
+}
+
+// Sfondo del cerchio nel colore pieno dell'Eco (come nel Figma): il colore della
+// variabile al centro, un tono più scuro sul bordo per dare profondità
+@mixin badge-color($color) {
+  background: radial-gradient(
+    circle at 50% 40%,
+    color.mix(c.$color-bg-primary, $color, 12%),
+    $color 55%,
+    color.scale($color, $lightness: -40%)
+  );
+}
+
 // "In battaglia": stella davanti a ogni frase (file in public/images/decorations)
 // e ornamento del titoletto (le stesse linee e gli stessi rombi dei titoli,
 // in _page-sections.scss)
@@ -122,29 +157,18 @@ main > .page-index:has(> #index-echoes) {
 #schools > article {
   @extend %info-card;
   @include s.stack(sm);
-  // Dal Figma: bordo di 2px sui lati e sotto, sfumatura dal trasparente all'oro chiaro.
-  // Il bordo in alto manca: lì c'è il cerchio dell'icona, che sporge a metà
-  padding-top: 0;
-  margin-top: $badge-size * 0.5;
-  border-width: 2px;
-  border-top-width: 0;
-  background-image: linear-gradient(to bottom, transparent, b.$button-light);
+  @include badge-card($badge-size);
 
   // Icona dentro un cerchio con anello dorato, a cavallo del bordo superiore
   > img {
+    @include badge($badge-size);
     align-self: center;
-    width: $badge-size;
-    height: auto;
-    margin-top: $badge-size * -0.5;
     padding: s.$space-md;
-    border: 2px solid c.$color-border;
-    border-radius: s.$radius-pill;
-    background: radial-gradient(circle at 50% 40%, $badge-center, c.$color-bg-decorative);
   }
 
   // Titolo in Cinzel nero (come nel Figma), testo breve centrato
   > h3 {
-    font-weight: 900;
+    font-weight: t.$font-weight-black;
     text-align: center;
   }
 }
@@ -226,20 +250,14 @@ main > .page-index:has(> #index-echoes) {
   }
 }
 
-// Bordo e cerchio nel colore pieno dell'Eco (come nel Figma): il colore della
-// variabile al centro, un tono più scuro sul bordo per dare profondità
+// Bordo e cerchio nel colore dell'Eco
 @each $id, $color in $echo-colors {
   // "#echoes >" serve per battere in specificità le regole generali delle schede
   #echoes > ##{$id} {
     border-color: $color;
 
     > img {
-      background: radial-gradient(
-        circle at 50% 40%,
-        color.mix(c.$color-bg-primary, $color, 12%),
-        $color 55%,
-        color.scale($color, $lightness: -40%)
-      );
+      @include badge-color($color);
     }
   }
 }

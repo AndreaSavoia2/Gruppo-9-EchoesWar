@@ -104,7 +104,7 @@
 
     <!-- galleria: le carte arrivano tutte dal catalogo (fetch); il JS riempie la lista con un <li> per carta, e la carta è composta a strati (immagini + testi in HTML, etichetta accessibile sulla carta). Il JS gestisce anche il messaggio di caricamento, l'errore e .no-results quando non ci sono carte -->
     <section aria-labelledby="gallery-title">
-      <h2 id="gallery-title" class="visually-hidden">Galleria delle Carte</h2>
+      <h2 id="gallery-title" class="visually-hidden" tabindex="-1">Galleria delle Carte</h2>
       <!-- messaggi per gli screen reader: i contenitori sono già nella pagina (vuoti) perché il cambio di testo venga annunciato; il JS scrive il caricamento in #cards-status e l'errore in #cards-error -->
       <div id="cards-status" role="status"></div>
       <div id="cards-error" role="alert"></div>

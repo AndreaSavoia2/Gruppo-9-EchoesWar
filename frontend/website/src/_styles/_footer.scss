@@ -15,7 +15,7 @@
 $logo-height: 6rem; // 96px
 
 // Cerchio dei social: 44px, l'area minima da toccare
-$social-size: 2.75rem; // 44px
+$social-size: s.$touch-target-mobile; // 44px
 
 body > footer {
   @include l.side-space;

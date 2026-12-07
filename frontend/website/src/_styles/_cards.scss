@@ -44,6 +44,24 @@ $text-shadow-color: color.change(c.$color-oblivion, $alpha: 0.67);
   height: calc((#{$bottom} - #{$top}) / #{$ref-height} * 100%);
 }
 
+// La carta prende il font-size dalla larghezza del suo contenitore
+// (che deve avere container-type: inline-size): così è larga quanto lui.
+// Usato nella griglia e nel dettaglio
+@mixin fit-container {
+  font-size: calc(100cqw / #{$card-width-em});
+}
+
+// Bottone tondo con bordo scuro (paginazione e "Chiudi" del dettaglio).
+// La misura e l'hover li decide chi lo usa
+@mixin round-button {
+  padding: 0;
+  border: 1px solid c.$color-text-primary;
+  border-radius: s.$radius-pill;
+  background-color: c.$color-bg-primary;
+  color: c.$color-text-primary;
+  cursor: pointer;
+}
+
 // ---------------------------------------------------------------
 // Placeholder (stili in comune)
 // ---------------------------------------------------------------
@@ -385,6 +403,6 @@ $card-width-em: 46.875; // larghezza della carta in em (750 / 16)
   }
 
   .card {
-    font-size: calc(100cqw / #{$card-width-em});
+    @include fit-container;
   }
 }

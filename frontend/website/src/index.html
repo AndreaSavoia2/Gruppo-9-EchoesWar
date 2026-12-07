@@ -3,7 +3,7 @@
 <head>
   <load
     src="_partials/head.html"
-    title="Gioco di carte fantasy e battaglie online | Echoes' War"
+    title="Gioco di carte fantasy e battaglie online - Echoes' War"
     description="Scopri Echoes' War, il gioco di carte fantasy digitale: scegli due Echi, crea il tuo mazzo e affronta sfide automatiche contro altri Risonanti online."
     path="/"
     pathIt="/"
@@ -19,13 +19,23 @@
           "@type": "WebSite",
           "name": "Echoes' War",
           "url": "https://echoeswar.it/",
-          "inLanguage": "it"
+          "inLanguage": "it",
+          "publisher": { "@id": "https://echoeswar.it/#organization" }
         },
         {
           "@type": "Organization",
-          "name": "Echoes' War",
-          "url": "https://echoeswar.it/",
-          "logo": "https://echoeswar.it/images/logo/logo-navbar.webp"
+          "@id": "https://echoeswar.it/#organization",
+          "name": "Nexus9",
+          "url": "https://echoeswar.it/chi-siamo/",
+          "email": "nexus9info@gmail.com",
+          "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "Via Jacopo Durandi 10",
+            "postalCode": "10144",
+            "addressLocality": "Torino",
+            "addressRegion": "TO",
+            "addressCountry": "IT"
+          }
         }
       ]
     }
@@ -39,7 +49,7 @@
     <!-- presentazione del gioco: titolo e pulsante per giocare -->
     <section>
       <h1>Gioco di Carte Collezionabili Fantasy:<br><span>Echoes' War</span></h1>
-      <p><a href="http://localhost:5173/login?lang=it" target="_blank" rel="noopener">Inizia a Giocare<span class="visually-hidden"> (si apre in una nuova scheda)</span></a></p>
+      <p><a href="http://localhost:5173/login?lang=it">Inizia a Giocare</a></p>
       <a class="scroll-down" href="#sections"><span class="visually-hidden">Vai alle sezioni</span></a>
     </section>
 

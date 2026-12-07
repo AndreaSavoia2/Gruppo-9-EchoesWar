@@ -109,20 +109,50 @@ function clampText(body, inner) {
   body.classList.add('card__body--clamped');
 }
 
+// Le carte da tenere adattate e l'unico osservatore delle loro dimensioni, condivisi da tutte:
+// un solo ascolto dei font e un solo ResizeObserver, invece di uno per carta.
+// L'osservatore si crea alla prima carta (startWatching).
+const watchedCards = new Set();
+let resizeObserver = null;
+
+/** Adatta i testi di tutte le carte osservate. */
+function fitAllCards() {
+  for (const cardElement of watchedCards) {
+    fitCardTexts(cardElement);
+  }
+}
+
 /**
- * Adatta i testi della carta subito e poi ogni volta che serve:
- * - quando i font sono stati caricati (prima le misure sarebbero fatte con il font di riserva);
- * - quando la carta cambia larghezza (finestra ridimensionata, carta che da nascosta diventa visibile).
- * Va chiamata dopo che la carta è nella pagina.
+ * Prepara, una volta sola, gli ascolti condivisi:
+ * - quando i font sono stati caricati si rifanno tutte le carte (prima le misure sarebbero
+ *   fatte con il font di riserva);
+ * - alcuni font (es. il corsivo) si caricano solo quando una carta con quel testo diventa
+ *   visibile: a ogni font caricato (loadingdone) si rifanno tutte le carte;
+ * - quando una carta cambia larghezza (finestra ridimensionata, carta che da nascosta diventa
+ *   visibile) l'osservatore la segnala in entries e si rifà solo quella.
+ */
+function startWatching() {
+  resizeObserver = new ResizeObserver((entries) => {
+    for (const entry of entries) {
+      fitCardTexts(entry.target);
+    }
+  });
+  document.fonts.ready.then(fitAllCards);
+  document.fonts.addEventListener('loadingdone', fitAllCards);
+}
+
+/**
+ * Adatta i testi della carta subito e poi ogni volta che serve (font caricati, carta che
+ * cambia larghezza: vedi startWatching). Va chiamata dopo che la carta è nella pagina.
  * @param {HTMLElement} cardElement - l'elemento .card
  */
 export function watchCardTexts(cardElement) {
-  const fit = () => fitCardTexts(cardElement);
+  if (!resizeObserver) {
+    startWatching();
+  }
+  watchedCards.add(cardElement);
 
   // il primo calcolo costringe il browser a fare il layout e quindi a iniziare a caricare i font
-  fit();
-  document.fonts.ready.then(fit);
-  // alcuni font (es. il corsivo) si caricano solo quando una carta con quel testo diventa visibile
-  document.fonts.addEventListener('loadingdone', fit);
-  new ResizeObserver(fit).observe(cardElement);
+  fitCardTexts(cardElement);
+  resizeObserver.observe(cardElement);
 }

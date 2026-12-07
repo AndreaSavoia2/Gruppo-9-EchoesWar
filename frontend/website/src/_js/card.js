@@ -5,6 +5,8 @@
 // La carta è solo disegno (aria-hidden): i dati per gli screen reader stanno nell'etichetta
 // del bottone nella griglia (createLabel) e nel pannello del dettaglio (card-detail.js).
 
+import { getLanguage } from './language.js';
+
 /** @typedef {import('./api.js').Card} Card */
 
 // Dimensioni di riferimento della carta (servono per dichiarare width e height delle immagini)
@@ -39,17 +41,6 @@ export const LABELS = {
     illustration: 'ILLUSTRATION'
   }
 };
-
-/**
- * Legge la lingua della pagina dall'attributo lang di <html>.
- * @returns {'it'|'en'} 'en' se la pagina è in inglese, altrimenti 'it'
- */
-export function getLanguage() {
-  if (document.documentElement.lang === 'en') {
-    return 'en';
-  }
-  return 'it';
-}
 
 /**
  * Sceglie il campo giusto del backend in base alla lingua.

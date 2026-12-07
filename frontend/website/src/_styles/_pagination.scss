@@ -8,6 +8,7 @@
 @use "../../../shared/styles/colors" as c;
 @use "../../../shared/styles/spacing" as s;
 @use "../../../shared/styles/typography-vars" as t;
+@use "cards";
 
 $icon-chevron: url("/images/icons/icon-chevron-down.svg");
 $arrow-size: 1.5rem; // 24px
@@ -33,12 +34,7 @@ main > section > nav#pagination:not([hidden]) {
     align-items: center;
     justify-content: center;
     aspect-ratio: 1;
-    padding: 0;
-    border: 1px solid c.$color-text-primary;
-    border-radius: s.$radius-pill;
-    background-color: c.$color-bg-primary;
-    color: c.$color-text-primary;
-    cursor: pointer;
+    @include cards.round-button;
 
     // Freccia: l'icona "freccia giù" girata di lato. Si usa come maschera e non come sfondo,
     // così prende il colore del testo (currentColor) e cambia anche da disattivata

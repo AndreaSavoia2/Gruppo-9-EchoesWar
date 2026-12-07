@@ -3,7 +3,7 @@
 // massimo 10), quindi scarichiamo tutte le carte e le impaginiamo qui: 12 carte per pagina.
 // Così i filtri lavorano su tutto il catalogo (vedi CLAUDE.md, "Paginazione").
 
-import { getLanguage } from './card.js';
+import { getLanguage } from './language.js';
 
 // Quante carte si vedono in una pagina (3 righe da 4 su desktop, 6 righe da 2 su mobile)
 const PAGE_SIZE = 12;

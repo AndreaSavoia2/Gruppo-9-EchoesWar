@@ -63,11 +63,10 @@ $check-size: 1.375rem; // 22px
   // Schede: 1 colonna su mobile, 2 su tablet, 3 su desktop
   > dl {
     display: grid;
-    gap: s.$space-sm;
+    @include s.grid-gap;
 
     @media (min-width: bp.$bp-tablet) {
       grid-template-columns: repeat(2, 1fr);
-      gap: s.$space-md;
     }
 
     @media (min-width: bp.$bp-desktop) {
@@ -129,13 +128,9 @@ $check-size: 1.375rem; // 22px
 // ---------------------------------------------------------------
 #damage > ul {
   display: grid;
-  gap: s.$space-sm;
+  @include s.grid-gap;
   padding: 0;
   list-style: none;
-
-  @media (min-width: bp.$bp-tablet) {
-    gap: s.$space-md;
-  }
 
   @media (min-width: bp.$bp-desktop) {
     grid-template-columns: repeat(3, 1fr);
