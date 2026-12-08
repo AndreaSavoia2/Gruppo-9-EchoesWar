@@ -95,6 +95,7 @@ game-app/
     styles/         stile principale, base, animazioni e variabili solo della app
     utils/          funzioni di aiuto (date, lingua, password...)
   docs/
+    come-funziona.md  come funziona la app dentro: avvio, pagine, server, token, errori (in inglese: how-it-works.md)
     api-status.md     cosa è collegato al backend e cosa manca
     login.md          come funzionano accesso, registrazione e token
     project-map.md    a cosa serve ogni parte del progetto e ogni file
@@ -154,6 +155,8 @@ Le pagine hanno **lo stesso indirizzo in italiano e in inglese**: l'inglese si o
 | Qualsiasi altro indirizzo | pagina "Presto disponibile" |
 
 ## 6. Collegamento al backend
+
+Il percorso completo di una richiesta, dal clic al server, è spiegato in [`docs/come-funziona.md`](docs/come-funziona.md).
 
 - **Endpoint usati:** l'elenco completo, pagina per pagina, è in [`docs/api-status.md`](docs/api-status.md). Tutti i percorsi iniziano con `/api/v1`. La documentazione Swagger del backend è su `http://localhost:8080/swagger-ui.html` quando il backend è avviato.
 - **Pubblici:** `/auth/login`, `/auth/register`, `/auth/verify-email`, `/auth/resend-verification`, `/auth/password-reset/*`, `/auth/csrf`, `/auth/refresh`, `/public/catalogs`.

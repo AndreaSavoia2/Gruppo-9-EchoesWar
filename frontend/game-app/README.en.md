@@ -95,6 +95,7 @@ game-app/
     styles/         main style, base, animations and app-only variables
     utils/          helper functions (dates, language, password...)
   docs/
+    how-it-works.md   how the app works inside: start, pages, server, token, errors (in Italian: come-funziona.md)
     api-status.md     what is connected to the backend and what is missing
     login.md          how log in, sign up and the token work
     project-map.md    what every part of the project and every file is for
@@ -154,6 +155,8 @@ The pages have **the same address in Italian and in English**: English is chosen
 | Any other address | "Coming soon" page |
 
 ## 6. Connection to the backend
+
+The full path of a request, from the click to the server, is explained in [`docs/how-it-works.md`](docs/how-it-works.md).
 
 - **Endpoints used:** the full list, page by page, is in [`docs/api-status.md`](docs/api-status.md). All the paths start with `/api/v1`. The backend Swagger documentation is at `http://localhost:8080/swagger-ui.html` while the backend is running.
 - **Public:** `/auth/login`, `/auth/register`, `/auth/verify-email`, `/auth/resend-verification`, `/auth/password-reset/*`, `/auth/csrf`, `/auth/refresh`, `/public/catalogs`.
