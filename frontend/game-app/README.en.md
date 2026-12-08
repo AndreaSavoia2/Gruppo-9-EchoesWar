@@ -264,7 +264,26 @@ Lighthouse 12, measured on **7 December 2026** on the production build (`npm run
 
 **What was done:** WebP images at the size shown, pages loaded when they are opened, lazy card images (except the ones visible at once), backend pages downloaded in parallel.
 
-**Why Card detail and Create deck stay under 90 on mobile:** the limit is the backend images and data, not the page code. The card frames weigh up to 400 KB each (750 × 1050), the collection arrives in pages of 10 and there is no call for a single card. With the simulated slow 4G, the card appears after about 7 seconds, almost all of them spent waiting.
+**Why some pages stay under 90**
+
+The performance score depends mostly on the **LCP** (Largest Contentful Paint), that is how long it takes for the biggest element of the page to appear. In the 7 December reports the LCP is what takes points away. The other values are good on every page:
+- the browser blocking time (TBT) stays under 150 ms;
+- the layout shifts (CLS) are almost 0.
+
+| Page | Score | LCP | Biggest element | Why it appears late |
+|---|---|---|---|---|
+| Home (mobile) | 89-90 | 3.5 s | the greeting "Hello, …" | it is written only when the user data arrive (`/auth/me`): 3 s out of 3.5 are waiting. It is on the edge and changes by 1 point between measurements |
+| Collection (mobile) | 89 | 3.4 s | the image at the top | it appears only after the page code (downloaded when the page is opened) and the styles: about 2.7 s out of 3.4 are waiting |
+| Collection (desktop) | 85 | 2.8 s | a card of the grid | the grid appears only after **all** the collection pages (5 requests of 10 cards). Then the frame is downloaded: 750 × 1050 px for a card shown at 239 × 334 |
+| Card detail (mobile) | 73 | 8.1 s | the big card | to show **one** card the app downloads the whole collection, because there is no call for a single card: 6.2 s out of 8.1 are this wait. Then the legendary frame is downloaded (401 KB) |
+| Create deck (mobile) | 71 | 13 s | a card of the list | like Card detail (the whole collection), plus 21 backend images, about 2.1 MB |
+
+The causes come from the backend, not from the page code:
+- **The collection arrives in pages of 10 and there is no call for a single card.** The app asks for the first page to know how many there are, then for the others together (`allPages` in `src/api/backend.js`). That is still two rounds of waiting before the cards are shown.
+- **Every backend call is two requests.** The browser first sends a CORS check (`OPTIONS`) and then the real request, because the app and the backend are on different ports and the request carries the token. With the simulated slow 4G, every extra request costs time.
+- **The card images are big.** The frames are 750 × 1050 px and weigh from 237 to 401 KB, even when the card is small. The frontend cannot ask for a smaller size. Test done: compressing the frames gave only +4 points to Card detail and +1 to Create deck, so on mobile they are not the main cause. On Collection desktop, instead, Lighthouse estimates about 1.4 s less LCP with images of the right size.
+
+**What would be needed to reach 90** (to decide with the team): a call for a single card, the collection in a single answer (or bigger pages), the frames also in a small size for the grids, and the app and the backend on the same address when the game goes online (so the CORS check disappears).
 
 ## 12. Screenshots
 

@@ -264,7 +264,26 @@ Lighthouse 12, misurato il **7 dicembre 2026** sulla build di produzione (`npm r
 
 **Cosa è stato fatto:** immagini in WebP alla misura mostrata, pagine caricate quando si aprono, immagini delle carte in lazy (tranne quelle visibili subito), pagine del backend scaricate in parallelo.
 
-**Perché Dettaglio carta e Crea mazzo restano sotto 90 su mobile:** il limite sono le immagini e i dati del backend, non il codice della pagina. Le cornici delle carte pesano fino a 400 KB l'una (750 × 1050), la collezione arriva a pagine da 10 e non c'è una chiamata per una sola carta. Con il 4G lento simulato, la carta compare dopo circa 7 secondi, quasi tutti di attesa.
+**Perché alcune pagine restano sotto 90**
+
+Il voto di performance dipende soprattutto dall'**LCP** (Largest Contentful Paint), cioè da quanto tempo passa prima che compaia l'elemento più grande della pagina. Nei report del 7 dicembre è l'LCP a togliere punti. Gli altri valori sono buoni su tutte le pagine:
+- il blocco del browser (TBT) resta sotto 150 ms;
+- gli spostamenti della pagina (CLS) sono quasi 0.
+
+| Pagina | Voto | LCP | Elemento più grande | Perché compare tardi |
+|---|---|---|---|---|
+| Home (mobile) | 89-90 | 3,5 s | il saluto "Ciao, …" | viene scritto solo quando arrivano i dati dell'utente (`/auth/me`): 3 s su 3,5 sono attesa. È al limite e cambia di 1 punto tra una misura e l'altra |
+| Collezione (mobile) | 89 | 3,4 s | l'immagine in cima | compare solo dopo il codice della pagina (che si scarica quando la pagina si apre) e gli stili: circa 2,7 s su 3,4 sono attesa |
+| Collezione (desktop) | 85 | 2,8 s | una carta della griglia | la griglia compare solo dopo **tutte** le pagine della collezione (5 richieste da 10 carte). Poi si scarica la cornice: 750 × 1050 px per una carta mostrata a 239 × 334 |
+| Dettaglio carta (mobile) | 73 | 8,1 s | la carta grande | per mostrare **una** carta l'app scarica tutta la collezione, perché non c'è una chiamata per una carta sola: 6,2 s su 8,1 sono questa attesa. Poi si scarica la cornice leggendaria (401 KB) |
+| Crea mazzo (mobile) | 71 | 13 s | una carta della lista | come il Dettaglio carta (tutta la collezione), più 21 immagini del backend, circa 2,1 MB |
+
+Le cause vengono dal backend, non dal codice delle pagine:
+- **La collezione arriva a pagine da 10 e non c'è una chiamata per una carta sola.** L'app chiede la prima pagina per sapere quante sono, poi le altre insieme (`allPages` in `src/api/backend.js`). Sono comunque due giri di attesa prima di vedere le carte.
+- **Ogni chiamata al backend sono due richieste.** Il browser manda prima un controllo CORS (`OPTIONS`) e poi la richiesta vera, perché app e backend sono su porte diverse e la richiesta ha il token. Con il 4G lento simulato, ogni richiesta in più costa.
+- **Le immagini delle carte sono grandi.** Le cornici sono 750 × 1050 px e pesano da 237 a 401 KB, anche quando la carta è piccola. Il frontend non può chiedere una misura più piccola. Prova fatta: comprimere le cornici ha dato solo +4 punti al Dettaglio carta e +1 a Crea mazzo, quindi su mobile non sono la causa principale. Su Collezione desktop invece Lighthouse stima circa 1,4 s di LCP in meno con immagini della misura giusta.
+
+**Cosa servirebbe per arrivare a 90** (da decidere col team): una chiamata per una carta sola, la collezione in una sola risposta (o pagine più grandi), le cornici anche in una misura piccola per le griglie, e app e backend sullo stesso indirizzo quando il gioco andrà online (così sparisce il controllo CORS).
 
 ## 12. Screenshot
 
