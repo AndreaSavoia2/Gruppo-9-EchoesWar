@@ -1,30 +1,30 @@
-// api.js: contiene solo la chiamata al backend (nessun codice che tocca la pagina)
+// Backend calls only: no DOM code here.
 
-// indirizzo dell'endpoint pubblico del catalogo (non serve il login)
+// Public endpoint: no login required.
 const CATALOG_URL = 'http://localhost:8080/api/v1/public/catalogs';
 
-// il backend accetta al massimo 10 carte per pagina
+// Backend maximum: a larger pageSize returns 400.
 const PAGE_SIZE = 10;
 
 /**
- * Una carta come arriva dal backend.
- * I campi dell'effetto sono vuoti se la carta non ha un effetto.
+ * A card as returned by the backend.
+ * Effect fields are empty when the card has no effect.
  * @typedef {Object} Card
  * @property {number} id
  * @property {string} code
- * @property {string} nameIt - nome in italiano
- * @property {string} nameEn - nome in inglese
+ * @property {string} nameIt - Italian name
+ * @property {string} nameEn - English name
  * @property {string} descriptionIt
  * @property {string} descriptionEn
  * @property {number} attack
  * @property {number} defense
  * @property {number} cost
- * @property {string} illustrationUrl - illustrazione (strato 1)
- * @property {string} frameUrl - cornice della rarità (strato 2)
- * @property {string} frameMaskUrl - maschera per lo strato colore (strato 3)
+ * @property {string} illustrationUrl - artwork (layer 1)
+ * @property {string} frameUrl - rarity frame (layer 2)
+ * @property {string} frameMaskUrl - mask for the color layer (layer 3)
  * @property {number} echoesId
  * @property {string} echoesCode
- * @property {string} echoesColor - colore dell'Eco
+ * @property {string} echoesColor - color of the Echo
  * @property {string} echoesNameIt
  * @property {string} echoesNameEn
  * @property {string} echoesIconDeskUrl
@@ -47,24 +47,23 @@ const PAGE_SIZE = 10;
  */
 
 /**
- * Una pagina del catalogo (il campo "data" della risposta del backend).
+ * One catalog page (the "data" field of the backend response).
  * @typedef {Object} CatalogPage
- * @property {Card[]} content - le carte di questa pagina
- * @property {number} totalPages - quante pagine ci sono in tutto
- * @property {number} totalElements - quante carte ci sono in tutto
- * @property {number} currentPage - numero della pagina (parte da 0)
+ * @property {Card[]} content - cards on this page
+ * @property {number} totalPages - total number of pages
+ * @property {number} totalElements - total number of cards
+ * @property {number} currentPage - page number (0-based)
  */
 
 /**
- * Scarica UNA pagina del catalogo e controlla che la risposta sia valida.
- * @param {number} pageNumber - numero della pagina da scaricare (parte da 0)
- * @returns {Promise<CatalogPage>} la pagina scaricata
- * @throws {Error} se la rete non funziona o la risposta non è valida
+ * Fetches a single catalog page and validates the response.
+ * @param {number} pageNumber - page to fetch (0-based)
+ * @returns {Promise<CatalogPage>} the fetched page
+ * @throws {Error} if the network fails, the HTTP status is not 2xx or the response is invalid
  */
 async function fetchPage(pageNumber) {
-  // sortBy serve al backend per dividere le carte in pagine sempre nello stesso ordine
-  // (senza ripeterle né saltarle): vale qualsiasi campo fisso, anche nella pagina EN.
-  // L'ordine alfabetico nella lingua della pagina lo fa cards.js (sortByName)
+  // sortBy only keeps pagination stable (no repeated or skipped cards), even on EN pages:
+  // the per-language alphabetical order is applied by sortByName() in cards.js.
   const url =
     CATALOG_URL +
     '?pageNumber=' + pageNumber +
@@ -76,11 +75,10 @@ async function fetchPage(pageNumber) {
   try {
     response = await fetch(url);
   } catch (error) {
-    // fetch fallisce solo se non riesce a raggiungere il server (rete, backend spento, CORS)
+    // fetch rejects only when the request itself fails (network, backend down, CORS)
     throw new Error('Impossibile contattare il server delle carte.');
   }
 
-  // response.ok è false se lo stato HTTP non è 2xx (per esempio 404 o 500)
   if (!response.ok) {
     throw new Error('Il server ha risposto con errore ' + response.status + '.');
   }
@@ -92,7 +90,6 @@ async function fetchPage(pageNumber) {
     throw new Error('La risposta del server non è un JSON valido.');
   }
 
-  // controlliamo che i dati che ci servono ci siano davvero
   const data = json.data;
   if (!data || !Array.isArray(data.content) || typeof data.totalPages !== 'number') {
     throw new Error('La risposta del server non ha il formato atteso.');
@@ -102,24 +99,19 @@ async function fetchPage(pageNumber) {
 }
 
 /**
- * Scarica tutte le carte del catalogo. Il backend ne manda al massimo 10 per volta (con un
- * pageSize più grande risponde 400), quindi servono più chiamate: la prima pagina dice quante
- * pagine ci sono in tutto, poi le altre si chiedono TUTTE INSIEME (Promise.all) invece che una
- * dopo l'altra: si aspetta il tempo di una risposta sola invece della somma di tutte.
- * @returns {Promise<Card[]>} l'elenco di tutte le carte, nell'ordine delle pagine
- * @throws {Error} se una qualsiasi richiesta fallisce o la risposta non è valida
+ * Fetches every card in the catalog: the first page gives the page count,
+ * then the remaining pages are requested in parallel.
+ * @returns {Promise<Card[]>} all cards, in page order
+ * @throws {Error} if any request fails or returns an invalid response
  */
 export async function fetchAllCards() {
   const firstPage = await fetchPage(0);
 
-  // numeri delle pagine rimanenti: da 1 a totalPages - 1
   const pageNumbers = [];
   for (let pageNumber = 1; pageNumber < firstPage.totalPages; pageNumber++) {
     pageNumbers.push(pageNumber);
   }
 
-  // Promise.all aspetta tutte le pagine e le restituisce nello stesso ordine in cui le abbiamo
-  // chieste (anche se arrivano in ordine diverso); se una fallisce, fallisce tutto (va in catch)
   const otherPages = await Promise.all(pageNumbers.map((pageNumber) => fetchPage(pageNumber)));
 
   return [firstPage, ...otherPages].flatMap((page) => page.content);
