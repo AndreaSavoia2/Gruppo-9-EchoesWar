@@ -4,7 +4,7 @@
 const CATALOG_URL = 'http://localhost:8080/api/v1/public/catalogs';
 
 // Backend maximum: a larger pageSize returns 400.
-const PAGE_SIZE = 10;
+const PAGE_SIZE = 50;
 
 /**
  * A card as returned by the backend.
