@@ -1,10 +1,4 @@
-// =============================================================
-// Dettaglio di una carta (dialog#card-detail, riempito da _js/card-detail.js)
-// Dentro: bottone "Chiudi", la carta grande e un pannello con tutti i dati in testo.
-// Mobile: tutto in colonna (bottone, carta, pannello) e il dialog scorre.
-// Da tablet: carta a sinistra e pannello a destra.
-// Il dialog si apre con showModal(): sfondo scuro (::backdrop), Esc e focus li gestisce il browser.
-// =============================================================
+// Card detail view (dialog#card-detail, filled by card-detail.js).
 
 @use "sass:color";
 @use "../../../shared/styles/colors" as c;
@@ -13,20 +7,19 @@
 @use "../../../shared/styles/typography-vars" as t;
 @use "cards";
 
-$close-size: s.$touch-target-mobile; // 44px: area cliccabile minima
-$close-bar-length: 1.25rem; // 20px: lunghezza dei due trattini della "x"
-$card-max-width: 26rem; // 416px
-// Carta alta al massimo quanto lo schermo (meno i margini): il rapporto è 5:7 (750 x 1050)
+$close-size: s.$touch-target-mobile;
+$close-bar-length: 1.25rem;
+$card-max-width: 26rem;
+// Derived from the screen height, so the whole card stays visible.
 $card-width-by-height: calc((100dvh - 7rem) * 5 / 7);
 
-// La pagina dietro non scorre mentre il dialog è aperto
+// showModal() doesn't stop the page behind from scrolling.
 body:has(dialog#card-detail[open]) {
   overflow: hidden;
 }
 
 main > dialog#card-detail {
-  // il reset azzera i margini: senza "auto" il dialog resterebbe in alto a sinistra invece che al centro
-  margin: auto;
+  margin: auto; // the reset removes the default centering
   width: calc(100% - #{2 * s.$space-2xs});
   max-width: $card-max-width + 2 * s.$space-md + 2rem;
   max-height: calc(100dvh - #{2 * s.$space-2xs});
@@ -37,7 +30,7 @@ main > dialog#card-detail {
   background-color: c.$color-bg-primary;
   color: c.$color-text-primary;
 
-  // il display va dato solo da aperto: con display sempre attivo il dialog chiuso resterebbe visibile
+  // Set display only when open, or the closed dialog would be visible.
   &[open] {
     @include s.stack(md);
     display: grid;
@@ -47,7 +40,7 @@ main > dialog#card-detail {
     background-color: color.change(c.$color-text-primary, $alpha: 0.7);
   }
 
-  // Bottone "Chiudi": cerchio con una "x" disegnata con due trattini (il testo è visually-hidden)
+  // Close button, with an "x" drawn by the pseudo-elements.
   > button {
     position: sticky;
     top: 0;
@@ -78,7 +71,6 @@ main > dialog#card-detail {
     }
   }
 
-  // Carta grande: il contenitore dà la larghezza, la carta prende il font-size dalla sua larghezza
   > div {
     container-type: inline-size;
     width: min(100%, #{$card-max-width});
@@ -90,7 +82,6 @@ main > dialog#card-detail {
     }
   }
 
-  // Pannello con i dati
   > article {
     @include s.stack(sm);
 
@@ -118,13 +109,12 @@ main > dialog#card-detail {
       margin: 0;
     }
 
-    // descrizione delle carte senza effetto: corsivo, come sulla carta
+    // Italic, as on the card
     > p.description {
       font-style: italic;
     }
   }
 
-  // Da tablet: carta a sinistra, pannello a destra, bottone in alto a destra
   @media (min-width: bp.$bp-tablet) {
     max-width: 60rem;
 
@@ -143,7 +133,7 @@ main > dialog#card-detail {
       width: min(#{$card-max-width}, #{$card-width-by-height});
     }
 
-    // il titolo non passa sotto il bottone
+    // Keeps the title clear of the close button.
     > article > h2 {
       padding-right: $close-size;
     }

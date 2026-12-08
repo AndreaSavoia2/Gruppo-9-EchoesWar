@@ -1,11 +1,4 @@
-// =============================================================
-// Pagina Echi e Scuole (/echi-e-scuole/ e /en/echoes-and-schools/)
-// Si usano gli id delle sezioni e delle schede, che esistono solo
-// in questa pagina:
-//   #echoes (#dominion, #knowledge, #deception, #oblivion)
-//   #schools (#warriors, #mages, #rogues)
-// Riquadri, titoli, indice e link utili sono in _page-sections.scss.
-// =============================================================
+// Echoes and Schools page. Targets section and card ids that exist only here.
 
 @use "sass:color";
 @use "../../../shared/styles/colors" as c;
@@ -15,11 +8,10 @@
 @use "../../../shared/styles/buttons" as b;
 @use "page-sections";
 
-// Cerchio dell'icona (dal Figma: 128px). Le Scuole usano l'oro, gli Echi il loro colore
-$badge-size: 8rem; // 128px
+$badge-size: 8rem;
 $badge-center: color.mix(c.$color-bg-decorative, c.$color-bg-primary, 60%);
 
-// Colore di ogni Eco (da _colors.scss): il nome resta sempre scritto nella scheda
+// Keys are card ids. Order matters: _home.scss assigns these colors by position.
 $echo-colors: (
   dominion: c.$color-dominion,
   knowledge: c.$color-wisdom,
@@ -27,9 +19,7 @@ $echo-colors: (
   oblivion: c.$color-oblivion
 );
 
-// Cerchio dell'icona: anello dorato, a cavallo del bordo superiore della scheda
-// (sporge di metà della sua misura). Il padding lo decide chi lo usa.
-// Usato qui e nelle schede degli Echi della Home
+// Icon circle overlapping the card's top edge; the caller sets the padding.
 @mixin badge($size) {
   width: $size;
   height: auto;
@@ -39,10 +29,7 @@ $echo-colors: (
   background: radial-gradient(circle at 50% 40%, $badge-center, c.$color-bg-decorative);
 }
 
-// Scheda con il cerchio dell'icona che sporge sopra (dal Figma): bordo di 2px sui lati
-// e sotto, niente bordo in alto (lì c'è il cerchio), sfumatura dal trasparente all'oro chiaro.
-// $size è la misura del cerchio: la scheda scende di metà, per lasciargli spazio.
-// Usato qui e nelle schede degli Echi della Home (insieme a %info-card)
+// Card under a badge: no top border, and a top margin that makes room for the circle.
 @mixin badge-card($size) {
   margin-top: $size * 0.5;
   padding-top: 0;
@@ -51,8 +38,6 @@ $echo-colors: (
   background-image: linear-gradient(to bottom, transparent, b.$button-light);
 }
 
-// Sfondo del cerchio nel colore pieno dell'Eco (come nel Figma): il colore della
-// variabile al centro, un tono più scuro sul bordo per dare profondità
 @mixin badge-color($color) {
   background: radial-gradient(
     circle at 50% 40%,
@@ -62,21 +47,16 @@ $echo-colors: (
   );
 }
 
-// "In battaglia": stella davanti a ogni frase (file in public/images/decorations)
-// e ornamento del titoletto (le stesse linee e gli stessi rombi dei titoli,
-// in _page-sections.scss)
-$star-size: 1.25rem; // 20px
+$star-size: 1.25rem;
 $icon-star: url("/images/decorations/decoration-star.webp");
 $ornament-height: page-sections.$ornament-height;
 $ornament-line: page-sections.$ornament-line;
 
 // ---------------------------------------------------------------
-// Indice: due gruppi (Echi e Scuole), affiancati su desktop.
-// Solo per l'indice che ha il gruppo #index-echoes: gli altri indici (Regolamento) sono
-// elenchi singoli e si dispongono da soli in _page-sections.scss
+// Page index: two lists, side by side on desktop
 // ---------------------------------------------------------------
 main > .page-index:has(> #index-echoes) {
-  // Etichetta del gruppo
+  // List label
   > p {
     margin-top: s.$space-xs;
     color: c.$color-text-secondary;
@@ -89,7 +69,6 @@ main > .page-index:has(> #index-echoes) {
     grid-template-columns: repeat(2, 1fr);
     column-gap: s.$space-lg;
 
-    // Il titolo occupa tutta la riga; sotto, etichetta (riga 2) ed elenco (riga 3)
     > h2 {
       grid-column: 1 / -1;
     }
@@ -116,7 +95,7 @@ main > .page-index:has(> #index-echoes) {
 }
 
 // ---------------------------------------------------------------
-// Sezione Echi: sottotitolo centrato e schede 2×2 da tablet in su
+// Echoes section
 // ---------------------------------------------------------------
 #echoes {
   > h2 + p {
@@ -128,7 +107,6 @@ main > .page-index:has(> #index-echoes) {
     grid-template-columns: repeat(2, 1fr);
     @include s.grid-gap;
 
-    // Titolo e testi introduttivi occupano tutta la riga
     > :not(article) {
       grid-column: 1 / -1;
     }
@@ -136,7 +114,7 @@ main > .page-index:has(> #index-echoes) {
 }
 
 // ---------------------------------------------------------------
-// Sezione Scuole: schede su 3 colonne da desktop
+// Schools section
 // ---------------------------------------------------------------
 #schools {
   @media (min-width: bp.$bp-desktop) {
@@ -151,7 +129,7 @@ main > .page-index:has(> #index-echoes) {
 }
 
 // ---------------------------------------------------------------
-// Scheda (Eco o Scuola): icona, titolo, testi
+// Echo and School cards
 // ---------------------------------------------------------------
 #echoes > article,
 #schools > article {
@@ -159,21 +137,18 @@ main > .page-index:has(> #index-echoes) {
   @include s.stack(sm);
   @include badge-card($badge-size);
 
-  // Icona dentro un cerchio con anello dorato, a cavallo del bordo superiore
   > img {
     @include badge($badge-size);
     align-self: center;
     padding: s.$space-md;
   }
 
-  // Titolo in Cinzel nero (come nel Figma), testo breve centrato
   > h3 {
     font-weight: t.$font-weight-black;
     text-align: center;
   }
 }
 
-// Scuole: testi brevi, centrati sotto il titolo e bordo dorato
 #schools > article {
   border-color: c.$color-border;
 
@@ -183,17 +158,15 @@ main > .page-index:has(> #index-echoes) {
 }
 
 // ---------------------------------------------------------------
-// Echi: colore dell'Eco su bordo e cerchio, frase breve e "In battaglia"
+// Echo card details
 // ---------------------------------------------------------------
 #echoes > article {
-  // Frase breve sotto il titolo
   > h3 + p {
     font-size: t.$font-size-subtitle-mobile;
     text-align: center;
   }
 
-  // "In battaglia": titoletto in Cinzel con una linea dorata e i rombi ai lati
-  // (stesso ornamento dei titoli h2)
+  // "In battle" subtitle, with an ornament on both sides
   > p:has(+ ul) {
     @include s.inline-gap;
     display: flex;
@@ -203,7 +176,6 @@ main > .page-index:has(> #index-echoes) {
     font-family: t.$font-title;
     font-size: t.$font-size-subtitle-mobile;
 
-    // Linea che si allunga, con i rombi dalla parte del testo
     &::before,
     &::after {
       content: "";
@@ -214,13 +186,12 @@ main > .page-index:has(> #index-echoes) {
         $ornament-line left center / calc(100% - 1.25rem) 1px no-repeat;
     }
 
-    // Il lato destro è lo specchio del sinistro
+    // Mirrors the left side
     &::after {
       transform: scaleX(-1);
     }
   }
 
-  // Frasi: una per riga, separate da una linea dorata sottile
   > ul {
     padding: 0;
     list-style: none;
@@ -237,22 +208,19 @@ main > .page-index:has(> #index-echoes) {
       border-bottom: 0;
     }
 
-    // Stella decorativa davanti alla frase
     &::before {
       content: "";
       flex-shrink: 0;
       width: $star-size;
       height: $star-size;
-      // allineata alla prima riga di testo (interlinea 24px)
-      margin-top: 0.125rem; // 2px
+      margin-top: 0.125rem; // aligns the star with the first text line
       background: $icon-star center / contain no-repeat;
     }
   }
 }
 
-// Bordo e cerchio nel colore dell'Eco
 @each $id, $color in $echo-colors {
-  // "#echoes >" serve per battere in specificità le regole generali delle schede
+  // "#echoes >" outweighs the generic card rules.
   #echoes > ##{$id} {
     border-color: $color;
 

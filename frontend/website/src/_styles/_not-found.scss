@@ -1,10 +1,4 @@
-// =============================================================
-// Pagina 404 (404.html e en/404.html)
-// Dal Figma (mobile 2075:2921, desktop 2098:2518): sfondo crema pieno, grande "404" in Cinzel
-// marrone, titolo, frase e bottone dorato "Torna alla home", tutto centrato.
-// Si riconosce dalla classe "not-found" su <main>. Il frame mobile del Figma è a metà scala
-// (402px = 201px): 404 da 120px, titolo da 28px, testo da 16px.
-// =============================================================
+// 404 pages (main.not-found).
 
 @use "../../../shared/styles/colors" as c;
 @use "../../../shared/styles/spacing" as s;
@@ -13,22 +7,19 @@
 @use "../../../shared/styles/buttons" as b;
 @use "page-layout" as l;
 
-$number-size-mobile: 7.5rem; // 120px
-$number-size-desktop: 10rem; // 160px
-$text-width: 35rem; // 560px
+$number-size-mobile: 7.5rem;
+$number-size-desktop: 10rem;
+$text-width: 35rem;
 
 main.not-found {
-  // Sfondo crema pieno e niente spirali ai lati (come le pagine legali)
   @include l.plain-page;
 
-  // Contenuto centrato nello schermo, sopra il footer
   align-items: center;
   justify-content: center;
   min-height: 70vh;
   padding: s.$space-xl s.$space-sm;
   text-align: center;
 
-  // Titolo: "404" enorme su una riga, poi "Pagina non trovata"
   > h1 {
     font-size: t.$font-size-h2;
 
@@ -49,7 +40,6 @@ main.not-found {
     }
   }
 
-  // Frase: marrone, come il sottotitolo delle altre pagine
   > p {
     max-width: $text-width;
     margin: 0;

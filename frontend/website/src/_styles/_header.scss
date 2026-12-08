@@ -1,8 +1,5 @@
-// =============================================================
-// Header del sito (navbar) – partial header-it.html / header-en.html
-// =============================================================
+// Site header (header-it.html / header-en.html)
 
-// Moduli condivisi, importati con namespace
 @use "sass:color";
 @use "../../../shared/styles/colors" as c;
 @use "../../../shared/styles/spacing" as s;
@@ -10,39 +7,30 @@
 @use "../../../shared/styles/typography-vars" as t;
 @use "../../../shared/styles/buttons" as b;
 
-// Dimensioni del logo (da verificare sul Figma: qui solo l'altezza,
-// la larghezza si calcola da sola con width: auto)
-$logo-height-mobile: 2.5rem; // 40px
-$logo-height-desktop: 5rem; // 48px
-$wordmark-height-mobile: 2rem; // 20px
-$wordmark-height-desktop: 3rem; // 24px
+$logo-height-mobile: 2.5rem;
+$logo-height-desktop: 5rem;
+$wordmark-height-mobile: 2rem;
+$wordmark-height-desktop: 3rem;
 
-// Sfondo e bordo della navbar: crema semitrasparente (se sotto passa
-// qualcosa, per esempio con la barra fissa, si intravede) e linea dorata
-// sottile come i riquadri della pagina, con la stessa ombra calda.
 $header-bg: color.change(c.$color-bg-secondary, $alpha: 0.92);
 $header-blur: 8px;
 $header-shadow:
   0 1px 0 c.$color-border,
   0 4px 12px color.change(c.$color-text-secondary, $alpha: 0.18);
 
-// Spazio interno a sinistra e a destra: stessi valori di s.page-container,
-// ma senza larghezza massima, così l'header resta largo quanto lo schermo.
-// 20px / 32px / 48px
+// Not s.page-container: the header must span the full screen, with no max width.
 @mixin side-padding {
-  padding-inline: s.$space-xs; // 12px
+  padding-inline: s.$space-xs;
 
   @media (min-width: bp.$bp-tablet) {
-    padding-inline: s.$space-lg; // 32px
+    padding-inline: s.$space-lg;
   }
 
   @media (min-width: bp.$bp-desktop) {
-    padding-inline: s.$space-xl; // 48px
+    padding-inline: s.$space-xl;
   }
 }
 
-// Stile comune ai bottoni-icona (lingua, profilo, hamburger):
-// area cliccabile grande e icona centrata
 %icon-button {
   @include s.touch-target;
   display: inline-flex;
@@ -50,49 +38,46 @@ $header-shadow:
   justify-content: center;
 }
 
-// "body > header": solo l'header del sito, figlio diretto di <body>.
-// Così non tocca altri <header> dentro la pagina
+// Direct child of <body>, to leave the other <header> elements alone.
 body > header {
-  @include side-padding; // stacca dai bordi il primo e l'ultimo elemento
-  position: relative; // riferimento per il menu mobile aperto
-  z-index: 10; // il menu aperto sta sopra all'intestazione della pagina
-  display: flex; // elementi in riga
-  align-items: center; // centrati in verticale
-  min-height: 4rem; // 64px su mobile
+  @include side-padding;
+  position: relative; // anchors the open mobile menu
+  z-index: 10; // keeps the open menu above the page header
+  display: flex;
+  align-items: center;
+  min-height: 4rem;
   background-color: $header-bg;
   backdrop-filter: blur($header-blur);
   box-shadow: $header-shadow;
 
-  // ---------- Logo: il primo link dell'header ----------
+  // ---------- Logo ----------
   > a:first-child {
     @include s.inline-gap;
     display: flex;
     align-items: center;
-    margin-right: auto; // spinge tutto il resto a destra
+    margin-right: auto; // pushes everything else to the right
 
-    // emblema: prima immagine del link
     img:first-child {
       height: $logo-height-mobile;
-      width: auto; // mantiene le proporzioni del file  
+      width: auto;
     }
 
-    // scritta: ultima immagine del link
     img:last-child {
       height: $wordmark-height-mobile;
       width: auto;
     }
   }
 
-  // ---------- Lingua: l'unico link con hreflang ----------
+  // ---------- Language link ----------
   > a[hreflang] {
     @extend %icon-button;
   }
 
-  // ---------- Profilo: il link che porta al login della game-app ----------
-  // (si riconosce dall'indirizzo, uguale in IT ed EN: non dipende dall'ordine nell'HTML)
+  // ---------- Profile link ----------
+  // Matched by URL: same in IT and EN, and independent of the HTML order.
   > a[href*="/login"] {
     @extend %icon-button;
-    color: c.$color-text-primary; // colore dell'icona (currentColor)
+    color: c.$color-text-primary;
 
     &:hover {
       color: c.$color-text-secondary;
@@ -103,19 +88,16 @@ body > header {
     order: 1;
   }
 
-  // ---------- Bottone hamburger ----------
+  // ---------- Hamburger button ----------
   nav > button {
     @extend %icon-button;
-    // tolgo l'aspetto predefinito del bottone
     padding: 0;
     border: 0;
     background: none;
-    // colore dell'icona (currentColor): sempre quello scuro, da chiuso e da aperto. Niente colore
-    // diverso all'hover: sul touch l'hover resta "appiccicato" dopo il tocco e cambierebbe il colore
+    // No hover color: on touch screens hover sticks after a tap.
     color: c.$color-text-primary;
     cursor: pointer;
 
-    // Le tre righe dell'icona (dal basso: line 1, 2, 3) ruotano attorno al proprio centro
     svg line {
       transform-box: fill-box;
       transform-origin: center;
@@ -127,8 +109,7 @@ body > header {
       }
     }
 
-    // Menu aperto: le tre righe diventano una "x", così si capisce che lo stesso bottone chiude.
-    // La riga di mezzo sparisce; la prima e la terza (a 5,5px dal centro) si incrociano ruotando.
+    // Open menu: the outer lines cross into an "x" and the middle one disappears.
     &[aria-expanded="true"] svg line:nth-child(1) {
       transform: translateY(5.5px) rotate(45deg);
     }
@@ -142,22 +123,18 @@ body > header {
     }
   }
 
-  // ---------- Lista dei link ----------
-  // Mobile: pannello sotto la navbar, nascosto finché il menu è chiuso
+  // ---------- Link list (mobile: dropdown panel) ----------
   nav > ul {
-    @include side-padding; // link allineati al logo
-    // link in colonna (display: flex lo dà la regola del menu aperto, più sotto), senza spazio
-    // in mezzo: le voci sono separate da una linea
-    flex-direction: column;
-    display: none; // chiuso
+    @include side-padding; // aligns the links with the logo
+    flex-direction: column; // display: flex comes from the open state below
+    display: none;
     position: absolute;
-    top: 100%; // subito sotto la navbar
+    top: 100%;
     left: 0;
     right: 0;
     margin: 0;
     padding-block: s.$space-2xs;
     list-style: none;
-    // pannello come i riquadri: bordo dorato, angoli in basso arrotondati
     border: 1px solid c.$color-border;
     border-top: 0;
     border-radius: 0 0 s.$radius-lg s.$radius-lg;
@@ -165,18 +142,15 @@ body > header {
     box-shadow: $header-shadow;
   }
 
-  // Linea dorata tra una voce e l'altra (solo nel menu mobile)
   nav > ul > li + li {
     border-top: 1px solid c.$color-border;
   }
 
-  // Menu aperto: il JS mette aria-expanded="true" sul bottone,
-  // la lista è l'elemento subito dopo il bottone (selettore +)
+  // Open state: main.js sets aria-expanded on the button.
   nav > button[aria-expanded="true"] + ul {
     display: flex;
   }
 
-  // Voci del menu: Cinzel, come i titoli
   nav a {
     position: relative;
     display: flex;
@@ -191,8 +165,7 @@ body > header {
       color: c.$color-text-secondary;
     }
 
-    // Pagina attiva (aria-current aggiunto dal JS comune): colore e due
-    // rombi dorati sotto la voce, così non è solo questione di colore
+    // Current page: diamonds as well as color, so it doesn't rely on color alone.
     &[aria-current="page"] {
       color: c.$color-text-secondary;
 
@@ -201,9 +174,8 @@ body > header {
         position: absolute;
         bottom: s.$space-3xs;
         left: 0;
-        width: 1rem; // 16px
-        height: 0.5rem; // 8px
-        // rombi: la stessa icona del bottone oro e degli ornamenti dei titoli (shared/styles/_buttons.scss)
+        width: 1rem;
+        height: 0.5rem;
         background: b.$icon-diamonds center / contain no-repeat;
       }
     }
@@ -213,13 +185,11 @@ body > header {
   // Desktop
   // =============================================================
   @media (min-width: bp.$bp-desktop) {
-    min-height: 5rem; // 80px, come nel Figma
+    min-height: 5rem;
 
-    // Il menu torna al suo posto, dopo il logo,
-    // e si stacca dalle icone di lingua e profilo
     > nav {
       order: 0;
-      margin-right: s.$space-lg; // 32px
+      margin-right: s.$space-lg;
     }
 
     > a:first-child {
@@ -232,17 +202,15 @@ body > header {
       }
     }
 
-    // L'hamburger non serve: i link sono sempre visibili
     nav > button {
       display: none;
     }
 
-    // Lista in riga, dentro la navbar (non più pannello)
     nav > ul {
       display: flex;
       flex-direction: row;
       align-items: center;
-      gap: s.$space-lg; // 32px tra i link
+      gap: s.$space-lg;
       position: static;
       padding: 0;
       border: 0;
@@ -255,13 +223,11 @@ body > header {
       border-top: 0;
     }
 
-    // Rombi al centro della voce attiva
     nav a[aria-current="page"]::after {
       left: 50%;
       transform: translateX(-50%);
     }
 
-    // Al passaggio del mouse o con la tastiera compare una linea dorata
     nav a::before {
       content: "";
       position: absolute;
@@ -274,23 +240,20 @@ body > header {
       transition: transform 0.2s ease;
     }
 
-    // La pagina attiva ha già i suoi rombi e il suo colore: hover e focus non devono
-    // sovrapporsi (la linea passerebbe sui rombi e le altre voci sembrerebbero "attive")
+    // Not on the current page: the line would cross its diamonds.
     nav a:not([aria-current="page"]):hover::before,
     nav a:not([aria-current="page"]):focus-visible::before {
       transform: scaleX(1);
     }
 
-    // Sulle altre voci l'hover mostra solo la linea dorata: il testo resta scuro,
-    // così il marrone indica sempre e solo la pagina in cui siamo
+    // Keep the text dark on hover, so brown only marks the current page.
     nav a:not([aria-current="page"]):hover {
       color: c.$color-text-primary;
     }
   }
 }
-// ---------- Link "Salta al contenuto" ----------
-// Primo link della pagina: resta fuori dallo schermo e compare solo
-// quando si naviga con la tastiera (Tab)
+// ---------- Skip link ----------
+// Off screen until focused with the keyboard.
 body > a[href="#content"] {
   position: absolute;
   top: 0;

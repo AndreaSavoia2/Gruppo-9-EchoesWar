@@ -1,11 +1,4 @@
-// =============================================================
-// Pagine legali: Termini e condizioni, Privacy, Cookie (IT ed EN)
-// Pagine "serie": dal Figma di Termini e condizioni, senza decorazioni
-// fantasy. Sfondo crema pieno (niente gradiente, spirali né riquadri),
-// testo in una colonna stretta, titoli con una linea dorata corta sotto.
-// Si riconoscono dalla classe "legal" su <main>; l'intestazione con foto,
-// breadcrumb e titolo è quella comune (_page-header.scss).
-// =============================================================
+// Legal pages (main.legal): flat background, no panels, narrow text column.
 
 @use "../../../shared/styles/colors" as c;
 @use "../../../shared/styles/spacing" as s;
@@ -15,11 +8,9 @@
 @use "page-sections";
 
 main.legal {
-  // Sfondo crema pieno e niente spirali ai lati
   @include l.plain-page;
 
-  // ---------- Intestazione ----------
-  // Tutto a sinistra, nella stessa colonna di testo dei capitoli (come nel Figma)
+  // ---------- Header ----------
   > header {
     > * {
       max-width: l.$text-width;
@@ -31,9 +22,7 @@ main.legal {
     }
   }
 
-  // Il primo paragrafo, se ne seguono altri, è il sottotitolo
-  // (Privacy e Cookie, in IT ed EN): Inter medio marrone, come nel Figma.
-  // Nei Termini (IT ed EN) c'è solo la data, quindi resta testo normale.
+  // A first paragraph followed by another is a subtitle; a lone date stays plain text.
   > header > h1 + p:has(+ p) {
     color: c.$color-text-secondary;
     font-size: t.$font-size-subtitle-mobile;
@@ -44,8 +33,7 @@ main.legal {
     }
   }
 
-  // ---------- Capitoli ----------
-  // Niente riquadro: testo direttamente sullo sfondo, in una colonna stretta
+  // ---------- Chapters ----------
   > section {
     @include l.content-width(l.$text-width);
     @include s.stack(sm);
@@ -55,7 +43,6 @@ main.legal {
     background: none;
     box-shadow: none;
 
-    // Titolo a sinistra, nel colore del testo, con la linea dorata corta sotto
     > h2 {
       color: c.$color-text-primary;
       text-align: left;
@@ -66,13 +53,11 @@ main.legal {
       }
     }
 
-    // Paragrafi a tutta la colonna
     > p {
       max-width: none;
       margin-inline: 0;
     }
 
-    // Link (es. indirizzi e-mail): marrone, sottolineato e in semigrassetto
     a {
       color: c.$color-text-secondary;
       font-weight: t.$font-weight-semibold;

@@ -1,27 +1,15 @@
-// =============================================================
-// Layout delle pagine interne: mixin usati dagli altri partial.
-// Non genera CSS da solo.
-//
-// Perché non si usa s.page-container: quel mixin limita la larghezza
-// e centra l'elemento, quindi uno sfondo non arriverebbe ai bordi dello
-// schermo. Qui lo sfondo resta a tutta larghezza e sono i margini
-// laterali (padding) a tenere il contenuto dentro i 1200px.
-// =============================================================
+// Shared layout variables and mixins (emits no CSS).
+// Not s.page-container: it caps and centers the element, so backgrounds couldn't reach the screen edges.
 
 @use "../../../shared/styles/colors" as c;
 @use "../../../shared/styles/spacing" as s;
 @use "../../../shared/styles/breakpoints" as bp;
 
-// Larghezza della colonna centrale delle pagine interne (indice, capitoli,
-// testo dell'intestazione, link utili)
-$column-width: 62rem; // 992px
+$column-width: 62rem;
 
-// Larghezza del testo dentro ai riquadri: righe di circa 90 caratteri,
-// con il blocco centrato nel riquadro
-$text-width: 44rem; // 704px
+$text-width: 44rem;
 
-// Pagina semplice (pagine legali e 404): sfondo crema pieno, senza il gradiente
-// e senza le spirali ai lati (che sono ::before e ::after del <main>)
+// For legal and 404 pages: flat background, without the <main> side spirals (::before, ::after).
 @mixin plain-page {
   background: c.$color-bg-primary;
 
@@ -31,9 +19,7 @@ $text-width: 44rem; // 704px
   }
 }
 
-// Margini laterali di un blocco a tutta larghezza.
-// 20px / 32px / 48px, e oltre i 1200px di contenuto si allargano da soli
-// (a 1440px diventano 120px, come nel Figma).
+// Side padding for full-width blocks: grows to keep the content within its maximum width.
 @mixin side-space {
   padding-inline: max(1.25rem, calc((100% - #{s.$content-max-width}) / 2));
 
@@ -46,9 +32,7 @@ $text-width: 44rem; // 704px
   }
 }
 
-// Blocco centrato, largo al massimo $max (di base la larghezza del contenuto), che lascia i margini
-// laterali come side-space. Serve per i box dentro il <main> che non
-// hanno uno sfondo a tutta larghezza (es. l'indice della pagina).
+// Centered box with the same side margins as side-space, for blocks without a full-width background.
 @mixin content-width($max: s.$content-max-width) {
   width: min(calc(100% - 2.5rem), #{$max});
   margin-inline: auto;

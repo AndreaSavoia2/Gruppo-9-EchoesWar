@@ -1,9 +1,4 @@
-// =============================================================
-// Paginazione della pagina Carte (nav#pagination, gestita da _js/pagination.js)
-// Due bottoni tondi con una freccia ("<" e ">") e lo stato ("Pagina 2 di 5") in mezzo.
-// Il testo "Precedente" / "Successiva" resta nell'HTML (visually-hidden) per gli screen
-// reader. Il nav è nascosto (hidden) se c'è una sola pagina.
-// =============================================================
+// Cards page pagination (nav#pagination, driven by pagination.js).
 
 @use "../../../shared/styles/colors" as c;
 @use "../../../shared/styles/spacing" as s;
@@ -11,7 +6,7 @@
 @use "cards";
 
 $icon-chevron: url("/images/icons/icon-chevron-down.svg");
-$arrow-size: 1.5rem; // 24px
+$arrow-size: 1.5rem;
 
 main > section > nav#pagination:not([hidden]) {
   @include s.inline-gap;
@@ -20,13 +15,11 @@ main > section > nav#pagination:not([hidden]) {
   justify-content: center;
   margin-top: s.$space-md;
 
-  // Stato: "Pagina 2 di 5"
   > p {
     margin: 0;
     font-weight: t.$font-weight-medium;
   }
 
-  // Bottone tondo (almeno 44px: touch-target), con bordo e colori come i chip dei filtri
   > button {
     @include s.touch-target;
     display: inline-flex;
@@ -36,8 +29,7 @@ main > section > nav#pagination:not([hidden]) {
     aspect-ratio: 1;
     @include cards.round-button;
 
-    // Freccia: l'icona "freccia giù" girata di lato. Si usa come maschera e non come sfondo,
-    // così prende il colore del testo (currentColor) e cambia anche da disattivata
+    // A mask, not a background, so the arrow follows currentColor (also when disabled).
     &::before {
       content: "";
       width: $arrow-size;
@@ -47,12 +39,10 @@ main > section > nav#pagination:not([hidden]) {
       mask: $icon-chevron center / contain no-repeat;
     }
 
-    // Precedente: freccia a sinistra "<"
     &:first-of-type::before {
       transform: rotate(90deg);
     }
 
-    // Successiva: freccia a destra ">"
     &:last-of-type::before {
       transform: rotate(-90deg);
     }
@@ -61,7 +51,6 @@ main > section > nav#pagination:not([hidden]) {
       background-color: c.$color-bg-secondary;
     }
 
-    // Prima o ultima pagina: il bottone non serve e si vede più spento
     &:disabled {
       border-color: c.$color-disabled;
       color: c.$color-disabled;
