@@ -102,8 +102,10 @@ public class BackofficeService {
                 .orElseThrow(() -> new ResourceNotFoundException("School", "id", request.schoolId()));
         Tier tier = tierRepository.findById(request.tierId())
                 .orElseThrow(() -> new ResourceNotFoundException("Tier", "id", request.tierId()));
-        Effect effect = effectRepository.findById(request.effectId())
-                .orElseThrow(() -> new ResourceNotFoundException("Tier", "id", request.effectId()));
+        Effect effect = null;
+        if (request.effectId() != null)
+            effect = effectRepository.findById(request.effectId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Tier", "id", request.effectId()));
 
         Card card = Card.builder()
                 .code(generateCardCode(faction))
