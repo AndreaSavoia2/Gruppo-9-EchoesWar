@@ -1,0 +1,285 @@
+# README Echoes' War - game-app
+
+[Italiano](README.md) · **English**
+
+## Header
+
+| Field | Value |
+|---|---|
+| Part | game-app |
+| Author | Flavio Ricci, @just-flavio |
+| Repo / folder | `frontend/game-app` |
+| Last update | 8 December 2026 |
+| Status | in progress (screenshots and HTML JSDoc are missing, see sections 12 and 13) |
+
+---
+
+## 1. What it is
+
+- The game platform of Echoes' War: this is where the player logs in, plays matches, manages the collection and the decks, opens packs, trades cards and challenges friends.
+- It is for **registered players**. Only the access pages (log in, sign up, email confirmation, forgot password) are open to everybody.
+- Languages: **Italian** (default) and **English**. The language comes from the static website with `?lang=en`, or it can be chosen in Profile → Language, and it stays saved in the browser.
+
+## 2. Technologies
+
+| Technology | Version | Why |
+|---|---|---|
+| React | 19 | pages made of components, reused in many screens (card, top bar, modals) |
+| React Router | 8 | one address for every page, including the browser "back" button |
+| Vite | 8 | fast start in development and build for production |
+| Sass (SCSS) | 1.108 | styles with the variables of `frontend/shared` and the BEM convention |
+| oxlint | 1.90 | code check (`npm run lint`) |
+
+Choices that are not obvious from `package.json`:
+- **No library for graphics, animations or global state**: the animations (pack opening, battle) are plain CSS, the shared state uses React Context.
+- **No library for translations**: a small `t()` function with two text files (see section 8).
+- **Pages loaded only when they are opened** (`React.lazy`): the initial JS file goes from 525 KB to 245 KB.
+
+## 3. Getting started
+
+**Requirements:** Node.js 20.19 or newer (required by Vite 8), the backend started with Docker (see `backend/README.md` in the `backend` branch).
+
+**Installation:**
+
+```bash
+npm install
+```
+
+**Commands:**
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | starts the app in development on `http://localhost:5173` |
+| `npm run build` | creates the production version in the `dist/` folder |
+| `npm run preview` | opens the `dist/` version, to try it as it is in production (same port 5173) |
+| `npm run lint` | checks the code with oxlint |
+
+**Fixed port 5173:** the static website has the "Log in" / "Sign up" links to `http://localhost:5173/login?lang=...`, and the backend writes the same address in the emails (account confirmation, forgot password). If the port is busy Vite stops instead of changing it, so the links do not break (`strictPort` in `vite.config.js`).
+
+**Environment variables:** copy `.env.example`, rename it `.env` and fill it in. The `.env` file must never go on GitHub.
+
+| Variable | What it is for | Example |
+|---|---|---|
+| `VITE_API_URL` | backend address (it ends with `/api/v1`) | `http://localhost:8080/api/v1` |
+| `VITE_SITE_URL` | static website address, for the Terms and Privacy links in the sign up page | `http://localhost:3000/` |
+
+**Trying the connection with the other parts:**
+1. Backend started (Docker), with the app among the allowed origins: `CORS_ALLOWED_ORIGINS=http://localhost:5173` in the backend `.env`.
+2. Static website started (`npm run dev` in `frontend/website`, port 3000).
+3. Game-app started (`npm run dev` here, port 5173).
+4. From the website, click "Log in": the game-app login opens in the same language as the website.
+5. Sign up: the confirmation email can be read on Mailpit (`http://localhost:8025`) and its link goes back to the game-app (`/verify-email?token=...`).
+
+## 4. Folder structure
+
+```
+game-app/
+  index.html        the single page of the app (title, meta description, preconnect)
+  vite.config.js    fixed port 5173 and permission to read frontend/shared
+  .env.example      template of the environment variables
+  public/
+    icons/          icons of the app (menu, arrows, Echoes)
+    images/         backgrounds, pack, card back and deck pile (WebP)
+    robots.txt      what search engines can look at (section 10)
+    sitemap.xml     the public pages (section 10)
+  src/
+    api/            backend calls, one file per section (client.js = common base and token)
+    components/     reusable components, each with its own .scss
+      card/         the game card drawn in layers
+      collection/, decks/, friends/, match/, packs/, replay/, trades/   components of each section
+    context/        user data shared by the whole app
+    data/           fixed data (menu, rules, rarities, zones of the card frame)
+    hooks/          reusable hooks (connection, countdown, actions on requests)
+    i18n/           Italian and English texts and the t() function
+    pages/          one page per screen, each with its own .scss
+    styles/         main style, base, animations and app-only variables
+    utils/          helper functions (dates, language, password...)
+  docs/
+    api-status.md     what is connected to the backend and what is missing
+    login.md          how log in, sign up and the token work
+    project-map.md    what every part of the project and every file is for
+    translations.md   how the Italian / English texts work
+```
+
+## 5. Pages and routes
+
+The pages have **the same address in Italian and in English**: English is chosen with `?lang=en` (e.g. `/login?lang=en`) or by choosing the language in the Profile.
+
+**Public pages**
+
+| Page | URL | Indexed |
+|---|---|---|
+| Log in | `/login` | yes |
+| Sign up | `/register` | yes |
+| Email confirmation (also expired or already used link) | `/verify-email?token=...` | no |
+| Forgot password | `/forgot-password` | no |
+| New password | `/reset-password?token=...` | no |
+
+**Pages after log in** (none of them is indexed)
+
+| Page | URL |
+|---|---|
+| Home | `/` |
+| First log in (choice of the starter deck) | `/welcome` |
+| Play | `/play` |
+| Random match: deck choice | `/play/random` |
+| Opponent search | `/play/search/:id` |
+| Challenge a friend: friend choice | `/play/friend` |
+| Challenge a friend: deck choice | `/play/friend/:userId` |
+| Waiting for the friend's answer | `/challenge/:id` |
+| Match result | `/match/:id` |
+| Match details | `/match/:id/details` |
+| Animated battle | `/match/:id/battle` |
+| Replay | `/match/:id/replay` |
+| Collection | `/collection` |
+| Card detail | `/collection/card/:id` |
+| Packs | `/collection/packs` |
+| Decks | `/collection/decks` |
+| Create deck: choice of the Echoes | `/collection/decks/new` |
+| Create deck: choice of the cards | `/collection/decks/new/cards` |
+| Edit deck | `/collection/decks/:id` |
+| Trades | `/trades` |
+| New trade proposal | `/trades/new` |
+| Trade confirmation | `/trades/:id` |
+| Friends | `/friends` |
+| Requests (friendships and received challenges) | `/requests` |
+| Accept a challenge: deck choice | `/requests/:id/deck` |
+| Shop | `/shop` |
+| Profile | `/profile` |
+| Account data | `/profile/data` |
+| Change password | `/profile/password` |
+| Language | `/profile/language` |
+| Echo Trials (missions) | `/missions` |
+| Match history | `/history` |
+| Any other address | "Coming soon" page |
+
+## 6. Connection to the backend
+
+- **Endpoints used:** the full list, page by page, is in [`docs/api-status.md`](docs/api-status.md). All the paths start with `/api/v1`. The backend Swagger documentation is at `http://localhost:8080/swagger-ui.html` while the backend is running.
+- **Public:** `/auth/login`, `/auth/register`, `/auth/verify-email`, `/auth/resend-verification`, `/auth/password-reset/*`, `/auth/csrf`, `/auth/refresh`, `/public/catalogs`.
+- **With log in:** all the others. The app sends the JWT token in the `Authorization: Bearer ...` header.
+- **Token:** it lasts 15 minutes. When it expires, the app asks for a new one by itself with the refresh cookie and repeats the request. If it cannot be renewed, it goes back to the log in page with the "session expired" message. Details in [`docs/login.md`](docs/login.md).
+- **Where the calls are:** `src/api/*.js`. The backend answers `{ timestamp, httpStatus, message, data }`: `client.js` gives the pages only `data`, `backend.js` translates the data (e.g. the cards) into the format used by the pages.
+- **Loading:** the lists show a grey "skeleton" (`Skeleton`) while the data arrives. The paged lists of the backend (10 items per page) download the first page, then all the others together.
+- **Errors:**
+  - no connection: "You are offline" screen, and the app tries again when the network comes back (`useOnline`);
+  - backend off: error page with the "Try again" button;
+  - form errors (e.g. email already used): message under the field, also read by the screen reader (`role="alert"`);
+  - match, challenge and opponent search check the state every 2 seconds until the backend answers "ready".
+
+## 7. Use of `shared/`
+
+**What is imported from `shared/styles`:**
+
+| File | Alias | Use |
+|---|---|---|
+| `main.scss` | - | common fonts, reset and text styles, imported once in `src/styles/main.scss` |
+| `_colors.scss` | `c.` | all the colours (e.g. `c.$color-text-primary`) |
+| `_spacing.scss` | `sp.` | spacing and margins |
+| `_breakpoints.scss` | `bp.` | tablet (768px) and desktop (1024px) breakpoints |
+| `_typography-vars.scss` | `t.` | text sizes and families |
+| `_buttons.scss` | `b.` | style of the gold buttons |
+
+**From `shared/assets`:** the fonts (Cinzel, Inter, EB Garamond, ...), loaded by `shared/styles/main.scss`.
+
+**What is not shared, and why:**
+- `src/styles/_variables.scss` (`v.`): a few values used only by the app (e.g. height of the bottom bar on mobile, colours of the card rarities). The website and the backoffice do not need them.
+- The icons and backgrounds in `public/` belong only to the app (menu, Echoes, page backgrounds).
+- The card images (illustrations, frames, masks, school and Echo icons) are neither here nor in `shared/`: they come from the backend as addresses.
+
+## 8. Choices and reasons
+
+| Choice | Value | Why |
+|---|---|---|
+| Breakpoints | mobile first, then desktop from 1024px (`bp.$bp-desktop`); tablet from 768px only in a few cases | the Figma has two versions, mobile and desktop: the tablet uses the wider mobile one, except where the space needs it (e.g. grids) |
+| Card drawn in layers | illustration + frame + Echo colour + icons, with the HTML texts on top | ATK and DEF change during the battle without redrawing the image, and the screen reader reads the card |
+| Echo colour with an SVG filter | not with CSS `mask-image` | `mask-image` needs CORS headers on the image server, the SVG filter does not |
+| Card that adapts | all the sizes in "card points" (750 × 1050) | the same card works in the grid, in the detail and in the battle |
+| Collection | 12 cards per page, filters applied in the browser | 12 divides well for all the grids: 3 rows of 4 on desktop, 4 of 3 on tablet, 6 of 2 on mobile; the backend has no filters yet |
+| First row of the collection | the first 4 cards download their images at once | they are visible without scrolling; the others wait (lazy) |
+| Password | from 12 to 72 characters, with an upper case letter, a lower case letter, a number and a special character | same rules as the backend; 72 is the bcrypt limit (in bytes: "è" counts 2) |
+| Username | at most 20 characters | it is the name friends search for: it must fit whole in the lists |
+| "Remember me" | ticked, the token stays in the browser (localStorage); not ticked, only in the tab (sessionStorage) | on a shared computer, closing the tab logs you out |
+| Email confirmation | after the activation, log in page after 10 seconds, with "Stay on this page" | time to read the message, but whoever wants to stay can stop the countdown |
+| State check | every 2 seconds (opponent search, challenge, match) | the backend has no real-time notifications: 2 seconds give a quick answer without too many requests |
+| Decks | at most 20 | same limit as the backend |
+| Translations | `t('key')` with two files, `it.js` and `en.js` | two languages and simple texts: a library (e.g. i18next) would have been heavier than needed |
+| Images | WebP, resized to the size shown | from about 20 MB of PNG to about 1.4 MB, same quality on screen |
+| Pages | loaded only when they are opened, except Log in and Home | they are the first ones to open: all the others come later |
+
+**Discarded alternatives:**
+- **Card as a single image** (ready-made by the backend): discarded because the values could not change in battle and the screen reader would read nothing.
+- **Animations with a library** (e.g. Framer Motion): discarded because CSS was enough, and it already respects the system "reduce motion" setting.
+- **A full tablet breakpoint**: discarded because the Figma has no tablet version.
+
+## 9. Accessibility
+
+**What was done:**
+- **Landmarks:** `<header>`, `<nav>`, `<main>` in every page; the menu marks the current page with `aria-current="page"`.
+- **Language:** `<html lang="it">` or `"en"` changes together with the chosen language, so the screen reader pronounces correctly.
+- **Focus:** visible outline with `:focus-visible` (in form fields the outline is on the whole box). When a modal opens the focus goes into it, and Esc closes it. In the pack opening the focus follows the steps (pack, cards, summary). After actions that make a button disappear (e.g. "Flip all", "Stay on this page") the focus goes to the next control instead of getting lost.
+- **Forms:** every field has its label; errors linked to the field (`aria-describedby`, `aria-invalid`) and announced (`role="alert"`); the password rules say "done" / "missing" to the screen reader too.
+- **Announcements:** results of searches, filters and pack openings announced with `aria-live` regions (text hidden from view with `.visually-hidden`).
+- **Cards:** every card has an `aria-label` with all its content in order (name, rarity, Echo, school, cost, ATK, DEF, effect).
+- **Contrast:** `shared` colours checked; the "Legendary" text uses the golden brown because the yellow of the borders did not reach 4.5:1.
+- **Motion:** all the animations respect `prefers-reduced-motion` (pack opening and battle become instant).
+- **Touch targets:** small buttons (e.g. − and + in the packs) with a touch area of at least 44 × 44 px.
+
+**How it was checked:**
+- Lighthouse, Accessibility category: **100** on all the measured pages (section 11).
+- Keyboard-only navigation (Tab) on log in and sign up: the order follows the visual one (fields, show password, Remember me / consent, links) and every element has the focus outline.
+
+## 10. SEO
+
+Only **log in** and **sign up** can be indexed, in Italian and in English:
+
+| File | What it does |
+|---|---|
+| `public/robots.txt` | allows `/login` and `/register` (and the app files needed to draw them), blocks everything else |
+| `public/sitemap.xml` | the 4 public pages (log in and sign up, in Italian and with `?lang=en`) with the `hreflang` links between the two languages |
+| `index.html` | `<title>` and `<meta name="description">` in Italian; with `?lang=en` the description becomes English (`applyLanguage()` in `src/utils/language.js`) |
+
+**Why not the other pages:** they need the log in. A search engine would only see the log in page again, so indexing them is useless and would create duplicates. This is why Lighthouse SEO on a page after log in says "blocked by robots.txt": it is on purpose.
+
+**Address:** the game is not online. Sitemap and robots.txt use `https://app.echoeswar.it`, in line with the website (`https://echoeswar.it`); the comments of the two files say where to change it.
+
+Lighthouse SEO on log in and sign up: **100**.
+
+## 11. Performance
+
+Lighthouse 12, measured on **7 December 2026** on the production build (`npm run build` + `npm run preview`) with the backend running locally. Mobile = simulated phone with slow 4G.
+
+| Page | Mobile | Desktop | Accessibility |
+|---|---|---|---|
+| Log in | 100 | 100 | 100 |
+| Home | 89-90 | 99-100 | 100 |
+| Collection | 89 | 85 | 100 |
+| Card detail | 73 | 95 | 100 |
+| Friends | 93 | 100 | 100 |
+| Create deck (card choice) | 71 | 99 | 100 |
+| Packs | 93 | 100 | 100 |
+
+**What was done:** WebP images at the size shown, pages loaded when they are opened, lazy card images (except the ones visible at once), backend pages downloaded in parallel.
+
+**Why Card detail and Create deck stay under 90 on mobile:** the limit is the backend images and data, not the page code. The card frames weigh up to 400 KB each (750 × 1050), the collection arrives in pages of 10 and there is no call for a single card. With the simulated slow 4G, the card appears after about 7 seconds, almost all of them spent waiting.
+
+## 12. Screenshots
+
+Not added yet. When they are added they will be in `docs/screenshots/`, named `<page>-mobile.png` and `<page>-desktop.png` (e.g. `collection-mobile.png`), one pair for every page of section 5.
+
+## 13. JSDoc
+
+- **Where the comments are:** every component, page, hook and function in `src/` has a JSDoc comment above it (`/** ... */`) with what it does, its parameters (`@param`) and what it returns (`@returns`). The functions in `src/api/` also write the endpoint used and the shape of the backend answer.
+- **HTML version:** not generated yet. It will be generated as the last step, when code and comments are complete.
+
+## 14. Known limits and future work
+
+| What | Why it is still open |
+|---|---|
+| Pack price in the Shop | the backend does not send it in the list yet: the app uses 300 credits, the price of the "Pacchetto Base" (basic pack) in the database |
+| Match history without the opponent's name | `/matches/completed` does not send it: the list shows the deck used |
+| Trades: any card can be asked for | there is no call for the friend's collection: if the friend does not own the card, the backend refuses the proposal |
+| Copies of a card already in decks (Card detail) | the backend does not send it: the app shows 0 |
+| Card detail and Create deck under 90 on mobile | it depends on the weight of the images and on the backend calls (section 11): to be decided with the team |
+| "Back to the website" link in the access pages | to be decided with the team |
+| Screenshots and HTML JSDoc | last steps of the documentation (sections 12 and 13) |

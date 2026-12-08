@@ -1,5 +1,7 @@
 # README Echoes' War - game-app
 
+**Italiano** · [English](README.en.md)
+
 ## Intestazione
 
 | Campo | Valore |
