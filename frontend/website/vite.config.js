@@ -1,54 +1,30 @@
-// ==========================================================================
-// CONFIGURAZIONE DI VITE – sito statico (frontend/website)
-//
-// Vite funziona anche senza configurazione, con regole pensate per un'app
-// con una sola pagina. Qui scriviamo solo ciò che nel nostro sito è diverso.
-// Documentazione: https://vite.dev/config/
-// ==========================================================================
+// Vite config for the multi-page static site: https://vite.dev/config/
 
-// defineConfig: funzione di Vite che "avvolge" la configurazione.
-// Non cambia nulla nel funzionamento, ma fa suggerire le opzioni all'editor.
 import { defineConfig } from 'vite';
 
-// resolve: funzione di Node.js che costruisce un percorso completo
-// partendo da più pezzi (es. cartella del progetto + "src/index.html").
 import { resolve } from 'node:path';
 
-// Plugin che permette di usare il tag <load src="..." /> nelle pagine
-// per inserire header e footer (partial in src/partials/).
+// Enables <load src="..." /> to include the partials in src/_partials/.
 import injectHTML from 'vite-plugin-html-inject';
 
-// Cartella in cui si trova questo file (frontend/website).
-// Serve per costruire i percorsi delle pagine qui sotto.
 const projectDir = import.meta.dirname;
 
 export default defineConfig({
-  // ROOT: dove si trovano i file sorgente del sito (pagine, stili, js).
-  // Di default sarebbe la cartella di questo file: noi le teniamo in src/.
   root: 'src',
 
-  // PUBLIC DIR: file copiati così come sono nel sito finale, senza elaborarli
-  // (robots.txt, sitemap.xml, favicon...). Il percorso parte dalla root (src/),
-  // per questo c'è "../": la cartella public/ sta accanto a src/.
+  // Relative to root.
   publicDir: '../public',
 
   build: {
-    // OUT DIR: dove Vite mette il sito finale quando si lancia "npm run build".
-    // Anche qui "../" perché la cartella dist/ sta accanto a src/.
     outDir: '../dist',
 
-    // Svuota dist/ prima di ogni build, così non restano file vecchi.
-    // Serve dirlo esplicitamente perché dist/ è fuori dalla root.
+    // Must be explicit because dist/ is outside the root.
     emptyOutDir: true,
 
     rollupOptions: {
-      // INPUT: l'elenco delle pagine del sito.
-      // In sviluppo (npm run dev) Vite apre qualsiasi pagina, ma nella build
-      // include SOLO quelle elencate qui. Ogni pagina nuova va aggiunta qui.
-      // Formato:  nome: resolve(projectDir, 'src/percorso/index.html'),
-      // Il nome è libero, ma deve essere unico.
+      // The build includes only the pages listed here (dev serves any page): add new ones.
       input: {
-        // --- Italiano ---
+        // --- Italian ---
         home: resolve(projectDir, 'src/index.html'),
         regolamento: resolve(projectDir, 'src/regolamento/index.html'),
         echiEScuole: resolve(projectDir, 'src/echi-e-scuole/index.html'),
@@ -61,7 +37,7 @@ export default defineConfig({
         cookie: resolve(projectDir, 'src/cookie/index.html'),
         notFound: resolve(projectDir, 'src/404.html'),
 
-        // --- Inglese ---
+        // --- English ---
         homeEn: resolve(projectDir, 'src/en/index.html'),
         rulesEn: resolve(projectDir, 'src/en/rules/index.html'),
         echoesAndSchoolsEn: resolve(projectDir, 'src/en/echoes-and-schools/index.html'),
@@ -77,31 +53,21 @@ export default defineConfig({
     },
   },
 
-  // SERVER DI SVILUPPO (npm run dev): porta fissa 3000.
-  // Di default Vite userebbe 5173, ma quella porta è della game-app React:
-  // i link "Accedi" del sito puntano a http://localhost:5173/login, quindi
-  // le due app non potrebbero girare insieme. Il sito sta su 3000, che è già
-  // tra gli indirizzi accettati dal CORS del backend (serve per il catalogo
-  // della pagina Carte).
+  // Port 5173 belongs to the game app; 3000 is allowed by the backend CORS (card catalog).
   server: {
     port: 3000,
 
-    // STRICT PORT: se la 3000 è occupata Vite si ferma con un errore invece di
-    // scegliere un'altra porta in silenzio. Con una porta diversa il CORS del
-    // backend bloccherebbe il catalogo e non sapremmo perché.
+    // Fail instead of silently picking another port, which CORS would block.
     strictPort: true,
   },
 
-  // PREVIEW (npm run preview): mostra il sito già costruito (dist/).
-  // Stessa porta e stessa regola del server di sviluppo, così l'indirizzo
-  // del sito è sempre lo stesso e resta valido per il CORS.
+  // Same port as dev, for the same CORS reason.
   preview: {
     port: 3000,
     strictPort: true,
   },
 
-  // PLUGIN: capacità in più per Vite.
   plugins: [
-    injectHTML(), // abilita <load src="partials/..." /> nelle pagine
+    injectHTML(),
   ],
 });
