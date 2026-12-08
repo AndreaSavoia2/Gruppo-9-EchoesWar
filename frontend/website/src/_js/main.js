@@ -19,7 +19,7 @@ function setupMenu() {
 
   const nav = button.parentElement;
   const labels = MENU_LABELS[getLanguage()];
-  const desktop = window.matchMedia('(min-width: 64em)'); // 64em = bp-desktop
+  const desktop = window.matchMedia('(min-width: 64em)'); // matches bp-desktop
 
   /**
    * Opens or closes the menu.

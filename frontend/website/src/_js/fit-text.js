@@ -1,5 +1,4 @@
 // Shrinks long card texts until they fit. CSS alone can't: clamp() follows width, not text length.
-// Sizes are in card "points" (750 x 1050, 16 points = 1em), so they scale with the card.
 // Cards are fitted in batches, all reads then all writes, to limit forced reflows.
 
 // Minimum sizes from the card specs; longer texts must be shortened in the catalog.
@@ -12,7 +11,7 @@ const BAND_START = 26;
 const EFFECT_START = 25;
 const DESCRIPTION_START = 29;
 
-// Debounce in ms: during a resize texts stay proportional anyway, since the card is sized in em.
+// Debounce: during a resize texts stay proportional anyway, since they scale with the card.
 const RESIZE_DELAY = 150;
 
 // Fit cards within one screen of the viewport, so they are ready before scrolling into view.
@@ -26,9 +25,9 @@ const CARD_FONT_FAMILIES = ['Cormorant Garamond', 'EB Garamond'];
 const fittedWidths = new WeakMap();
 
 /**
- * Sets a text size in card points.
+ * Sets a text size relative to the card.
  * @param {HTMLElement} element
- * @param {number} size - size in points
+ * @param {number} size
  */
 function setSize(element, size) {
   element.style.fontSize = size / 16 + 'em';
@@ -55,8 +54,8 @@ function warnTooLong(cardElement, element) {
  * @typedef {Object} TextJob
  * @property {HTMLElement} card
  * @property {HTMLElement} element - element whose size changes
- * @property {number} size - current size in points
- * @property {number} min - minimum size in points
+ * @property {number} size - current size
+ * @property {number} min - minimum size
  * @property {boolean} oneLine - true for the name and the school/Echo bands, false for the body
  * @property {HTMLElement} [inner] - body only: text wrapper
  * @property {boolean} [fits]
@@ -122,8 +121,8 @@ function fitCards(cards) {
   const jobs = visible.flatMap(startJobs);
 
   // Each round reads every pending text, then writes the new sizes. One-line text width is
-  // proportional to its size, so the first round jumps to 2 points above the estimate
-  // (rounding margin) and then steps down by 1.
+  // proportional to its size, so the first round jumps just above the
+  // estimate (rounding margin) and then steps down one at a time.
   let pending = jobs;
   let firstRound = true;
   while (pending.length > 0) {
