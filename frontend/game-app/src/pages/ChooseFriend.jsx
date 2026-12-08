@@ -21,7 +21,7 @@ export default function ChooseFriend() {
   const next = () => navigate(`/play/friend/${chosen.id}?name=${encodeURIComponent(chosen.name)}`)
 
   return (
-    <AppLayout activePage="play" mobileBackground="/images/play-background.png">
+    <AppLayout activePage="play" mobileBackground="/images/play-background.webp">
       <div className="choose-friend__column">
         <PageHeader title={t('chooseFriend.challengeAFriend')} subtitle={t('chooseFriend.searchTheFriendTo')}>
           <Link to="/play" className="choose-friend__link">{t('chooseFriend.howDoYouWant')}</Link>

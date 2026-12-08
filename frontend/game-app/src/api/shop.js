@@ -20,7 +20,7 @@ export async function getShop() {
     products: (bundles ?? []).map((p) => ({
       id: p.id,
       name: localized(p.nameIt, p.nameEn),
-      image: '/images/pack.png',
+      image: '/images/pack.webp',
       description: localized(p.descriptionIt, p.descriptionEn),
       detail: null,
       price: p.priceCredits ?? TEMPORARY_PRICE,

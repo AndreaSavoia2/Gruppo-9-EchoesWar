@@ -266,7 +266,7 @@ export default function PackOpening({ packs, summary, notice = '', onDone, onBac
           <span className="opening-faces">
             {/* Back of the card: the same image as the first card of the deck piles (MatchDeck) */}
             <span className="opening-face opening-back">
-              <img src="/images/deck/front.png" alt="" />
+              <img src="/images/deck/front.webp" alt="" />
             </span>
             <span className="opening-face opening-front">
               <CardImage card={card} className="pack-opening__card-image" />
@@ -346,8 +346,8 @@ export default function PackOpening({ packs, summary, notice = '', onDone, onBac
               }
             }}
           >
-            <img className="opening-pack-bottom" src="/images/pack.png" alt="" />
-            <img className="opening-pack-top" src="/images/pack.png" alt="" />
+            <img className="opening-pack-bottom" src="/images/pack.webp" alt="" />
+            <img className="opening-pack-top" src="/images/pack.webp" alt="" />
             {phase === 'closed' && (
               <span className="opening-tear" aria-hidden="true">
                 <i style={{ width: `${tear * 100}%` }} />

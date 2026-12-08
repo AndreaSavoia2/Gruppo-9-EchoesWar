@@ -1,44 +1,49 @@
+import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import { UserProvider } from './context/UserContext'
 import Dashboard from './pages/Dashboard'
-import HowToPlay from './pages/HowToPlay'
-import ChooseRandomDeck from './pages/ChooseRandomDeck'
-import SearchOpponent from './pages/SearchOpponent'
-import Match from './pages/Match'
-import MatchDetails from './pages/MatchDetails'
-import Replay from './pages/Replay'
-import ChooseFriend from './pages/ChooseFriend'
-import ChooseChallengeDeck from './pages/ChooseChallengeDeck'
-import ChallengeWaiting from './pages/ChallengeWaiting'
-import Collection from './pages/Collection'
-import CardDetail from './pages/CardDetail'
-import Packs from './pages/Packs'
-import Decks from './pages/Decks'
-import NewDeck from './pages/NewDeck'
-import DeckEditor from './pages/DeckEditor'
-import Trades from './pages/Trades'
-import NewProposal from './pages/NewProposal'
-import ConfirmTrade from './pages/ConfirmTrade'
-import Friends from './pages/Friends'
-import Requests from './pages/Requests'
-import AcceptChallenge from './pages/AcceptChallenge'
-import Shop from './pages/Shop'
-import Profile from './pages/Profile'
-import ChangePassword from './pages/ChangePassword'
-import AccountData from './pages/AccountData'
-import Language from './pages/Language'
-import EchoTrials from './pages/EchoTrials'
-import MatchHistory from './pages/MatchHistory'
-import FirstLogin from './pages/FirstLogin'
 import AppGuard from './components/AppGuard'
-import ComingSoonPage from './pages/ComingSoonPage'
 import Login from './pages/Login'
-import Register from './pages/Register'
-import ForgotPassword from './pages/ForgotPassword'
-import ResetPassword from './pages/ResetPassword'
-import VerifyEmail from './pages/VerifyEmail'
 import { readToken } from './api/token'
 import { LanguageProvider } from './i18n/LanguageContext'
+
+// The pages are downloaded only when they are opened (code splitting):
+// the first load downloads only the code of the Login page or of the Home, not of the whole app.
+// Login and Dashboard stay in the main file: they are the first pages people see.
+const HowToPlay = lazy(() => import('./pages/HowToPlay'))
+const ChooseRandomDeck = lazy(() => import('./pages/ChooseRandomDeck'))
+const SearchOpponent = lazy(() => import('./pages/SearchOpponent'))
+const Match = lazy(() => import('./pages/Match'))
+const MatchDetails = lazy(() => import('./pages/MatchDetails'))
+const Replay = lazy(() => import('./pages/Replay'))
+const ChooseFriend = lazy(() => import('./pages/ChooseFriend'))
+const ChooseChallengeDeck = lazy(() => import('./pages/ChooseChallengeDeck'))
+const ChallengeWaiting = lazy(() => import('./pages/ChallengeWaiting'))
+const Collection = lazy(() => import('./pages/Collection'))
+const CardDetail = lazy(() => import('./pages/CardDetail'))
+const Packs = lazy(() => import('./pages/Packs'))
+const Decks = lazy(() => import('./pages/Decks'))
+const NewDeck = lazy(() => import('./pages/NewDeck'))
+const DeckEditor = lazy(() => import('./pages/DeckEditor'))
+const Trades = lazy(() => import('./pages/Trades'))
+const NewProposal = lazy(() => import('./pages/NewProposal'))
+const ConfirmTrade = lazy(() => import('./pages/ConfirmTrade'))
+const Friends = lazy(() => import('./pages/Friends'))
+const Requests = lazy(() => import('./pages/Requests'))
+const AcceptChallenge = lazy(() => import('./pages/AcceptChallenge'))
+const Shop = lazy(() => import('./pages/Shop'))
+const Profile = lazy(() => import('./pages/Profile'))
+const ChangePassword = lazy(() => import('./pages/ChangePassword'))
+const AccountData = lazy(() => import('./pages/AccountData'))
+const Language = lazy(() => import('./pages/Language'))
+const EchoTrials = lazy(() => import('./pages/EchoTrials'))
+const MatchHistory = lazy(() => import('./pages/MatchHistory'))
+const FirstLogin = lazy(() => import('./pages/FirstLogin'))
+const ComingSoonPage = lazy(() => import('./pages/ComingSoonPage'))
+const Register = lazy(() => import('./pages/Register'))
+const ForgotPassword = lazy(() => import('./pages/ForgotPassword'))
+const ResetPassword = lazy(() => import('./pages/ResetPassword'))
+const VerifyEmail = lazy(() => import('./pages/VerifyEmail'))
 
 /**
  * The whole app: the router decides which page to show for every address.
@@ -53,6 +58,8 @@ export default function App() {
     // LanguageProvider: gives the t() function (translations) to every page
     <LanguageProvider>
     <BrowserRouter>
+      {/* Suspense: while the code of a page is downloading, nothing is shown (it takes a moment) */}
+      <Suspense fallback={null}>
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
@@ -62,6 +69,7 @@ export default function App() {
         {/* "/*" = any other address: it goes to the logged part of the app */}
         <Route path="/*" element={<LoggedApp />} />
       </Routes>
+      </Suspense>
     </BrowserRouter>
     </LanguageProvider>
   )
@@ -82,6 +90,7 @@ function LoggedApp() {
     <UserProvider>
       <AppGuard>
         {/* Routes: "if the address is X, show page Y". ":id" = variable part: /match/42, /match/43... */}
+        <Suspense fallback={null}>
         <Routes>
           <Route path="/" element={<Dashboard />} />
           <Route path="/play" element={<HowToPlay />} />
@@ -119,6 +128,7 @@ function LoggedApp() {
           {/* "*" = any other address */}
           <Route path="*" element={<ComingSoonPage />} />
         </Routes>
+        </Suspense>
       </AppGuard>
     </UserProvider>
   )

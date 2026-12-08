@@ -37,7 +37,7 @@ export default function FieldCard({ card, entering = false, previousDef, destroy
               </span>
               {/* Back of the card: the same image as the deck piles and the pack opening */}
               <span className="battle-face battle-face-back" aria-hidden="true">
-                <img src="/images/deck/front.png" alt="" />
+                <img src="/images/deck/front.webp" alt="" />
               </span>
             </span>
           ) : (

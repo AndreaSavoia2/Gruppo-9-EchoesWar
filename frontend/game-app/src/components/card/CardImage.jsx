@@ -12,13 +12,14 @@ import './CardImage.scss'
  * @param {object} props - the component props
  * @param {object|string} props.card
  * @param {string} [props.className='']
+ * @param {boolean} [props.eager=false] - the big card of the page: its images are downloaded first (see GameCard)
  * @returns {JSX.Element}
  */
-export default function CardImage({ card, className = '' }) {
+export default function CardImage({ card, className = '', eager = false }) {
   if (card && typeof card === 'object' && !card.image && card.atk !== undefined) {
-    return <GameCard card={card} className={className} />
+    return <GameCard card={card} className={className} eager={eager} />
   }
   const src = typeof card === 'string' ? card : card?.image
   const alt = typeof card === 'object' ? (card?.name ?? '') : ''
-  return <img src={src} alt={alt} className={`card-image__image ${className}`} />
+  return <img src={src} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" className={`card-image__image ${className}`} />
 }

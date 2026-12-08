@@ -3,10 +3,10 @@ import './echoes.scss'
 // The 4 Echoes of the game. They are fixed: they do not come from the backend.
 // text / border / background = CSS classes with the colour of the Echo (styles in echoes.scss)
 export const echoes = [
-  { name: 'Dominio', description: 'Forza e comando', icon: '/icons/echoes/dominion.png', text: 'echo-text--dominion', border: 'echo-border--dominion', background: 'echo-background--dominion' },
-  { name: 'Sapienza', description: 'Conoscenza e magia', icon: '/icons/echoes/wisdom.png', text: 'echo-text--wisdom', border: 'echo-border--wisdom', background: 'echo-background--wisdom' },
-  { name: 'Inganno', description: 'Astuzia e trucchi', icon: '/icons/echoes/deception.png', text: 'echo-text--deception', border: 'echo-border--deception', background: 'echo-background--deception' },
-  { name: 'Oblio', description: 'Ombra e oblio', icon: '/icons/echoes/oblivion.png', text: 'echo-text--oblivion', border: 'echo-border--oblivion', background: 'echo-background--oblivion' },
+  { name: 'Dominio', description: 'Forza e comando', icon: '/icons/echoes/dominion.webp', text: 'echo-text--dominion', border: 'echo-border--dominion', background: 'echo-background--dominion' },
+  { name: 'Sapienza', description: 'Conoscenza e magia', icon: '/icons/echoes/wisdom.webp', text: 'echo-text--wisdom', border: 'echo-border--wisdom', background: 'echo-background--wisdom' },
+  { name: 'Inganno', description: 'Astuzia e trucchi', icon: '/icons/echoes/deception.webp', text: 'echo-text--deception', border: 'echo-border--deception', background: 'echo-background--deception' },
+  { name: 'Oblio', description: 'Ombra e oblio', icon: '/icons/echoes/oblivion.webp', text: 'echo-text--oblivion', border: 'echo-border--oblivion', background: 'echo-background--oblivion' },
 ]
 
 /**

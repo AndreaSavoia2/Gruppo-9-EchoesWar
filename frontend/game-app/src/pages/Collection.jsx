@@ -24,6 +24,7 @@ const NO_FILTERS = { school: [], echo: [], rarity: [], ability: [] }
 // The backend cannot filter the collection, so we download all the cards and make the pages here:
 // this way the filters work on the whole collection.
 const PAGE_SIZE = 12
+const FIRST_ROW = 4 // cards visible without scrolling: their images are not lazy
 
 /**
  * /collection — the owned cards, with the filters
@@ -103,12 +104,12 @@ export default function Collection() {
   }
 
   return (
-    <AppLayout activePage="collection" mobileBackground={null} desktopBackground="/images/collection-background.png">
+    <AppLayout activePage="collection" mobileBackground={null} desktopBackground="/images/collection-background.webp">
       <div className="collection__column">
         {/* Header: on mobile with the library image behind */}
         <div className="collection__column-2">
           <div aria-hidden="true" className="collection__box">
-            <img src="/images/collection-background.png" alt="" className="collection__image" />
+            <img src="/images/collection-background.webp" alt="" className="collection__image" />
             <div className="collection__box-2" />
           </div>
           <h1 className="collection__title">{t('collection.collection')}</h1>
@@ -169,9 +170,10 @@ export default function Collection() {
         {data?.cardList.length > 0 && (
           <>
             <ul ref={listTop} className="collection__list">
-              {pageCards.map((card) => (
+              {/* The first row on desktop (4 cards, 2 rows on mobile) is visible at once: not lazy */}
+              {pageCards.map((card, i) => (
                 <li key={card.id}>
-                  <CollectionCard card={card} />
+                  <CollectionCard card={card} eager={i < FIRST_ROW} />
                 </li>
               ))}
             </ul>

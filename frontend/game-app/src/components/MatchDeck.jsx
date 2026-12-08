@@ -29,9 +29,9 @@ export default function MatchDeck({ deck, chosenOne = false, onChoose, path }) {
     <>
       {/* Pile of 3 cards: 2 backs behind + the front in front */}
       <span className={`match-deck ${valid ? '' : 'match-deck--not-valid'}`} aria-hidden="true">
-        <img src="/images/deck/back-2.png" alt="" className="match-deck__image" />
-        <img src="/images/deck/back-1.png" alt="" className="match-deck__image-2" />
-        <img src="/images/deck/front.png" alt="" className="match-deck__image-3" />
+        <img src="/images/deck/back-2.webp" alt="" className="match-deck__image" />
+        <img src="/images/deck/back-1.webp" alt="" className="match-deck__image-2" />
+        <img src="/images/deck/front.webp" alt="" className="match-deck__image-3" />
       </span>
 
       <span

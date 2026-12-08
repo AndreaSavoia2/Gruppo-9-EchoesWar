@@ -71,7 +71,7 @@ export default function DeckPicker({ subtitle, back, mobileNotice, buttonText, o
   )
 
   return (
-    <AppLayout activePage="play" mobileBackground="/images/deck-background.png" desktopBackground="/images/deck-background-desktop.png" hideMobileMenu>
+    <AppLayout activePage="play" mobileBackground="/images/deck-background.webp" desktopBackground="/images/deck-background-desktop.webp" hideMobileMenu>
       <div className="deck-picker__column">
         {/* Mobile: "‹ Indietro" (back) above the title */}
         <Link to={back.path} className="deck-picker__link">

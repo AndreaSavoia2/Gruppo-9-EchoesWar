@@ -59,7 +59,7 @@ export default function Shop() {
   const credits = user?.credits
 
   return (
-    <AppLayout activePage="shop" desktopBackground="/images/shop-background-desktop.png">
+    <AppLayout activePage="shop" desktopBackground="/images/shop-background-desktop.webp">
       <div className="shop__column">
         <PageHeader title={t('shop.shop')} subtitle={t('shop.spendTheCreditsYou')} />
 

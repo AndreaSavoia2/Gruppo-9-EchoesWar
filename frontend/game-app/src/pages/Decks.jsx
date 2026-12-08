@@ -67,7 +67,7 @@ export default function Decks() {
   const noDeck = data?.total === 0
 
   return (
-    <AppLayout activePage="collection" mobileBackground="/images/deck-background.png" desktopBackground="/images/deck-background-desktop.png">
+    <AppLayout activePage="collection" mobileBackground="/images/deck-background.webp" desktopBackground="/images/deck-background-desktop.webp">
       <div className="decks__column">
         <PageHeader title={t('decks.collection')} subtitle={t('decks.editOrCreateYour')} />
 

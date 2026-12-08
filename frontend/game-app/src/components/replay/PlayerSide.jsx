@@ -50,7 +50,7 @@ export default function PlayerSide({ name, status, atTop, hideCard, entering, pr
               style={{ top: offset, left: offset }}
               className="player-side__label-3"
             >
-              <img src="/images/deck/front.png" alt="" className="player-side__icon" />
+              <img src="/images/deck/front.webp" alt="" className="player-side__icon" />
             </span>
           ))}
         </Pile>

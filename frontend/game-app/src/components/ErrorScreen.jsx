@@ -27,7 +27,7 @@ const iconColors = {
  */
 export default function ErrorScreen({ title, text, icon, color = 'error', children }) {
   return (
-    <AppLayout mobileBackground="/images/play-background.png" hideMobileMenu>
+    <AppLayout mobileBackground="/images/play-background.webp" hideMobileMenu>
       {/* role="alert": the screen reader reads the message straight away */}
       <div role="alert" className="error-screen__column">
         <div className="error-screen__column-2">

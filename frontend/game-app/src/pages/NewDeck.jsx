@@ -34,7 +34,7 @@ export default function NewDeck() {
   }
 
   return (
-    <AppLayout activePage="collection" mobileBackground="/images/deck-background.png" desktopBackground="/images/deck-background-desktop.png">
+    <AppLayout activePage="collection" mobileBackground="/images/deck-background.webp" desktopBackground="/images/deck-background-desktop.webp">
       <div className="new-deck__column">
         <PageHeader title={t('newDeck.newDeck')} subtitle={t('newDeck.step1Of2')} />
         <Link to="/collection/decks" className="new-deck__link">{t('newDeck.decks')}</Link>

@@ -4,7 +4,7 @@
 // "labelKey" = key of the text in src/i18n (the page shows t(labelKey))
 // "notification" = which counter of useUser().notifications shows the purple dot
 export const menuItems = [
-  { id: 'play', labelKey: 'menu.play', icon: '/icons/play.png', path: '/' },
+  { id: 'play', labelKey: 'menu.play', icon: '/icons/play.webp', path: '/' },
   { id: 'collection', labelKey: 'menu.collection', icon: '/icons/collection.svg', path: '/collection' },
   { id: 'shop', labelKey: 'menu.shop', icon: '/icons/shop.svg', path: '/shop' },
   { id: 'trades', labelKey: 'menu.trades', icon: '/icons/trade.svg', path: '/trades', notification: 'trades' },

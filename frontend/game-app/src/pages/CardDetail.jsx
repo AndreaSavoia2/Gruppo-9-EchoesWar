@@ -76,7 +76,7 @@ export default function CardDetail() {
   }
 
   return (
-    <AppLayout activePage="collection" mobileBackground="/images/collection-background.png" desktopBackground="/images/collection-background.png">
+    <AppLayout activePage="collection" mobileBackground="/images/collection-background.webp" desktopBackground="/images/collection-background.webp">
       <div className="card-detail__column">
         <Link to="/collection" className="card-detail__link">{t('cardDetail.collection')}</Link>
 
@@ -93,7 +93,7 @@ export default function CardDetail() {
                 aria-label={t('cardDetail.enlargeTheCard', { name: card.name })}
                 className="card-detail__button"
               >
-                <CardImage card={card} className="card-detail__card-image" />
+                <CardImage card={card} className="card-detail__card-image" eager />
               </button>
               {/* aria-hidden: for the screen reader the button label is enough */}
               <p aria-hidden="true" className="card-detail__caption">

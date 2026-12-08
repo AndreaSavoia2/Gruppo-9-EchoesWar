@@ -54,22 +54,21 @@ export function cardFromBackend(c) {
  * Downloads ALL the pages of a paginated backend list and joins them.
  * The backend answers { content, totalPages, totalElements, currentPage }
  * and gives at most 10 items per page.
+ * The first page says how many pages there are: the others are then asked all together
+ * (in parallel), not one after the other. With 5 pages: 2 waits instead of 5.
  * @param {string} path - e.g. "/private/collections"
  * @param {string} [order] - sorting parameters, e.g. "sortBy=card.id&direction=ASC"
  * @returns {Promise<{ items: object[], total: number }>}
  */
 export async function allPages(path, order = '') {
-  const items = []
-  let page = 0
-  let pageCount = 1
-  let total = 0
+  const pageUrl = (page) => `${path}?pageNumber=${page}&pageSize=10${order ? `&${order}` : ''}`
+  const first = await apiGet(pageUrl(0))
   // At most 100 pages (= 1000 items): a safety brake
-  while (page < pageCount && page < 100) {
-    const data = await apiGet(`${path}?pageNumber=${page}&pageSize=10${order ? `&${order}` : ''}`)
-    items.push(...(data?.content ?? []))
-    pageCount = data?.totalPages ?? 0
-    total = data?.totalElements ?? items.length
-    page++
-  }
-  return { items, total }
+  const pageCount = Math.min(first?.totalPages ?? 0, 100)
+  const others = await Promise.all(
+    Array.from({ length: Math.max(pageCount - 1, 0) }, (_, i) => apiGet(pageUrl(i + 1))),
+  )
+  // Promise.all keeps the order of the pages: the items stay in the order of the backend
+  const items = [first, ...others].flatMap((data) => data?.content ?? [])
+  return { items, total: first?.totalElements ?? items.length }
 }

@@ -67,7 +67,7 @@ export default function ChallengeWaiting() {
   }
 
   return (
-    <AppLayout activePage="play" mobileBackground="/images/play-background.png" hideMobileMenu>
+    <AppLayout activePage="play" mobileBackground="/images/play-background.webp" hideMobileMenu>
       {loading && <Skeleton className="challenge-waiting__skeleton" />}
       {error && <ErrorMessage text={t('challengeWaiting.cannotLoadTheChallenge')} />}
 

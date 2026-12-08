@@ -9,13 +9,15 @@ import './CollectionCard.scss'
  *
  * @param {object} props - the component props
  * @param {object} props.card
+ * @param {boolean} [props.eager=false] - true for the first cards of the page, visible at once:
+ *   their images are downloaded straight away (see GameCard)
  * @returns {JSX.Element}
  */
-export default function CollectionCard({ card }) {
+export default function CollectionCard({ card, eager = false }) {
   const { t } = useLanguage()
   return (
     <Link to={`/collection/card/${card.id}`} className="collection-card">
-      <CardImage card={card} className="collection-card__card-image" />
+      <CardImage card={card} className="collection-card__card-image" eager={eager} />
       {card.amount > 1 && (
         <span className="collection-card__label">
           ×{card.amount}
