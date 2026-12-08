@@ -1,10 +1,4 @@
-// ==========================================================================
-// FONT
-// Cinzel (titoli) e Inter (testo), caricati dai file in shared/assets/fonts.
-// Sono font "variabili": un solo file contiene tutti i pesi.
-// Più in basso, i font delle carte (Cormorant Garamond, EB Garamond, Playfair Display).
-// Licenza: SIL Open Font License (vedi LICENSE-*.txt nella cartella dei font).
-// ==========================================================================
+// Fonts are under the SIL Open Font License (see LICENSE-*.txt in the fonts folder).
 
 @font-face {
   font-family: "Cinzel";
@@ -22,13 +16,9 @@
   src: url("../assets/fonts/inter-latin-wght-normal.woff2") format("woff2");
 }
 
-// --------------------------------------------------------------------------
-// Font delle carte: si usano solo dentro la carta (sito e game-app).
-// Cormorant Garamond e Playfair Display hanno un solo peso (un file per peso),
-// EB Garamond ha un file variabile per il normale e uno solo per il corsivo.
-// --------------------------------------------------------------------------
+// Card fonts: used only inside the card.
 
-// Nome della carta e scritta "ILLUSTRAZIONE"
+// Card name and illustration label
 @font-face {
   font-family: "Cormorant Garamond";
   font-style: normal;
@@ -37,7 +27,7 @@
   src: url("../assets/fonts/cormorant-garamond-latin-700-normal.woff2") format("woff2");
 }
 
-// Effetto, scuola ed Eco (normale; il peso 700 serve per il nome dell'effetto e la fascia)
+// Effect, school and Echo
 @font-face {
   font-family: "EB Garamond";
   font-style: normal;
@@ -46,7 +36,7 @@
   src: url("../assets/fonts/eb-garamond-latin-wght-normal.woff2") format("woff2");
 }
 
-// Descrizione delle carte senza effetto (solo corsivo, peso 500)
+// Description of cards without an effect
 @font-face {
   font-family: "EB Garamond";
   font-style: italic;
@@ -55,7 +45,7 @@
   src: url("../assets/fonts/eb-garamond-latin-500-italic.woff2") format("woff2");
 }
 
-// Costo, attacco e difesa
+// Cost, attack and defense
 @font-face {
   font-family: "Playfair Display";
   font-style: normal;

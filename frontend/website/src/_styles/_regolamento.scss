@@ -1,11 +1,4 @@
-// =============================================================
-// Pagina Regolamento (/regolamento/ e /en/rules/)
-// Si usano gli id dei capitoli, che esistono solo in questa pagina:
-//   #goal, #cards, #deck, #echo-advantages, #challenge, #round,
-//   #damage, #discard, #victory
-// Titoli, sfondi alternati, indice e box
-// "Esempio" sono in _page-sections.scss.
-// =============================================================
+// Rules page. Targets chapter ids that exist only here.
 
 @use "../../../shared/styles/spacing" as s;
 @use "../../../shared/styles/breakpoints" as bp;
@@ -13,16 +6,14 @@
 @use "page-layout" as l;
 @use "page-sections";
 
-// Larghezze delle immagini (dal Figma)
-$image-width: 20rem; // 320px – immagini dei capitoli (più piccole del Figma, per non allungare la pagina)
-$card-image-width: 30rem; // 480px – carta spiegata (capitolo 2)
+$image-width: 20rem;
+$card-image-width: 30rem;
 
-// Icona della spunta (file in public/images/icons)
 $icon-check: url("/images/icons/icon-check.svg");
-$check-size: 1.375rem; // 22px
+$check-size: 1.375rem;
 
 // ---------------------------------------------------------------
-// Immagini del capitolo: bordi arrotondati, mai più larghe del loro file
+// Chapter images
 // ---------------------------------------------------------------
 #goal,
 #cards,
@@ -40,7 +31,7 @@ $check-size: 1.375rem; // 22px
 }
 
 // ---------------------------------------------------------------
-// Introduzione breve sotto il titolo: centrata come un sottotitolo
+// Chapter intros
 // ---------------------------------------------------------------
 #cards,
 #deck,
@@ -53,14 +44,13 @@ $check-size: 1.375rem; // 22px
 }
 
 // ---------------------------------------------------------------
-// Capitolo 2: carta spiegata e schede delle caratteristiche
+// Chapter 2: card features
 // ---------------------------------------------------------------
 #cards {
   > img {
     max-width: $card-image-width;
   }
 
-  // Schede: 1 colonna su mobile, 2 su tablet, 3 su desktop
   > dl {
     display: grid;
     @include s.grid-gap;
@@ -75,7 +65,6 @@ $check-size: 1.375rem; // 22px
   }
 }
 
-// Schede: usano %info-card (in _page-sections.scss), anche nei capitoli 7 e 9
 #cards > dl > div {
   @extend %info-card;
   @include s.stack(sm);
@@ -86,7 +75,7 @@ $check-size: 1.375rem; // 22px
 }
 
 // ---------------------------------------------------------------
-// Capitolo 3: regole del mazzo con la spunta dorata
+// Chapter 3: deck rules
 // ---------------------------------------------------------------
 #deck > ul {
   max-width: l.$text-width;
@@ -98,7 +87,6 @@ $check-size: 1.375rem; // 22px
 
   li {
     position: relative;
-    // spazio per la spunta: icona + 16px
     padding-left: calc(#{$check-size} + #{s.$space-sm});
 
     &::before {
@@ -114,17 +102,17 @@ $check-size: 1.375rem; // 22px
 }
 
 // ---------------------------------------------------------------
-// Capitolo 4: schema del ciclo degli Echi
+// Chapter 4: Echo cycle diagram
 // ---------------------------------------------------------------
 #echo-advantages > img {
-  // Lo schema ha margini trasparenti sopra e sotto: si ritaglia l'area utile
+  // Crops the transparent margins above and below the diagram.
   aspect-ratio: 20 / 21;
   object-fit: cover;
   object-position: 50% 41%;
 }
 
 // ---------------------------------------------------------------
-// Capitolo 7: tre casi di danno, ognuno come una scheda
+// Chapter 7: damage cases
 // ---------------------------------------------------------------
 #damage > ul {
   display: grid;
@@ -140,7 +128,6 @@ $check-size: 1.375rem; // 22px
     @extend %info-card;
   }
 
-  // Titolo della scheda su una riga a sé
   li > strong {
     display: block;
     margin-bottom: s.$space-2xs;
@@ -148,7 +135,7 @@ $check-size: 1.375rem; // 22px
 }
 
 // ---------------------------------------------------------------
-// Capitolo 9: tre schede con titolo h3 (le sezioni dentro la sezione)
+// Chapter 9: victory conditions
 // ---------------------------------------------------------------
 #victory > section {
   @extend %info-card;

@@ -1,9 +1,4 @@
-// =============================================================
-// Footer del sito – partial footer-it.html / footer-en.html
-// Logo, link alla FAQ e alle pagine legali, icone dei social. Mobile: tutto in
-// colonna e centrato; da desktop su una riga (logo e link a sinistra,
-// social a destra), come nel Figma.
-// =============================================================
+// Site footer (footer-it.html / footer-en.html)
 
 @use "../../../shared/styles/colors" as c;
 @use "../../../shared/styles/spacing" as s;
@@ -11,11 +6,9 @@
 @use "../../../shared/styles/typography-vars" as t;
 @use "page-layout" as l;
 
-// Altezza del logo (la larghezza si calcola da sola)
-$logo-height: 6rem; // 96px
+$logo-height: 6rem;
 
-// Cerchio dei social: 44px, l'area minima da toccare
-$social-size: s.$touch-target-mobile; // 44px
+$social-size: s.$touch-target-mobile;
 
 body > footer {
   @include l.side-space;
@@ -30,7 +23,7 @@ body > footer {
     justify-content: space-between;
   }
 
-  // Logo: porta alla home
+  // ---------- Logo ----------
   > a {
     @include s.touch-target;
     display: flex;
@@ -41,25 +34,21 @@ body > footer {
       height: $logo-height;
     }
 
-    // Da desktop il logo e i link stanno vicini a sinistra
     @media (min-width: bp.$bp-desktop) {
       margin-right: s.$space-lg;
     }
   }
 
-  // Elenchi (link legali e social): niente puntini, tolto il margine
   ul {
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  // ---------- FAQ e pagine legali ----------
-  // In colonna su mobile, in riga da tablet; da desktop il nav prende lo
-  // spazio rimasto e spinge i social a destra
+  // ---------- FAQ and legal links ----------
   > nav:first-of-type {
     @media (min-width: bp.$bp-desktop) {
-      flex-grow: 1;
+      flex-grow: 1; // pushes the social links to the right
     }
 
     ul {
@@ -94,7 +83,7 @@ body > footer {
     }
   }
 
-  // ---------- Social ----------
+  // ---------- Social links ----------
   > nav:last-of-type {
     ul {
       @include s.inline-gap;
@@ -102,7 +91,6 @@ body > footer {
       justify-content: center;
     }
 
-    // Icona (SVG con currentColor) in un cerchio con bordo dorato
     a {
       display: flex;
       align-items: center;

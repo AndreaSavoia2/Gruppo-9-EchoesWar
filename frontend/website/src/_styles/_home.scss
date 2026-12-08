@@ -1,10 +1,4 @@
-// =============================================================
-// Pagina Home (/ e /en/)
-// La Home si riconosce perché il suo <main> inizia con una sezione che
-// contiene l'<h1>: nelle altre pagine l'<h1> sta nell'<header>.
-// Hero come l'intestazione delle altre pagine (foto bassa, titolo, pulsante);
-// sotto, le sezioni di approfondimento sullo sfondo della pagina.
-// =============================================================
+// Home page, matched by main:has(> section > h1): on other pages the h1 is inside <header>.
 
 @use "sass:color";
 @use "../../../shared/styles/colors" as c;
@@ -17,15 +11,12 @@
 @use "page-header" as h;
 @use "echi-e-scuole" as e;
 
-// Velo crema sopra la foto dell'hero: la foto si vede ma il testo scuro resta
-// leggibile (contrasto AA)
+// Keeps the dark text readable over the photo (AA contrast).
 $hero-veil: linear-gradient(
   color.change(c.$color-bg-primary, $alpha: 0.55),
   color.change(c.$color-bg-primary, $alpha: 0.7)
 );
 
-// In fondo la foto si dissolve (a gradini morbidi) nello sfondo della pagina:
-// si scorre senza un bordo netto
 $hero-bottom-fade: linear-gradient(
   to bottom,
   black 65%,
@@ -34,33 +25,25 @@ $hero-bottom-fade: linear-gradient(
   transparent 100%
 );
 
-// Altezza minima dell'hero: la prima schermata, meno la navbar (circa 5rem),
-// così all'ingresso si vedono solo titolo e pulsante
+// First screen minus the navbar.
 $hero-min-height: calc(100svh - 5rem);
 
-// Cerchio dell'icona degli Echi: più piccolo su mobile, dove le schede sono
-// due per riga e strette; da tablet è quello della pagina Echi e Scuole
-$echo-badge-mobile: 4.5rem; // 72px
+$echo-badge-mobile: 4.5rem;
 
-// Freccia marrone (colore del testo secondario) del link di scorrimento
 $icon-scroll: url("/images/icons/icon-chevron-down-brown.svg");
 
-// Cerchio del link di scorrimento (sopra i 44px dei bersagli da toccare)
-$scroll-size: 3rem; // 48px
+$scroll-size: 3rem;
 
-// Sfondi della pagina (file in public/images/home): fondale alto con scie
-// di luce ai lati e centro crema, ripetuto in verticale
 $background-mobile: url("/images/home/home-background-mobile.webp");
 $background-desktop: url("/images/home/home-background-desktop.webp");
 
-// Velo crema sopra lo sfondo: ne attenua i colori (più alto = più spento)
 $background-veil: linear-gradient(
   color.change(c.$color-bg-primary, $alpha: 0.5),
   color.change(c.$color-bg-primary, $alpha: 0.5)
 );
 
 main:has(> section > h1) {
-  // Sostituisce gradiente e spirali comuni alle altre pagine interne
+  // Replaces the gradient and swirls of the other pages.
   background:
     $background-veil,
     $background-mobile center top / 100% auto repeat-y,
@@ -73,25 +56,19 @@ main:has(> section > h1) {
       c.$color-bg-primary;
   }
 
-  // Le spirali ruotate usano ::before e ::after: qui non servono
   &::before,
   &::after {
     content: none;
   }
 
-  // Hero e fasce stanno una sotto l'altra, senza spazio in mezzo e fino al footer
   gap: 0;
   padding-bottom: s.$space-xl;
 
   // ---------- Hero ----------
-  // Occupa la prima schermata: foto di sfondo ben visibile con un velo crema
-  // sopra, titolo e pulsante "Gioca" al centro. Lo sfondo con le scie di luce
-  // compare solo scorrendo.
   > section:first-child {
     @include l.side-space;
     display: flex;
     flex-direction: column;
-    // Più spazio tra titolo e pulsante
     gap: s.$space-2xl;
     align-items: center;
     justify-content: center;
@@ -108,7 +85,6 @@ main:has(> section > h1) {
     box-shadow: none;
     text-align: center;
 
-    // Foto con il velo sopra, dietro al testo
     &::before {
       content: "";
       position: absolute;
@@ -126,9 +102,6 @@ main:has(> section > h1) {
       }
     }
 
-    // Freccia di scorrimento: link che porta al titolo delle sezioni. Freccia
-    // marrone in un cerchio chiaro con bordo dorato, in fondo all'hero; il
-    // nome per gli screen reader è nel testo nascosto.
     > a.scroll-down {
       position: absolute;
       inset-inline: 0;
@@ -153,7 +126,6 @@ main:has(> section > h1) {
       max-width: l.$text-width;
     }
 
-    // Il nome del gioco in grassetto
     > h1 > span {
       font-weight: t.$font-weight-bold;
     }
@@ -163,10 +135,8 @@ main:has(> section > h1) {
     }
   }
 
-  // ---------- Titolo delle sezioni ----------
-  // Sta fuori dai riquadri, al centro, grande come un h1 (solo nello stile) e
-  // con la linea dorata corta sotto. Parte dopo l'hero, che occupa la prima
-  // schermata: si vede solo scorrendo.
+  // ---------- Sections title ----------
+  // Styled like an h1, but kept as h2 for the heading order.
   > h2 {
     @include l.side-space;
     margin-top: s.$space-xl;
@@ -184,21 +154,16 @@ main:has(> section > h1) {
     }
   }
 
-  // Subito dopo il titolo delle sezioni basta meno spazio
   > h2 + section:not(:first-child) {
     margin-top: s.$space-md;
   }
 
-  // ---------- Sezioni di approfondimento ----------
-  // Regolamento, Echi, Carte e Glossario: ognuna è un riquadro come nelle
-  // altre pagine. Panel, titolo con ornamento e paragrafi li dà lo stile comune
-  // delle sezioni (_page-sections.scss): qui solo spazio, pulsante e liste.
+  // ---------- Content sections ----------
+  // Panel and paragraph styles come from _page-sections.scss.
   > section:not(:first-child) {
-    // Spazio sopra il riquadro (sotto l'ultimo lo dà il padding di main)
     margin-top: s.$space-xl;
 
-    // Titolo della card: h3 ma con l'aspetto dei titoli delle altre pagine
-    // (grande, centrato, marrone, con l'ornamento sotto)
+    // h3 styled like the chapter titles of the other pages.
     > h3 {
       color: c.$color-text-secondary;
       font-size: t.$font-size-h2;
@@ -209,13 +174,10 @@ main:has(> section > h1) {
       }
     }
 
-    // Presentazione al centro (i testi dei tre passi, dentro la lista, restano a sinistra)
     > p {
       text-align: center;
     }
 
-    // Ventaglio di carte (sezione Carte): immagine decorativa centrata sotto il testo; da desktop
-    // sta a destra, come nel Figma, e il testo e il pulsante restano nella colonna di sinistra
     > img {
       @include page-sections.card-fan;
     }
@@ -224,8 +186,7 @@ main:has(> section > h1) {
       &:has(> img) {
         display: grid;
         grid-template-columns: 1fr auto;
-        // le righe vuote sopra e sotto (1fr) tengono titolo, testo e pulsante al centro
-        // dell'altezza dell'immagine, che occupa tutte le righe
+        // The empty 1fr rows center the text against the image, which spans all rows.
         grid-template-rows: 1fr auto auto auto 1fr;
         column-gap: s.$space-xl;
       }
@@ -247,16 +208,11 @@ main:has(> section > h1) {
       }
     }
 
-    // Pulsante dentro il riquadro (stesso dorato di "Gioca")
     > p:last-child > a {
       @include b.gold-button;
     }
 
-    // ---------- Echi: quattro schede, come nella pagina Echi e Scuole ----------
-    // Icona nel cerchio dorato a cavallo del bordo (che manca in alto), bordo
-    // nel colore dell'Eco, sfumatura in basso e nome in Cinzel. Su mobile due
-    // per riga se ci stanno (almeno 140px l'una), altrimenti una; 2 da tablet,
-    // 4 da desktop.
+    // ---------- Echo cards ----------
     > ul.echoes {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(8.75rem, 1fr));
@@ -273,13 +229,11 @@ main:has(> section > h1) {
       }
     }
 
-    // Scheda dell'Eco
     > ul.echoes > li {
       @extend %info-card;
       @include s.stack(sm);
       @include e.badge-card($echo-badge-mobile);
       align-items: center;
-      // Su mobile meno margine ai lati, per dare spazio al testo
       padding-inline: s.$space-xs;
       font-family: t.$font-title;
       font-size: t.$font-size-h3;
@@ -292,7 +246,6 @@ main:has(> section > h1) {
       }
     }
 
-    // Nome dell'Eco (h4) e frase di presentazione sotto
     > ul.echoes > li > h4 {
       font: inherit;
     }
@@ -315,8 +268,7 @@ main:has(> section > h1) {
       }
     }
 
-    // Colore di ogni Eco (stesso ordine dell'elenco: Dominio, Sapienza,
-    // Inganno, Oblio): bordo e cerchio, come nella pagina Echi e Scuole
+    // Colors are assigned by position: the HTML list must follow the order of e.$echo-colors.
     $position: 1;
 
     @each $id, $color in e.$echo-colors {
@@ -332,10 +284,8 @@ main:has(> section > h1) {
     }
   }
 
-  // ---------- Regolamento: i tre passi ----------
+  // ---------- Rules: three steps ----------
   > section:has(> ol.steps) {
-    // I tre passi: uno sotto l'altro su mobile, affiancati in tre colonne da desktop.
-    // Ogni passo è centrato: titolo e testo
     > ol.steps {
       @include s.stack(lg);
       padding: 0;
@@ -354,8 +304,6 @@ main:has(> section > h1) {
       text-align: center;
     }
 
-    // Titolo del passo (h4, ma nel carattere dei titoli) con la stella
-    // decorativa sotto, da sola su una riga e centrata
     > ol.steps > li > h4 {
       font-family: t.$font-title;
       font-size: t.$font-size-h3;
@@ -373,7 +321,7 @@ main:has(> section > h1) {
   }
 }
 
-// Rimbalzo leggero verso il basso (con prefers-reduced-motion il reset comune lo ferma)
+// The shared reset stops it under prefers-reduced-motion.
 @keyframes scroll-hint {
   0%,
   100% {
@@ -381,6 +329,6 @@ main:has(> section > h1) {
   }
 
   50% {
-    transform: translateY(0.5rem); // 8px
+    transform: translateY(0.5rem);
   }
 }

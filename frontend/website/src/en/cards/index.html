@@ -11,7 +11,6 @@
     imageAlt="Golden emblem with a blue central star and a swirl of four colours."
   />
   <load src="_partials/header-photo-preload.html" />
-  <!-- structured data: breadcrumb path of the page -->
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -38,7 +37,6 @@
   <load src="_partials/header-en.html" pathIt="/carte/"/>
   <main id="content">
 
-    <!-- page header: breadcrumb and title (no introduction text) -->
     <header>
       <nav aria-label="Breadcrumb">
         <ol>
@@ -49,7 +47,7 @@
       <h1>Cards</h1>
     </header>
 
-    <!-- filters: each button opens a menu (fieldset) with the options; the JS handles opening, "Apply" and "Reset". The buttons are disabled until the cards arrive: the form is visible from the start to keep its place -->
+    <!-- Visible from the start, with disabled buttons, to hold its place until the cards load. -->
     <form id="filters" aria-labelledby="filters-title">
       <h2 id="filters-title">Filter cards</h2>
       <ul>
@@ -103,14 +101,13 @@
       </ul>
     </form>
 
-    <!-- gallery: all cards come from the catalogue (fetch); the JS fills the list with one <li> per card, and each card is built in layers (images + HTML text, accessible label on the card). The JS also handles the loading message, the error and .no-results when there are no cards -->
     <section aria-labelledby="gallery-title">
       <h2 id="gallery-title" class="visually-hidden" tabindex="-1">Card Gallery</h2>
-      <!-- messaggi per gli screen reader: i contenitori sono già nella pagina (vuoti) perché il cambio di testo venga annunciato; il JS scrive il caricamento in #cards-status (solo per gli screen reader: a vista c'è lo scheletro) e l'errore in #cards-error -->
+      <!-- Empty live regions already in the page, so screen readers announce their text changes. -->
       <div id="cards-status" role="status" class="visually-hidden"></div>
       <div id="cards-error" role="alert"></div>
       <ul id="card-list" aria-busy="true">
-        <!-- scheletro: 12 segnaposto (una pagina) grandi come le carte, tengono il posto della griglia finché le carte non arrivano; il JS li sostituisce con le carte vere -->
+        <!-- Skeleton: holds the grid's place until the cards replace it. -->
         <li aria-hidden="true"></li>
         <li aria-hidden="true"></li>
         <li aria-hidden="true"></li>
@@ -127,7 +124,6 @@
       <div role="status">
         <p class="no-results" hidden>No results found.</p>
       </div>
-      <!-- pagination: 12 cards per page; the JS shows the nav only when there is more than one page and writes the status ("Page 1 of 5") in the <p> -->
       <nav id="pagination" aria-label="Pagination" hidden>
         <button type="button"><span class="visually-hidden">Previous</span></button>
         <p role="status"></p>
@@ -135,7 +131,6 @@
       </nav>
     </section>
 
-    <!-- dettaglio di una carta: il JS riempie la carta grande e il pannello con tutti i dati e apre il dialog con showModal() -->
     <dialog id="card-detail" aria-labelledby="card-detail-title">
       <button type="button"><span class="visually-hidden">Close</span></button>
       <div></div>

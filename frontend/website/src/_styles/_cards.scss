@@ -1,11 +1,5 @@
-// =============================================================
-// Carta (componente .card, costruito da _js/card.js)
-// Strati dal basso: illustrazione, cornice, strato colore, icone, testi.
-// Riferimento: carta di 750 x 1050 "punti". Posizioni in % (rispetto alla carta);
-// testi in em: la dimensione della carta si cambia solo con il font-size
-// del .card (1em = 16 punti, quindi la carta è larga 46.875em).
-// Misure (zone) dal componente React; font, colori e minimi dalle specifiche della carta.
-// =============================================================
+// Card component (built by card.js) and Cards page grid.
+// The whole card scales with the .card font-size; zone positions come from the React component.
 
 @use "sass:color";
 @use "../../../shared/styles/colors" as c;
@@ -15,28 +9,22 @@
 @use "../../../shared/styles/typography-vars" as t;
 @use "page-layout" as l;
 
-// Misure di riferimento della carta
 $ref-width: 750;
 $ref-height: 1050;
 
-// Colore dei numeri (costo, ATK, DEF) e delle scritte sulla fascia: crema della palette.
-// Se il contrasto sul colore dell'Eco non bastasse, i numeri passano al bianco #fff.
 $light-text: c.$color-bg-primary;
 
-// Ombra dei numeri e delle scritte sulla fascia: nero del gruppo con trasparenza
 $text-shadow-color: color.change(c.$color-oblivion, $alpha: 0.67);
 
 // ---------------------------------------------------------------
-// Funzione e mixin
+// Function and mixins
 // ---------------------------------------------------------------
 
-// Da misura di riferimento (punti su 750 x 1050) a em: 16 punti = 1em
 @function ref-em($units) {
   @return $units * 0.0625em;
 }
 
-// Posiziona un elemento con gli angoli (sinistra, alto, destra, basso)
-// presi dal riferimento 750 x 1050; il calc() lo trasforma in % della carta
+// Places a zone from its corners on the reference card.
 @mixin place($left, $top, $right, $bottom) {
   left: calc(#{$left} / #{$ref-width} * 100%);
   top: calc(#{$top} / #{$ref-height} * 100%);
@@ -44,15 +32,12 @@ $text-shadow-color: color.change(c.$color-oblivion, $alpha: 0.67);
   height: calc((#{$bottom} - #{$top}) / #{$ref-height} * 100%);
 }
 
-// La carta prende il font-size dalla larghezza del suo contenitore
-// (che deve avere container-type: inline-size): così è larga quanto lui.
-// Usato nella griglia e nel dettaglio
+// Makes the card as wide as its container, which needs container-type: inline-size.
 @mixin fit-container {
   font-size: calc(100cqw / #{$card-width-em});
 }
 
-// Bottone tondo con bordo scuro (paginazione e "Chiudi" del dettaglio).
-// La misura e l'hover li decide chi lo usa
+// The caller sets size and hover.
 @mixin round-button {
   padding: 0;
   border: 1px solid c.$color-text-primary;
@@ -63,15 +48,14 @@ $text-shadow-color: color.change(c.$color-oblivion, $alpha: 0.67);
 }
 
 // ---------------------------------------------------------------
-// Placeholder (stili in comune)
+// Placeholders
 // ---------------------------------------------------------------
 
-// ogni strato è posizionato sopra la carta; l'ordine nell'HTML è l'ordine di sovrapposizione
+// Layers stack in HTML order.
 %layer {
   position: absolute;
 }
 
-// strato grande come tutta la carta
 %layer-full {
   @extend %layer;
   inset: 0;
@@ -79,7 +63,6 @@ $text-shadow-color: color.change(c.$color-oblivion, $alpha: 0.67);
   height: 100%;
 }
 
-// testo centrato nel suo riquadro
 %centered-text {
   @extend %layer;
   display: flex;
@@ -89,7 +72,7 @@ $text-shadow-color: color.change(c.$color-oblivion, $alpha: 0.67);
   line-height: 1.05;
 }
 
-// numeri grandi (costo, ATK, DEF): Playfair Display nero 900, fissi (non si riducono)
+// Fixed size: fit-text.js never shrinks these.
 %big-number {
   @extend %centered-text;
   font-family: t.$font-card-number;
@@ -101,7 +84,6 @@ $text-shadow-color: color.change(c.$color-oblivion, $alpha: 0.67);
   text-shadow: 0 ref-em(3) ref-em(6) $text-shadow-color;
 }
 
-// scritte "Scuola: ..." ed "Eco: ..." sulla fascia della carta
 %strip-text {
   @extend %layer;
   display: flex;
@@ -116,32 +98,28 @@ $text-shadow-color: color.change(c.$color-oblivion, $alpha: 0.67);
 }
 
 // ---------------------------------------------------------------
-// Carta
+// Card
 // ---------------------------------------------------------------
 
 .card {
   position: relative;
-  // la carta crea un suo "gruppo": il multiply dello strato colore agisce solo sulle sue immagini
-  isolation: isolate;
+  isolation: isolate; // keeps the tint's multiply inside the card
   width: ref-em($ref-width);
   aspect-ratio: #{$ref-width} / #{$ref-height};
   font-family: t.$font-card-text;
-  // i testi sulla pergamena e il nome ereditano questo colore (scuro: sono sul chiaro)
   color: c.$color-text-primary;
   user-select: none;
 
-  // senza cornice dal backend: riquadro scuro, quindi i testi diventano chiari
   &--no-frame {
     color: $light-text;
   }
 
-  // Oblio: sulla carta il nero puro coprirebbe la texture della cornice (moltiplica),
-  // quindi usa il grigio scuro della palette. Il JS non imposta --card-color per Oblio.
+  // Pure black would hide the frame texture under multiply; card.js skips --card-color here.
   &--echo-oblivion {
     --card-color: #{c.$color-oblivion-card};
   }
 
-  // riquadro scuro con bordo dorato (solo se manca la cornice)
+  // Only when the frame is missing
   &__box {
     @extend %layer-full;
     border: ref-em(12) solid c.$color-border;
@@ -149,14 +127,12 @@ $text-shadow-color: color.change(c.$color-oblivion, $alpha: 0.67);
     background-color: c.$color-text-primary;
   }
 
-  // strato 1: illustrazione (riempie la finestra della cornice, che copre i bordi)
   &__illustration {
     @extend %layer;
     @include place(44, 112, 706, 636);
     object-fit: cover;
     object-position: 50% 30%;
 
-    // manca l'illustrazione: riquadro scuro con la scritta (decorativa) al centro
     &--empty {
       display: grid;
       place-items: center;
@@ -173,14 +149,12 @@ $text-shadow-color: color.change(c.$color-oblivion, $alpha: 0.67);
     }
   }
 
-  // strato 2: cornice della rarità
   &__frame {
     @extend %layer-full;
     pointer-events: none;
   }
 
-  // strato 3: colore dell'Eco, applicato solo dove la maschera (maskImage, impostata dal JS) è visibile;
-  // multiply = il colore si mescola a texture e ombre della cornice
+  // Echo color, masked by card.js; multiply keeps the frame texture and shadows.
   &__tint {
     @extend %layer-full;
     background-color: var(--card-color);
@@ -190,7 +164,6 @@ $text-shadow-color: color.change(c.$color-oblivion, $alpha: 0.67);
     pointer-events: none;
   }
 
-  // strato 4: icone di scuola ed Eco, a sinistra delle scritte sulla fascia
   &__icon {
     @extend %layer;
     object-fit: contain;
@@ -204,7 +177,6 @@ $text-shadow-color: color.change(c.$color-oblivion, $alpha: 0.67);
     }
   }
 
-  // strato 5: testi
   &__cost {
     @include place(56, 50, 136, 130);
     @extend %big-number;
@@ -220,8 +192,7 @@ $text-shadow-color: color.change(c.$color-oblivion, $alpha: 0.67);
     @extend %big-number;
   }
 
-  // nome nella targhetta in alto: Cormorant Garamond, una riga sola (il JS lo riduce
-  // fino al minimo di 27 punti; se ancora non entra viene tagliato con "...")
+  // fit-text.js shrinks long names; the ellipsis covers those still too long.
   &__name {
     @include place(190, 43, 640, 105);
     @extend %centered-text;
@@ -243,7 +214,6 @@ $text-shadow-color: color.change(c.$color-oblivion, $alpha: 0.67);
     @extend %strip-text;
   }
 
-  // zona della pergamena: descrizione oppure effetto (il JS riduce il testo fino al minimo di 22 punti)
   &__body {
     @include place(80, 742, 672, 864);
     @extend %layer;
@@ -264,8 +234,7 @@ $text-shadow-color: color.change(c.$color-oblivion, $alpha: 0.67);
     line-height: 1.18;
   }
 
-  // testo troppo lungo anche alla grandezza minima: il JS aggiunge --clamped e imposta --lines
-  // (le righe che entrano); il resto è tagliato con i puntini "…"
+  // Set by fit-text.js, with --lines, when the text doesn't fit even at its minimum size.
   &__body--clamped &__effect-text,
   &__body--clamped &__description {
     display: -webkit-box;
@@ -275,21 +244,18 @@ $text-shadow-color: color.change(c.$color-oblivion, $alpha: 0.67);
     line-clamp: var(--lines);
   }
 
-  // descrizione (carte senza effetto): EB Garamond corsivo 500
   &__description {
     margin: 0;
     font-style: italic;
     font-weight: t.$font-weight-medium;
   }
 
-  // nome dell'effetto: EB Garamond 700
   &__effect-name {
     display: block;
     margin-bottom: 0.25em;
     font-weight: t.$font-weight-bold;
   }
 
-  // testo dell'effetto: EB Garamond 400
   &__effect-text {
     margin: 0;
     font-weight: t.$font-weight-regular;
@@ -297,18 +263,12 @@ $text-shadow-color: color.change(c.$color-oblivion, $alpha: 0.67);
 }
 
 // ---------------------------------------------------------------
-// Messaggi della pagina Carte (contenitori nell'HTML, riempiti da _js/cards.js)
-// Caricamento (#cards-status): visually-hidden, lo legge solo lo screen reader
-// (a vista c'è lo scheletro delle carte); non va messo qui sotto, perché l'id
-// vincerebbe sulla classe e lo renderebbe di nuovo largo e visibile.
-// Errore (#cards-error): riquadro con i colori di feedback e bottone "Riprova".
-// Da vuoto non occupa spazio (regola delle regioni live in _page-sections.scss).
+// Error message. Don't style #cards-status here: the id would override its visually-hidden class.
 // ---------------------------------------------------------------
 #cards-error {
   @include s.stack(md);
-  // colonna stretta e centrata, con un margine ai lati anche sul mobile
   width: calc(100% - #{2 * s.$space-sm});
-  max-width: 40rem; // 640px
+  max-width: 40rem;
   margin-inline: auto;
   align-items: center;
   text-align: center;
@@ -318,9 +278,7 @@ $text-shadow-color: color.change(c.$color-oblivion, $alpha: 0.67);
   }
 }
 
-// errore: colori di feedback (contrasto testo/sfondo 12,5:1); il testo dice già
-// cosa è successo, il colore da solo non porta informazione.
-// Solo con un messaggio dentro: da vuoto non deve comparire un riquadro senza testo
+// Only with a message, so the empty live region shows no box.
 #cards-error:not(:empty) {
   @include s.card-padding;
   border: 1px solid c.$color-error;
@@ -335,15 +293,9 @@ $text-shadow-color: color.change(c.$color-oblivion, $alpha: 0.67);
 }
 
 // ---------------------------------------------------------------
-// Elenco delle carte (#card-list, riempito da _js/cards.js)
-// Griglia: 2 carte per riga su mobile, 3 da tablet, 4 da desktop.
-// Ogni <li> è un "container": la carta prende la larghezza della sua cella
-// (100cqw = larghezza del <li>) e il font-size si adatta di conseguenza,
-// così le misure in em della carta restano valide a qualsiasi larghezza.
+// Card list
 // ---------------------------------------------------------------
-// Il riquadro della galleria è più largo e con meno margine delle altre pagine, perché le carte
-// siano il più grandi possibile (il testo sulla carta è piccolo): su mobile quasi a tutto schermo
-// (carte da ~170px invece di 146px), da tablet largo come il contenuto del sito (1200px).
+// Wider and tighter than other panels, to make the cards (and their text) as large as possible.
 main > section:has(> #card-list) {
   width: calc(100% - #{2 * s.$space-2xs});
   padding: s.$space-2xs;
@@ -354,12 +306,11 @@ main > section:has(> #card-list) {
   }
 }
 
-$card-width-em: 46.875; // larghezza della carta in em (750 / 16)
+$card-width-em: 46.875;
 
 #card-list {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  // su mobile poco spazio tra le carte (le fa più grandi); da tablet il gap normale
   gap: s.$space-xs;
   margin: 0;
   padding: 0;
@@ -379,20 +330,18 @@ $card-width-em: 46.875; // larghezza della carta in em (750 / 16)
     position: relative;
   }
 
-  // Scheletro del caricamento (12 <li aria-hidden="true"> vuoti nell'HTML): riquadri
-  // grandi come una carta, così la pagina non salta quando arrivano le carte vere
+  // Loading skeleton: card-shaped placeholders that prevent layout shift.
   > li[aria-hidden="true"] {
     aspect-ratio: #{$ref-width} / #{$ref-height};
     border-radius: 4%;
     background-color: c.$color-bg-secondary;
 
-    // pulsa piano (non con prefers-reduced-motion)
     @media (prefers-reduced-motion: no-preference) {
       animation: card-skeleton-pulse 1.5s ease-in-out infinite alternate;
     }
   }
 
-  // Bottone trasparente sopra la carta: apre il dettaglio (_js/cards.js)
+  // Transparent button over the card, opens the detail view.
   > li > button {
     position: absolute;
     inset: 0;
@@ -405,7 +354,6 @@ $card-width-em: 46.875; // larghezza della carta in em (750 / 16)
     cursor: pointer;
   }
 
-  // la carta si solleva appena sotto il mouse (non con prefers-reduced-motion)
   @media (prefers-reduced-motion: no-preference) {
     .card {
       transition: transform 0.15s;

@@ -11,7 +11,6 @@
     imageAlt="Golden emblem with a blue central star and a swirl of four colours."
   />
   <load src="_partials/header-photo-preload.html" />
-  <!-- structured data: breadcrumb path of the page -->
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -38,7 +37,6 @@
   <load src="_partials/header-en.html" pathIt="/glossario/"/>
   <main id="content">
 
-    <!-- page header: breadcrumb, title and introduction -->
     <header>
       <nav aria-label="Breadcrumb">
         <ol>
@@ -51,20 +49,17 @@
       <p>The world of Echoes' War, word by word. Here you will find the terms you need to understand the cards and follow the battles.</p>
     </header>
 
-    <!-- search: the JS filters the terms -->
     <form id="search-form" role="search">
       <label for="search" class="visually-hidden">Search for a term</label>
       <input type="search" id="search" name="search" placeholder="Search for a term" autocomplete="off">
       <button type="submit">Search</button>
     </form>
-    <!-- numero di risultati: lo scrive il JS ("3 risultati"); vuoto finché non si cerca -->
     <p id="results-count" role="status"></p>
-    <!-- il contenitore con role="status" è sempre nella pagina: quando il JS mostra il messaggio, lo screen reader lo annuncia -->
+    <!-- Always in the page, so screen readers announce the message when it appears. -->
     <div role="status">
       <p class="no-results" hidden>No results found.</p>
     </div>
 
-    <!-- terms grouped by letter -->
     <section id="terms">
       <h2>Game Terms</h2>
 

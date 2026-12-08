@@ -1,6 +1,4 @@
-# robots.txt di Echoes' War
-# Tutti i crawler possono visitare tutto il sito.
-# La 404 non si blocca qui: ha già il meta noindex, che il crawler deve poter leggere.
+# 404 pages aren't blocked here: crawlers must be able to read their noindex meta.
 User-agent: *
 Allow: /
 

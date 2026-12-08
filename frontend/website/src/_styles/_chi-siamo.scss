@@ -1,9 +1,4 @@
-// =============================================================
-// Pagina Chi siamo (/chi-siamo/ e /en/about-us/)
-// Si usano gli id delle sezioni, che esistono solo in questa pagina:
-//   #game, #team (con tre gruppi dentro), #contacts
-// Riquadri, titoli con ornamento e intestazione sono in _page-sections.scss.
-// =============================================================
+// About us page. Targets section ids that exist only here.
 
 @use "../../../shared/styles/colors" as c;
 @use "../../../shared/styles/spacing" as s;
@@ -13,13 +8,10 @@
 @use "../../../shared/styles/buttons" as b;
 @use "page-sections";
 
-// Foto dei membri (dal Figma: cerchio da 112px con anello dorato)
-$photo-size: 7rem; // 112px
+$photo-size: 7rem;
 
 // ---------------------------------------------------------------
-// Introduzione nell'intestazione: i due paragrafi stanno in un riquadro come
-// gli altri capitoli (solo in questa pagina, riconosciuta dal #team; le altre
-// intestazioni restano com'erano)
+// Header intro, boxed on this page only (matched through #team)
 // ---------------------------------------------------------------
 main:has(> #team) > header > div {
   @include s.card-padding;
@@ -27,7 +19,6 @@ main:has(> #team) > header > div {
   @include page-sections.panel;
   text-align: center;
 
-  // Titolo "Nexus9": come i titoli dei capitoli (marrone, con l'ornamento sotto)
   > h2 {
     color: c.$color-text-secondary;
 
@@ -36,7 +27,6 @@ main:has(> #team) > header > div {
     }
   }
 
-  // Testo in un blocco di righe non troppo lunghe, centrato nel riquadro
   > p {
     width: 100%;
     max-width: l.$text-width;
@@ -45,15 +35,12 @@ main:has(> #team) > header > div {
 }
 
 // ---------------------------------------------------------------
-// Il nostro gioco: ventaglio di carte decorativo (alt vuoto), centrato tra il
-// testo e il pulsante "Gioca ora"
+// Our game
 // ---------------------------------------------------------------
 #game > img {
   @include page-sections.card-fan;
 }
 
-// Pulsante "Gioca ora" in fondo al riquadro: link con lo stesso stile dei
-// "Link utili", centrato
 #game > p:last-child {
   text-align: center;
 
@@ -62,12 +49,9 @@ main:has(> #team) > header > div {
   }
 }
 
-// Decorazioni fantasy (file in public/images/decorations): una stella sopra
-// il titolo e due spirali ad acquerello, rossa e blu, dietro agli angoli del
-// riquadro. Le spirali stanno sotto al testo e sono molto chiare, quindi il
-// contrasto del testo non cambia.
+// Decorations: the swirls sit behind the text, faint enough to keep its contrast.
 $game-star: url("/images/decorations/decoration-star.webp");
-$game-swirl-size: 9rem; // 144px
+$game-swirl-size: 9rem;
 $game-swirl-opacity: 0.35;
 
 #game {
@@ -75,17 +59,16 @@ $game-swirl-opacity: 0.35;
   isolation: isolate;
   overflow: clip;
 
-  // Stella centrata sopra il titolo
   > h2::before {
     content: "";
     display: block;
-    width: s.$space-xl; // 48px
+    width: s.$space-xl;
     height: s.$space-xl;
     margin: 0 auto s.$space-2xs;
     background: $game-star center / contain no-repeat;
   }
 
-  // Spirali: rossa in basso a sinistra, blu in alto a destra
+  // Swirls
   &::before,
   &::after {
     content: "";
@@ -123,13 +106,11 @@ $game-swirl-opacity: 0.35;
 }
 
 // ---------------------------------------------------------------
-// Il team: tre gruppi, ognuno con il suo titolo e tre persone
+// Team
 // ---------------------------------------------------------------
 #team > section {
   @include s.stack(sm);
 
-  // Titolo del gruppo in Cinzel marrone, centrato, con una linea dorata
-  // a sinistra e una a destra
   > h3 {
     display: flex;
     align-items: center;
@@ -146,8 +127,7 @@ $game-swirl-opacity: 0.35;
     }
   }
 
-  // Griglia su 4 colonne: ogni scheda ne occupa 2, così la terza persona
-  // sta al centro della riga sotto. Da tablet 3 colonne, una riga per gruppo.
+  // On mobile, four columns with cards spanning two let a third member be centered below.
   > ul {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -177,14 +157,12 @@ $game-swirl-opacity: 0.35;
   }
 }
 
-// Membro: foto circolare e nome, senza riquadro (il ruolo è nel titolo del gruppo)
 #team li {
   @include s.stack(sm);
   align-items: center;
   text-align: center;
 
   > img {
-    // Mai più larga della colonna: su schermi piccoli si rimpicciolisce
     width: 100%;
     max-width: $photo-size;
     height: auto;
@@ -201,7 +179,7 @@ $game-swirl-opacity: 0.35;
 }
 
 // ---------------------------------------------------------------
-// Contatti: etichetta in grassetto, indirizzo in marrone sottolineato
+// Contacts
 // ---------------------------------------------------------------
 #contacts > dl {
   width: 100%;
@@ -216,11 +194,9 @@ $game-swirl-opacity: 0.35;
     color: c.$color-text-secondary;
     font-weight: t.$font-weight-semibold;
     text-decoration: underline;
-    // Area cliccabile di almeno 44px
     @include s.touch-target;
     display: inline-flex;
     align-items: center;
-    // overflow-wrap per gli indirizzi lunghi su schermi stretti
-    overflow-wrap: anywhere;
+    overflow-wrap: anywhere; // long addresses on narrow screens
   }
 }

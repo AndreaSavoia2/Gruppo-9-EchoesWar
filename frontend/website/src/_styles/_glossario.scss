@@ -1,10 +1,4 @@
-// =============================================================
-// Pagina Glossario (/glossario/ e /en/glossary/)
-// Si usano gli id che esistono solo in questa pagina:
-//   form#search-form (ricerca), #terms con le lettere dentro
-// Riquadro, titolo con ornamento sono
-// in _page-sections.scss.
-// =============================================================
+// Glossary page: search form, result count and terms.
 
 @use "../../../shared/styles/colors" as c;
 @use "../../../shared/styles/spacing" as s;
@@ -14,16 +8,15 @@
 @use "../../../shared/styles/buttons" as b;
 @use "page-sections";
 
-// Icone (file in public/images/icons)
 $icon-search: url("/images/icons/icon-search.svg");
 
-$icon-size: 1.25rem; // 20px
-// Campo di ricerca: bordo scuro (contrasto almeno 3:1, dal Figma) e spazio per la lente
+$icon-size: 1.25rem;
+// Dark border for non-text contrast.
 $field-border: 1.5px solid c.$color-text-primary;
-$field-padding-left: 2.75rem; // 44px: 14px + lente 20px + 10px
+$field-padding-left: 2.75rem;
 
 // ---------------------------------------------------------------
-// Ricerca: riquadro con etichetta, campo e bottone sulla stessa riga
+// Search
 // ---------------------------------------------------------------
 main > form#search-form {
   @include l.content-width(l.$column-width);
@@ -34,7 +27,6 @@ main > form#search-form {
   align-items: center;
   gap: s.$space-2xs;
 
-  // Campo: lente decorativa a sinistra
   > input {
     @include s.touch-target;
     min-width: 0;
@@ -43,15 +35,13 @@ main > form#search-form {
     border-radius: s.$radius-md;
     background: c.$color-bg-primary $icon-search left 0.875rem center / #{$icon-size} no-repeat;
 
-    // Il segnaposto sostituisce l'etichetta visibile: colore marrone (contrasto
-    // sopra 4,5:1) invece del grigio chiaro di default del browser
+    // The placeholder stands in for the visible label, so it needs more contrast than the default.
     &::placeholder {
       color: c.$color-text-secondary;
       opacity: 1;
     }
   }
 
-  // Bottone: stesso stile dei "Link utili" delle altre pagine
   > button {
     @include page-sections.button-base;
     @include page-sections.button-gold;
@@ -59,9 +49,7 @@ main > form#search-form {
 }
 
 // ---------------------------------------------------------------
-// Numero di risultati ("3 risultati"): testo piccolo sotto il campo.
-// Da vuoto non occupa spazio, ma resta per gli screen reader
-// (regola delle regioni live in _page-sections.scss)
+// Result count
 // ---------------------------------------------------------------
 main > p#results-count {
   @include l.content-width(l.$column-width);
@@ -70,12 +58,11 @@ main > p#results-count {
 }
 
 // ---------------------------------------------------------------
-// Termini: ogni lettera ha la sua intestazione, poi le schede
+// Terms, grouped by letter
 // ---------------------------------------------------------------
 #terms > section {
   @include s.stack(sm);
 
-  // Lettera in Cinzel con una linea dorata che si allunga a destra
   > h3 {
     display: flex;
     align-items: center;
@@ -91,7 +78,6 @@ main > p#results-count {
     }
   }
 
-  // Schede: 1 colonna su mobile e tablet, 2 da desktop
   > dl {
     display: grid;
     @include s.grid-gap;
@@ -102,22 +88,17 @@ main > p#results-count {
   }
 }
 
-// Il JS (glossary.js) nasconde con hidden i termini, le lettere e la sezione che non corrispondono alla ricerca.
-// Serve la regola: stack e grid impostano display e batterebbero lo hidden predefinito del browser
+// For the elements glossary.js hides: stack and grid set display, which would override hidden.
 #terms [hidden],
 #terms[hidden] {
   display: none;
 }
 
-// Scheda del termine (usa %info-card come le altre pagine)
 #terms dl > div {
   @extend %info-card;
   @include s.stack(sm);
-  // Sfondo beige, diverso da quello del riquadro che contiene le schede
   background-color: c.$color-bg-secondary;
 
-  // Termine in Cinzel grassetto con una linea dorata corta sotto,
-  // definizione in Inter: così le due righe si distinguono subito
   dt {
     font-family: t.$font-title;
     font-size: t.$font-size-h3;
@@ -126,7 +107,7 @@ main > p#results-count {
     &::after {
       content: "";
       display: block;
-      width: s.$space-xl; // 48px
+      width: s.$space-xl;
       height: 1px;
       margin-top: s.$space-2xs;
       background-color: c.$color-border;

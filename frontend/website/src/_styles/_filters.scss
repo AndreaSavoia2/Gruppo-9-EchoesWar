@@ -1,11 +1,4 @@
-// =============================================================
-// Filtri della pagina Carte (form#filters, riempito da _js/filters.js)
-// Dal Figma (Filtri 2080:2031, chip Galleria/Filtro 2079:1950): titolo con stella e chip
-// a pillola con freccia. Il Figma ha solo i chip (frame ridotto a metà: 22px = 44px reali);
-// il menu aperto non c'è e l'abbiamo disegnato noi: un pannello sotto la riga dei chip.
-// Il form è visibile da subito (così la pagina non salta), ma i bottoni restano disabled
-// finché le carte non sono arrivate: il JS li attiva in setupFilters.
-// =============================================================
+// Cards page filters (form#filters, filled by filters.js).
 
 @use "../../../shared/styles/colors" as c;
 @use "../../../shared/styles/spacing" as s;
@@ -17,22 +10,20 @@
 $icon-star: url("/images/decorations/decoration-star.webp");
 $icon-chevron-down: url("/images/icons/icon-chevron-down.svg");
 $icon-chevron-up: url("/images/icons/icon-chevron-up.svg");
-$icon-size: 1.125rem; // 18px, freccia dei chip
-$star-size: 1.75rem; // 28px
-$option-min-width: 11rem; // 176px: larghezza minima di una colonna di opzioni
-$options-max-height: 50vh; // oltre questa altezza le opzioni scorrono
+$icon-size: 1.125rem;
+$star-size: 1.75rem;
+$option-min-width: 11rem;
+$options-max-height: 50vh;
 
 // ---------------------------------------------------------------
-// Riquadro: titolo, riga dei chip e (da aperto) il menu
+// Form
 // ---------------------------------------------------------------
 main > form#filters {
   @include l.content-width;
   @include s.stack(md);
-  // Il menu aperto si posiziona rispetto al form
-  position: relative;
+  position: relative; // anchors the open menu
   padding-block: s.$space-sm;
 
-  // Titolo "Filtra le carte": Inter semibold con la stella davanti (non è un titolo in Cinzel)
   > h2 {
     @include s.inline-gap;
     display: flex;
@@ -52,7 +43,6 @@ main > form#filters {
     }
   }
 
-  // Riga dei chip: vanno a capo se non ci stanno
   > ul {
     @include s.inline-gap;
     display: flex;
@@ -65,9 +55,7 @@ main > form#filters {
 }
 
 // ---------------------------------------------------------------
-// Chip (bottone che apre il menu): chiuso, aperto, selezionato
-// Selezionato = filtro applicato: il JS mette data-selected e scrive la scelta
-// nell'etichetta (es. "Scuola: Mago"). Se è anche aperto vale l'aperto (bordo più spesso).
+// Chips (menu buttons). The open style comes last so it wins over the selected one.
 // ---------------------------------------------------------------
 main > form#filters > ul > li > button[aria-controls] {
   @include s.touch-target;
@@ -85,7 +73,6 @@ main > form#filters > ul > li > button[aria-controls] {
   line-height: 1;
   cursor: pointer;
 
-  // Freccia giù da chiuso (decorativa: lo stato lo dice aria-expanded)
   &::after {
     content: "";
     flex-shrink: 0;
@@ -98,7 +85,7 @@ main > form#filters > ul > li > button[aria-controls] {
     background-color: c.$color-bg-secondary;
   }
 
-  // Disattivato durante il caricamento: bordo, testo e freccia più chiari
+  // While the cards are loading
   &:disabled {
     border-color: c.$color-disabled;
     color: c.$color-disabled;
@@ -109,8 +96,7 @@ main > form#filters > ul > li > button[aria-controls] {
     }
   }
 
-  // Selezionato: sfondo oro e bordo di 1,5px (0,5px in più con inset, così il chip
-  // non cambia dimensione)
+  // data-selected: filter applied. The inset shadow thickens the border without resizing the chip.
   &[data-selected] {
     background-color: c.$color-bg-decorative;
     box-shadow: inset 0 0 0 0.5px c.$color-text-primary;
@@ -120,7 +106,6 @@ main > form#filters > ul > li > button[aria-controls] {
     }
   }
 
-  // Aperto: bordo di 2px (con inset) e freccia su; lo sfondo secondario solo se non è selezionato
   &[aria-expanded="true"] {
     box-shadow: inset 0 0 0 1px c.$color-text-primary;
 
@@ -134,7 +119,7 @@ main > form#filters > ul > li > button[aria-controls] {
   }
 }
 
-// "Azzera tutti i filtri": testo marrone sottolineato, diverso dai chip
+// Reset all filters
 main > form#filters > ul > li > button[type="reset"] {
   @include s.touch-target;
   padding-inline: s.$space-xs;
@@ -158,8 +143,7 @@ main > form#filters > ul > li > button[type="reset"] {
 }
 
 // ---------------------------------------------------------------
-// Menu aperto: pannello a tutta larghezza del form, sotto la riga dei chip
-// (sta sopra le carte, per questo ha uno sfondo pieno e l'ombra)
+// Open menu: panel over the cards, as wide as the form
 // ---------------------------------------------------------------
 main > form#filters > ul > li > fieldset:not([hidden]) {
   @include s.card-padding;
@@ -174,9 +158,7 @@ main > form#filters > ul > li > fieldset:not([hidden]) {
   background-color: c.$color-bg-primary;
   box-shadow: b.$pill-shadow;
 
-  // Nome del gruppo (nel Figma non c'è: lo teniamo visibile come titolo del pannello).
-  // Di base il browser mette la legend sopra la linea del bordo: con float e larghezza
-  // piena resta dentro il pannello, e l'elemento dopo riparte sotto (clear)
+  // Floating keeps the legend inside the panel instead of on the border line.
   > legend {
     float: left;
     width: 100%;
@@ -185,7 +167,6 @@ main > form#filters > ul > li > fieldset:not([hidden]) {
     font-weight: t.$font-weight-semibold;
   }
 
-  // Opzioni: tante colonne quante ne stanno; se sono troppe scorrono
   > ul {
     clear: both;
     display: grid;
@@ -197,7 +178,6 @@ main > form#filters > ul > li > fieldset:not([hidden]) {
     list-style: none;
   }
 
-  // Ogni opzione è tutta cliccabile (casella + nome)
   label {
     @include s.touch-target;
     @include s.inline-gap;
@@ -213,7 +193,7 @@ main > form#filters > ul > li > fieldset:not([hidden]) {
     accent-color: c.$color-text-primary;
   }
 
-  // "Applica" e "Azzera"
+  // Apply and reset
   > div {
     display: flex;
     flex-wrap: wrap;
@@ -227,12 +207,10 @@ main > form#filters > ul > li > fieldset:not([hidden]) {
     font-size: t.$font-size-button;
   }
 
-  // Applica: come il bottone della ricerca del Glossario (oro)
   button[type="submit"] {
     @include page-sections.button-gold;
   }
 
-  // Azzera: solo bordo, meno evidente
   button[type="reset"] {
     border: 1px solid c.$color-text-primary;
     background: transparent;
