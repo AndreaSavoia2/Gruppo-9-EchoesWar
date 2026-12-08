@@ -1,9 +1,4 @@
-// ==========================================================================
-// SHARED – file principale
-// Genera il CSS comune: font, reset e stili di base del testo.
-// Ogni parte del frontend lo importa UNA volta nel suo SCSS principale.
-// Istruzioni complete: shared/styles/README.md
-// ==========================================================================
+// Shared base CSS: import it once in each app's main SCSS (see README.md in this folder).
 
 @use "fonts";
 @use "reset";

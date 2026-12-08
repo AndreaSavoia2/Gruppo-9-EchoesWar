@@ -1,19 +1,10 @@
-// ==========================================================================
-// TIPOGRAFIA
-// Stili di base del Figma (body, h1–h6, classi di testo), applicati da soli.
-// Genera CSS: si importa solo da main.scss.
-// Le variabili (font, dimensioni, pesi, interlinea) sono in _typography-vars.scss:
-// nei componenti si importa quel file, non questo.
-// ==========================================================================
+// Emits CSS: import it only from main.scss.
+// Components must import typography-vars instead.
 
 @use "breakpoints" as bp;
 @use "colors" as c;
 @use "typography-vars" as t;
 
-
-// ==========================================================================
-// STILI DI BASE
-// ==========================================================================
 
 body {
   font-family: t.$font-body;
@@ -48,7 +39,7 @@ h3 {
   font-size: t.$font-size-h3;
 }
 
-// h4–h6 non sono nel Figma: testo in grassetto
+// h4–h6 have no title style: bold body text
 h4,
 h5,
 h6 {
@@ -57,7 +48,7 @@ h6 {
   font-weight: t.$font-weight-semibold;
 }
 
-// --- Classi di testo (stili Figma senza un tag dedicato) -----------------
+// --- Text classes ---------------------------------------------------------
 
 .text-subtitle {
   font-size: t.$font-size-subtitle-mobile;
