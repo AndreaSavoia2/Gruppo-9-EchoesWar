@@ -30,6 +30,9 @@ export default {
   'password.rule.met': 'done',
   'password.rule.missing': 'missing',
 
+  // Page description for the search engines (meta description, see applyLanguage)
+  'meta.description': 'Log in to Echoes’ War, the digital fantasy card game: open packs, build your deck and challenge other Resonants online.',
+
   // Login
   'login.title': 'Log in',
   'login.subtitle': 'Welcome back. Your next challenge awaits.',
