@@ -1,13 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--
-  Sitemap di Echoes' War: le 20 pagine del sito (10 IT + 10 EN), senza le 404 (noindex).
-  Ogni pagina indica anche la sua versione nell'altra lingua (hreflang), come nell'head.
-  Gli indirizzi devono coincidere con il canonical di ogni pagina.
--->
+<!-- 404 pages are left out (noindex). URLs must match each page's canonical. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
 
-  <!-- Home -->
+<!-- Home -->
   <url>
     <loc>https://echoeswar.it/</loc>
     <xhtml:link rel="alternate" hreflang="it" href="https://echoeswar.it/"/>
@@ -20,8 +16,7 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://echoeswar.it/en/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://echoeswar.it/en/"/>
   </url>
-
-  <!-- Regolamento -->
+<!-- Rules -->
   <url>
     <loc>https://echoeswar.it/regolamento/</loc>
     <xhtml:link rel="alternate" hreflang="it" href="https://echoeswar.it/regolamento/"/>
@@ -34,8 +29,7 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://echoeswar.it/en/rules/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://echoeswar.it/en/rules/"/>
   </url>
-
-  <!-- Echi e Scuole -->
+<!-- Echoes and School -->
   <url>
     <loc>https://echoeswar.it/echi-e-scuole/</loc>
     <xhtml:link rel="alternate" hreflang="it" href="https://echoeswar.it/echi-e-scuole/"/>
@@ -48,8 +42,7 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://echoeswar.it/en/echoes-and-schools/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://echoeswar.it/en/echoes-and-schools/"/>
   </url>
-
-  <!-- Carte -->
+<!-- Cards -->
   <url>
     <loc>https://echoeswar.it/carte/</loc>
     <xhtml:link rel="alternate" hreflang="it" href="https://echoeswar.it/carte/"/>
@@ -62,8 +55,7 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://echoeswar.it/en/cards/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://echoeswar.it/en/cards/"/>
   </url>
-
-  <!-- Glossario -->
+<!-- Glossary -->
   <url>
     <loc>https://echoeswar.it/glossario/</loc>
     <xhtml:link rel="alternate" hreflang="it" href="https://echoeswar.it/glossario/"/>
@@ -76,8 +68,7 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://echoeswar.it/en/glossary/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://echoeswar.it/en/glossary/"/>
   </url>
-
-  <!-- FAQ -->
+<!-- FAQ -->
   <url>
     <loc>https://echoeswar.it/faq/</loc>
     <xhtml:link rel="alternate" hreflang="it" href="https://echoeswar.it/faq/"/>
@@ -90,8 +81,7 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://echoeswar.it/en/faq/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://echoeswar.it/en/faq/"/>
   </url>
-
-  <!-- Chi siamo -->
+<!-- About us -->
   <url>
     <loc>https://echoeswar.it/chi-siamo/</loc>
     <xhtml:link rel="alternate" hreflang="it" href="https://echoeswar.it/chi-siamo/"/>
@@ -104,8 +94,7 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://echoeswar.it/en/about-us/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://echoeswar.it/en/about-us/"/>
   </url>
-
-  <!-- Privacy -->
+<!-- Privacy -->
   <url>
     <loc>https://echoeswar.it/privacy/</loc>
     <xhtml:link rel="alternate" hreflang="it" href="https://echoeswar.it/privacy/"/>
@@ -118,8 +107,7 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://echoeswar.it/en/privacy-policy/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://echoeswar.it/en/privacy-policy/"/>
   </url>
-
-  <!-- Termini e condizioni -->
+<!-- Terms and conditions -->
   <url>
     <loc>https://echoeswar.it/termini-condizioni/</loc>
     <xhtml:link rel="alternate" hreflang="it" href="https://echoeswar.it/termini-condizioni/"/>
@@ -132,8 +120,7 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://echoeswar.it/en/terms-and-conditions/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://echoeswar.it/en/terms-and-conditions/"/>
   </url>
-
-  <!-- Cookie -->
+<!-- Cookie -->
   <url>
     <loc>https://echoeswar.it/cookie/</loc>
     <xhtml:link rel="alternate" hreflang="it" href="https://echoeswar.it/cookie/"/>
