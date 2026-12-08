@@ -2,6 +2,9 @@
 // For now there are two languages: Italian and English.
 // The choice is saved only in the browser (localStorage): the backend has no "language" field yet.
 
+import it from '../i18n/it'
+import en from '../i18n/en'
+
 /** The available languages: code (for the lang attribute) and name in the language itself. */
 export const LANGUAGES = [
   { code: 'it', originalName: 'Italiano' },
@@ -97,10 +100,14 @@ export function localized(italian, english) {
 }
 
 /**
- * Writes the language into the lang attribute of the page (<html lang="it">).
- * Screen readers need it to read with the right pronunciation.
+ * Writes the language into the page:
+ * - the lang attribute (<html lang="it">): screen readers need it to read with the right pronunciation;
+ * - the meta description (the text search engines show under the title).
+ *   index.html has the Italian one: with ?lang=en it becomes the English one.
  * @returns {void}
  */
 export function applyLanguage() {
   document.documentElement.lang = current.code
+  const description = document.querySelector('meta[name="description"]')
+  if (description) description.content = (current.code === 'en' ? en : it)['meta.description']
 }
