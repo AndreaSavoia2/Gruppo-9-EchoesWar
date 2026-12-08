@@ -252,6 +252,38 @@ Lighthouse SEO on log in and sign up: **100**.
 
 Lighthouse 12, measured on **7 December 2026** on the production build (`npm run build` + `npm run preview`) with the backend running locally. Mobile = simulated phone with slow 4G.
 
+**The two measurements of this section**
+
+| | Standard measurement (table below) | Best case (further down) |
+|---|---|---|
+| Network | mobile: simulated slow 4G · desktop: simulated cable connection (40 ms, 10 Mbit/s) | no slowdown |
+| Processor | mobile: slowed down 4 times · desktop: normal speed | normal speed |
+| What it shows | the page on a slow phone: it is the default Lighthouse score | whether the limit is the page code or the wait for the data |
+| Date | 7 December 2026 | 8 December 2026 |
+
+**How to repeat them.** Lighthouse from the terminal, with the backend running. The pages need the log in, so Lighthouse uses a Chrome window where the user is already logged in:
+
+1. Production build: `npm run build`, then `npx vite preview --port 5173 --strictPort` (port 5173, the one allowed by the backend in `CORS_ALLOWED_ORIGINS`).
+2. Chrome with the debug port and a separate profile (Windows path; it changes on macOS and Linux):
+   `"C:\Program Files\Google\Chrome\Application\chrome.exe" --remote-debugging-port=9222 --user-data-dir="%TEMP%\lighthouse-profilo"`
+3. In that window: log in at `http://localhost:5173/login` with **Remember me** checked. Keep the window open.
+4. Lighthouse on one page (change the address for the others):
+
+```bash
+# Standard measurement, mobile (for desktop add --preset=desktop)
+npx --yes lighthouse@12 http://localhost:5173/collection --port=9222 --disable-storage-reset --only-categories=performance,accessibility,best-practices --view
+
+# Best case, mobile (for desktop add --preset=desktop)
+npx --yes lighthouse@12 http://localhost:5173/collection --port=9222 --disable-storage-reset --only-categories=performance,accessibility,best-practices --throttling-method=devtools --throttling.rttMs=0 --throttling.throughputKbps=0 --throttling.requestLatencyMs=0 --throttling.downloadThroughputKbps=0 --throttling.uploadThroughputKbps=0 --throttling.cpuSlowdownMultiplier=1 --view
+```
+
+- `--port=9222`: uses the Chrome window of step 2.
+- `--disable-storage-reset`: does not delete the token before the test (otherwise Lighthouse measures the log in page).
+- `--throttling...` all set to `0` and `cpuSlowdownMultiplier=1`: no network and processor slowdown.
+- `--only-categories`: no SEO, because the pages after log in are blocked by `robots.txt` on purpose (section 10).
+
+The scores change a little from one computer to another and between measurements.
+
 | Page | Mobile | Desktop | Accessibility |
 |---|---|---|---|
 | Log in | 100 | 100 | 100 |
