@@ -19,11 +19,11 @@ npm install
 npm run dev
 ```
 
-Si apre `http://localhost:5173` con la pagina di accesso.
+Si apre `http://localhost:5500` con la pagina di accesso.
 
 | Comando | Cosa fa |
 | --- | --- |
-| `npm run dev` | Server di sviluppo con proxy verso il backend (porta 5173) |
+| `npm run dev` | Server di sviluppo con proxy verso il backend (porta 5500) |
 | `npm run build` | Genera la versione di produzione in `dist/` |
 | `npm run preview` | Mostra in locale la versione generata da `build` |
 
@@ -64,7 +64,7 @@ Tutto ciò che dipende dal backend è in **`js/config.js`**. Quando il backend c
 
 ### URL del backend e proxy
 
-In sviluppo `API_BASE_URL` è una **stringa vuota** (`''`): le chiamate vanno a `/api/...` sulla stessa origine del backoffice (`localhost:5173`) e il **proxy di Vite** (`vite.config.js`) le inoltra a `http://localhost:8080`.
+In sviluppo `API_BASE_URL` è una **stringa vuota** (`''`): le chiamate vanno a `/api/...` sulla stessa origine del backoffice (`localhost:5500`) e il **proxy di Vite** (`vite.config.js`) le inoltra a `http://localhost:8080`.
 
 ```js
 // js/config.js
@@ -172,7 +172,7 @@ La registrazione normale crea sempre un utente `ROLE_USER` in attesa di conferma
    ```
    Deve rispondere `UPDATE 1`. (`role_id = 2` è `ROLE_ADMIN`.)
 
-In alternativa si può confermare l'account dal link nell'email, che in locale arriva su **Mailpit** (`http://localhost:8025`). Il link punta a una pagina `/verify-email` che il backoffice non ha: copiare il token e aprire `http://localhost:5173/api/v1/auth/verify-email?token=TOKEN`. Poi resta comunque da impostare `role_id = 2`.
+In alternativa si può confermare l'account dal link nell'email, che in locale arriva su **Mailpit** (`http://localhost:8025`). Il link punta a una pagina `/verify-email` che il backoffice non ha: copiare il token e aprire `http://localhost:5500/api/v1/auth/verify-email?token=TOKEN`. Poi resta comunque da impostare `role_id = 2`.
 
 ## 9. Problemi frequenti
 

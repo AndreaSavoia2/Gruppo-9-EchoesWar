@@ -3,7 +3,8 @@ import { resolve } from 'node:path';
 
 export default defineConfig({
   server: {
-    port: 5173,
+    port: 5500,
+    strictPort: true,
     open: true,
     fs: {
       allow: [resolve(import.meta.dirname, '..')],
