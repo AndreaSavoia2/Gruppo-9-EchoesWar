@@ -70,7 +70,7 @@ public class CatalogController {
                     description = "Number of cards to include in each page.",
                     example = "6"
             )
-            @RequestParam(defaultValue = "6") @Min(1) @Max(10) int pageSize,
+            @RequestParam(defaultValue = "6") @Min(1) @Max(100) int pageSize,
             @Parameter(
                     in = ParameterIn.QUERY,
                     description = "Card property used to sort the result.",
