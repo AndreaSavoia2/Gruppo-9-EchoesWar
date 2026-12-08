@@ -100,6 +100,7 @@ game-app/
     login.md          how log in, sign up and the token work
     project-map.md    what every part of the project and every file is for
     translations.md   how the Italian / English texts work
+    screenshots/      pictures of every page, mobile and desktop (section 12)
 ```
 
 ## 5. Pages and routes
@@ -349,7 +350,54 @@ The backend and going-online changes are to be decided with the team.
 
 ## 12. Screenshots
 
-Not added yet. When they are added they will be in `docs/screenshots/`, named `<page>-mobile.png` and `<page>-desktop.png` (e.g. `collection-mobile.png`), one pair for every page of section 5.
+The screenshots are in `docs/screenshots/`, in WebP format: one for **mobile** (390 × 844, density 2) and one for **desktop** (1440 × 900), for every page of section 5.
+
+Taken on 8 December 2026 on the production build, with the backend running locally, in Italian and with test data (test accounts, matches and trades created for the occasion). The file names are in Italian, like the page names in the Italian README.
+
+| Page | URL | Mobile | Desktop |
+|---|---|---|---|
+| Log in | `/login` | [mobile](docs/screenshots/accesso-mobile.webp) | [desktop](docs/screenshots/accesso-desktop.webp) |
+| Sign up | `/register` | [mobile](docs/screenshots/registrazione-mobile.webp) | [desktop](docs/screenshots/registrazione-desktop.webp) |
+| Email confirmation (account activated) | `/verify-email` | [mobile](docs/screenshots/conferma-email-mobile.webp) | [desktop](docs/screenshots/conferma-email-desktop.webp) |
+| Forgot password | `/forgot-password` | [mobile](docs/screenshots/password-dimenticata-mobile.webp) | [desktop](docs/screenshots/password-dimenticata-desktop.webp) |
+| New password | `/reset-password` | [mobile](docs/screenshots/nuova-password-mobile.webp) | [desktop](docs/screenshots/nuova-password-desktop.webp) |
+| Home | `/` | [mobile](docs/screenshots/home-mobile.webp) | [desktop](docs/screenshots/home-desktop.webp) |
+| First login | `/welcome` | [mobile](docs/screenshots/primo-accesso-mobile.webp) | [desktop](docs/screenshots/primo-accesso-desktop.webp) |
+| Play | `/play` | [mobile](docs/screenshots/gioca-mobile.webp) | [desktop](docs/screenshots/gioca-desktop.webp) |
+| Random match: deck choice | `/play/random` | [mobile](docs/screenshots/partita-casuale-mazzo-mobile.webp) | [desktop](docs/screenshots/partita-casuale-mazzo-desktop.webp) |
+| Opponent search | `/play/search/:id` | [mobile](docs/screenshots/ricerca-avversario-mobile.webp) | [desktop](docs/screenshots/ricerca-avversario-desktop.webp) |
+| Challenge a friend: friend choice | `/play/friend` | [mobile](docs/screenshots/sfida-scelta-amico-mobile.webp) | [desktop](docs/screenshots/sfida-scelta-amico-desktop.webp) |
+| Challenge a friend: deck choice | `/play/friend/:userId` | [mobile](docs/screenshots/sfida-scelta-mazzo-mobile.webp) | [desktop](docs/screenshots/sfida-scelta-mazzo-desktop.webp) |
+| Waiting for the friend's answer | `/challenge/:id` | [mobile](docs/screenshots/attesa-sfida-mobile.webp) | [desktop](docs/screenshots/attesa-sfida-desktop.webp) |
+| Match result | `/match/:id` | [mobile](docs/screenshots/risultato-partita-mobile.webp) | [desktop](docs/screenshots/risultato-partita-desktop.webp) |
+| Match details | `/match/:id/details` | [mobile](docs/screenshots/dettagli-partita-mobile.webp) | [desktop](docs/screenshots/dettagli-partita-desktop.webp) |
+| Animated battle | `/match/:id/battle` | [mobile](docs/screenshots/battaglia-mobile.webp) | [desktop](docs/screenshots/battaglia-desktop.webp) |
+| Replay | `/match/:id/replay` | [mobile](docs/screenshots/replay-mobile.webp) | [desktop](docs/screenshots/replay-desktop.webp) |
+| Collection | `/collection` | [mobile](docs/screenshots/collezione-mobile.webp) | [desktop](docs/screenshots/collezione-desktop.webp) |
+| Card detail | `/collection/card/:id` | [mobile](docs/screenshots/dettaglio-carta-mobile.webp) | [desktop](docs/screenshots/dettaglio-carta-desktop.webp) |
+| Packs | `/collection/packs` | [mobile](docs/screenshots/buste-mobile.webp) | [desktop](docs/screenshots/buste-desktop.webp) |
+| Decks | `/collection/decks` | [mobile](docs/screenshots/mazzi-mobile.webp) | [desktop](docs/screenshots/mazzi-desktop.webp) |
+| Create deck: Echo choice | `/collection/decks/new` | [mobile](docs/screenshots/crea-mazzo-echi-mobile.webp) | [desktop](docs/screenshots/crea-mazzo-echi-desktop.webp) |
+| Create deck: card choice | `/collection/decks/new/cards` | [mobile](docs/screenshots/crea-mazzo-carte-mobile.webp) | [desktop](docs/screenshots/crea-mazzo-carte-desktop.webp) |
+| Edit deck | `/collection/decks/:id` | [mobile](docs/screenshots/modifica-mazzo-mobile.webp) | [desktop](docs/screenshots/modifica-mazzo-desktop.webp) |
+| Trades | `/trades` | [mobile](docs/screenshots/scambi-mobile.webp) | [desktop](docs/screenshots/scambi-desktop.webp) |
+| New trade proposal | `/trades/new` | [mobile](docs/screenshots/nuova-proposta-mobile.webp) | [desktop](docs/screenshots/nuova-proposta-desktop.webp) |
+| Trade confirmation | `/trades/:id` | [mobile](docs/screenshots/conferma-scambio-mobile.webp) | [desktop](docs/screenshots/conferma-scambio-desktop.webp) |
+| Friends | `/friends` | [mobile](docs/screenshots/amici-mobile.webp) | [desktop](docs/screenshots/amici-desktop.webp) |
+| Requests | `/requests` | [mobile](docs/screenshots/richieste-mobile.webp) | [desktop](docs/screenshots/richieste-desktop.webp) |
+| Accept challenge: deck choice | `/requests/:id/deck` | [mobile](docs/screenshots/accetta-sfida-mazzo-mobile.webp) | [desktop](docs/screenshots/accetta-sfida-mazzo-desktop.webp) |
+| Shop | `/shop` | [mobile](docs/screenshots/negozio-mobile.webp) | [desktop](docs/screenshots/negozio-desktop.webp) |
+| Profile | `/profile` | [mobile](docs/screenshots/profilo-mobile.webp) | [desktop](docs/screenshots/profilo-desktop.webp) |
+| Account data | `/profile/data` | [mobile](docs/screenshots/dati-account-mobile.webp) | [desktop](docs/screenshots/dati-account-desktop.webp) |
+| Change password | `/profile/password` | [mobile](docs/screenshots/cambia-password-mobile.webp) | [desktop](docs/screenshots/cambia-password-desktop.webp) |
+| Language | `/profile/language` | [mobile](docs/screenshots/lingua-mobile.webp) | [desktop](docs/screenshots/lingua-desktop.webp) |
+| Echo Trials | `/missions` | [mobile](docs/screenshots/prove-degli-echi-mobile.webp) | [desktop](docs/screenshots/prove-degli-echi-desktop.webp) |
+| Match history | `/history` | [mobile](docs/screenshots/cronologia-mobile.webp) | [desktop](docs/screenshots/cronologia-desktop.webp) |
+| Coming soon (unknown address) | any other address | [mobile](docs/screenshots/presto-disponibile-mobile.webp) | [desktop](docs/screenshots/presto-disponibile-desktop.webp) |
+
+Example (Collection, mobile and desktop):
+
+<img src="docs/screenshots/collezione-mobile.webp" alt="Collection on mobile" height="420"> <img src="docs/screenshots/collezione-desktop.webp" alt="Collection on desktop" height="420">
 
 ## 13. JSDoc
 
