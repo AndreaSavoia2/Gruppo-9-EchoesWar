@@ -1,16 +1,23 @@
-<!-- Shared head: the placeholder values come from the load tag attributes of each page. -->
-<meta charset="UTF-8">
+<!-- Shared head: the {=$...} values come from each page's <load> attributes. -->
+<!-- this section contains metadata -->
+    <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>{=$title}</title>
+<!-- title visible to the user -->
+ <title>{=$title}</title>
 <meta name="description" content="{=$description}">
 <meta name="author" content="Nexus9">
+<!-- favicon -->
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon.png" type="image/png" sizes="96x96">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<!-- apple touch icon -->
+ <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+ <!-- canonical -->
 <link rel="canonical" href="https://echoeswar.it{=$path}">
+<!-- hreflang -->
 <link rel="alternate" hreflang="it" href="https://echoeswar.it{=$pathIt}">
 <link rel="alternate" hreflang="en" href="https://echoeswar.it{=$pathEn}">
 <link rel="alternate" hreflang="x-default" href="https://echoeswar.it{=$pathEn}">
+<!-- Open Graph metadata starts here -->
 <meta property="og:site_name" content="Echoes' War">
 <meta property="og:title" content="{=$title}">
 <meta property="og:type" content="website">
@@ -18,4 +25,5 @@
 <meta property="og:description" content="{=$description}">
 <meta property="og:image" content="https://echoeswar.it/images/og-image.png">
 <meta property="og:image:alt" content="{=$imageAlt}">
+<!-- link to the stylesheet -->
 <link rel="stylesheet" href="/_styles/main.scss">
