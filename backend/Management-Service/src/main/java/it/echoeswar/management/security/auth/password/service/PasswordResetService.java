@@ -10,6 +10,7 @@ import it.echoeswar.management.security.session.enumerated.SessionRevocationReas
 import it.echoeswar.management.security.session.service.AuthenticationSessionService;
 import it.echoeswar.management.user.entity.User;
 import it.echoeswar.management.user.repository.UserRepository;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -36,6 +37,7 @@ import java.util.regex.Pattern;
  * token, and only its SHA-256 hash is persisted.</p>
  */
 @Service
+@Slf4j
 public class PasswordResetService {
 
     private static final SecureRandom RANDOM = new SecureRandom();
@@ -78,9 +80,11 @@ public class PasswordResetService {
             @Value("${app.mail.password-reset-token-ttl}") Duration tokenTtl
     ) {
         if (resetUrl == null || resetUrl.isBlank()) {
+            log.error("Password reset URL is not configured.");
             throw new IllegalArgumentException("Password reset URL must be configured.");
         }
         if (tokenTtl == null || tokenTtl.isZero() || tokenTtl.isNegative()) {
+            log.error("Password reset token TTL is invalid [ttl={}].", tokenTtl);
             throw new IllegalArgumentException("Password reset token TTL must be positive.");
         }
         this.tokenRepository = tokenRepository;
@@ -113,6 +117,7 @@ public class PasswordResetService {
                             .orElseGet(PasswordResetToken::new);
                     if (token.getIssuedAt() != null
                             && token.getIssuedAt().isAfter(now.minus(REQUEST_COOLDOWN))) {
+                        log.debug("Password reset request ignored due to cooldown [userId={}]", user.getId());
                         return;
                     }
                     issueToken(user, token, now);
@@ -133,31 +138,55 @@ public class PasswordResetService {
     @Transactional
     public void confirmReset(String rawToken, String newPassword) {
         if (rawToken == null || !TOKEN_FORMAT.matcher(rawToken).matches()) {
+            log.warn("Password reset rejected because the token format is invalid.");
             throw invalidLink();
         }
         String tokenHash = hash(rawToken);
         UUID userId = tokenRepository.findByTokenHash(tokenHash)
                 .map(PasswordResetToken::getUserId)
-                .orElseThrow(this::invalidLink);
+                .orElseGet(() -> {
+                    log.warn("Password reset rejected because no matching token record was found.");
+                    return null;
+                });
+
+        if (userId == null) {
+            throw invalidLink();
+        }
 
         // Request and confirmation lock the user first, then operate on the token.
-        User user = userRepository.findByIdForUpdate(userId).orElseThrow(this::invalidLink);
+        User user = userRepository.findByIdForUpdate(userId).orElseGet(() -> {
+            log.warn("Password reset rejected because the account was not found [userId={}]", userId);
+            return null;
+        });
+
+        if (user == null) {
+            throw invalidLink();
+        }
         if (!user.canAuthenticate(false)) {
+            log.warn("Password reset rejected because the account is not eligible [userId={}]", userId);
             throw invalidLink();
         }
         Instant now = Instant.now();
         if (tokenRepository.consumeIfValid(userId, tokenHash, now) != 1) {
+            log.warn("Password reset rejected because the token is invalid, expired, or consumed [userId={}]", userId);
             throw invalidLink();
         }
         // A later failure rolls this deletion back, allowing correction of an invalid password.
-        passwordPolicy.validateForRegistration(newPassword);
+        try {
+            passwordPolicy.validateForRegistration(newPassword);
+        } catch (IllegalArgumentException exception) {
+            log.warn("Password reset rejected because the new password violates policy [userId={}]", userId);
+            throw exception;
+        }
         if (passwordEncoder.matches(newPassword, user.getPassword())) {
+            log.warn("Password reset rejected because the new password matches the current password [userId={}]", userId);
             throw new IllegalArgumentException("New password must differ from the current password.");
         }
 
         user.setPassword(passwordEncoder.encode(newPassword));
         user.setPasswordChangedAt(now);
         authenticationSessionService.revokeAllSessions(userId, SessionRevocationReason.PASSWORD_RESET);
+        log.info("Password reset completed [userId={}]", userId);
     }
 
     private void issueToken(User user, PasswordResetToken token, Instant now) {
@@ -175,9 +204,16 @@ public class PasswordResetService {
                 .queryParam("token", rawToken)
                 .build()
                 .toUriString();
-        eventPublisher.publishEvent(new PasswordResetMailEvent(
-                mailToSend.writePasswordResetEmail(user, link)
-        ));
+        try {
+            eventPublisher.publishEvent(new PasswordResetMailEvent(
+                    mailToSend.writePasswordResetEmail(user, link)
+            ));
+            log.info("Password reset token issued [userId={}]", user.getId());
+        } catch (RuntimeException exception) {
+            log.error("Password reset email preparation or dispatch failed [userId={}]",
+                    user.getId(), exception);
+            throw exception;
+        }
     }
 
     private String hash(String rawToken) {
@@ -186,6 +222,7 @@ public class PasswordResetService {
                     .digest(rawToken.getBytes(StandardCharsets.US_ASCII));
             return HexFormat.of().formatHex(digest);
         } catch (NoSuchAlgorithmException exception) {
+            log.error("SHA-256 is unavailable for password reset token hashing.", exception);
             throw new IllegalStateException("SHA-256 is unavailable.", exception);
         }
     }

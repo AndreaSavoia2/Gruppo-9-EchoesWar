@@ -14,6 +14,7 @@ import it.echoeswar.management.security.session.token.IssuedRefreshToken;
 import it.echoeswar.management.security.session.token.RefreshTokenGenerator;
 import it.echoeswar.management.user.entity.User;
 import it.echoeswar.management.user.repository.UserRepository;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,6 +30,7 @@ import java.util.UUID;
  * tokens are single-use credentials whose database records retain only a hash.</p>
  */
 @Service
+@Slf4j
 public class AuthenticationSessionService {
 
     private final AuthenticationSessionRepository authenticationSessionRepository;
@@ -92,8 +94,11 @@ public class AuthenticationSessionService {
 
         refreshTokenRepository.save(refreshToken);
 
+        UUID sessionId = authenticationSession.getId();
+        log.info("Authentication session created [userId={}, sessionId={}]", userId, sessionId);
+
         return new IssuedRefreshToken(
-                authenticationSession.getId(),
+                sessionId,
                 generatedRefreshToken.rawToken(),
                 expiresAt
         );
@@ -125,6 +130,8 @@ public class AuthenticationSessionService {
                 .isPresent();
 
         if (!activeSessionExists) {
+            log.debug("Session revocation was a no-op [userId={}, sessionId={}, reason={}]",
+                    userId, sessionId, revocationReason);
             return;
         }
 
@@ -138,12 +145,16 @@ public class AuthenticationSessionService {
                 );
 
         if (revokedSessionCount != 1) {
+            log.error("Authentication session revocation failed [userId={}, sessionId={}, reason={}]",
+                    userId, sessionId, revocationReason);
             throw new IllegalStateException(
                     "Authentication session could not be revoked."
             );
         }
 
         refreshTokenRepository.revokeTokensBySessionId(sessionId, now);
+        log.info("Authentication session revoked [userId={}, sessionId={}, reason={}]",
+                userId, sessionId, revocationReason);
     }
 
     /**
@@ -172,6 +183,8 @@ public class AuthenticationSessionService {
                 );
 
         if (activeSessions.isEmpty()) {
+            log.debug("Session revocation-all was a no-op [userId={}, reason={}]",
+                    userId, revocationReason);
             return;
         }
 
@@ -189,12 +202,16 @@ public class AuthenticationSessionService {
                 );
 
         if (revokedSessionCount != sessionIds.size()) {
+            log.error("Bulk authentication session revocation failed [userId={}, expected={}, revoked={}, reason={}]",
+                    userId, sessionIds.size(), revokedSessionCount, revocationReason);
             throw new IllegalStateException(
                     "Authentication sessions could not be revoked."
             );
         }
 
         refreshTokenRepository.revokeTokensBySessionIds(sessionIds, now);
+        log.info("Authentication sessions revoked [userId={}, count={}, reason={}]",
+                userId, revokedSessionCount, revocationReason);
     }
 
     /**
@@ -231,6 +248,7 @@ public class AuthenticationSessionService {
             String rawRefreshToken
     ) {
         if (rawRefreshToken == null || rawRefreshToken.isBlank()) {
+            log.warn("Refresh token rejected because the token was missing or blank.");
             throw new InvalidRefreshTokenException();
         }
 
@@ -239,14 +257,28 @@ public class AuthenticationSessionService {
 
         RefreshToken presentedRefreshToken = refreshTokenRepository
                 .findByTokenHashWithSession(tokenHash)
-                .orElseThrow(InvalidRefreshTokenException::new);
+                .orElseGet(() -> {
+                    log.warn("Refresh token rejected because no matching token record was found.");
+                    return null;
+                });
+
+        if (presentedRefreshToken == null) {
+            throw new InvalidRefreshTokenException();
+        }
 
         UUID tokenId = presentedRefreshToken.getId();
         UUID sessionId = presentedRefreshToken.getSession().getId();
 
         AuthenticationSession activeSession = authenticationSessionRepository
                 .findActiveByIdForUpdate(sessionId, now)
-                .orElseThrow(InvalidRefreshTokenException::new);
+                .orElseGet(() -> {
+                    log.warn("Refresh token rejected because its session is not active [sessionId={}]", sessionId);
+                    return null;
+                });
+
+        if (activeSession == null) {
+            throw new InvalidRefreshTokenException();
+        }
 
         UUID userId = activeSession.getUser().getId();
 
@@ -270,6 +302,7 @@ public class AuthenticationSessionService {
         );
 
         if (renewedSessionCount != 1) {
+            log.error("Authentication session renewal failed [userId={}, sessionId={}]", userId, sessionId);
             throw new IllegalStateException(
                     "Authentication session could not be renewed."
             );
@@ -296,10 +329,14 @@ public class AuthenticationSessionService {
         );
 
         if (linkedTokenCount != 1) {
+            log.error("Refresh token replacement linking failed [userId={}, sessionId={}, tokenId={}]",
+                    userId, sessionId, tokenId);
             throw new IllegalStateException(
                     "Refresh token replacement could not be linked."
             );
         }
+
+        log.info("Refresh token rotated [userId={}, sessionId={}]", userId, sessionId);
 
         return new RefreshTokenRotationResult(
                 userId,
@@ -349,6 +386,7 @@ public class AuthenticationSessionService {
 
         if (refreshToken.getConsumedAt() != null) {
             UUID sessionId = refreshToken.getSession().getId();
+            log.warn("Refresh token reuse detected; session and token family revoked [sessionId={}]", sessionId);
 
             authenticationSessionRepository.revokeSessionIfNotRevoked(
                     sessionId,
@@ -369,6 +407,7 @@ public class AuthenticationSessionService {
         Instant expiresAt = now.plus(refreshTokenProperties.ttl());
 
         if (!expiresAt.isAfter(now)) {
+            log.error("Invalid refresh token TTL; expiresAt={} is not after now={}", expiresAt, now);
             throw new IllegalStateException(
                     "Refresh token TTL must be positive."
             );

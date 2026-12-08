@@ -11,6 +11,7 @@ import it.echoeswar.management.credit.repository.CreditTransactionRepository;
 import it.echoeswar.management.credit.repository.CreditWalletRepository;
 import it.echoeswar.management.security.userdetails.CustomUserDetails;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -24,6 +25,7 @@ import java.util.UUID;
  * Read service for credit transaction history and current balances.
  */
 @RequiredArgsConstructor
+@Slf4j
 @Service
 public class CreditTransactionService {
 
@@ -51,9 +53,13 @@ public class CreditTransactionService {
                 pageSize,
                 Sort.Direction.valueOf(direction.toUpperCase()),
                 sortBy);
-        return BuildPageableResponse.buildPage(
+        Map<String, Object> response = BuildPageableResponse.buildPage(
                 creditTransactionRepository.findAllByWalletUserId(user.getId(), pageable
                         ).map(CreditTransactionResponse::from));
+
+        log.debug("Credit transaction history retrieved [userId={}, page={}, size={}, sort={}, direction={}]",
+                user.getId(), pageNumber, pageSize, sortBy, direction);
+        return response;
 
     }
 
@@ -67,7 +73,17 @@ public class CreditTransactionService {
     @Transactional(readOnly = true)
     public CreditBalanceResponse getCurrentCreditBalance(CustomUserDetails user) {
         CreditWallet wallet = creditWalletRepository.findByUserId(user.getId())
-                .orElseThrow(() -> new ResourceNotFoundException("Credit wallet", "user id", user.getId()));
+                .orElseGet(() -> {
+                    log.warn("Credit balance lookup failed because the wallet was not found [userId={}]",
+                            user.getId());
+                    return null;
+                });
+
+        if (wallet == null) {
+            throw new ResourceNotFoundException("Credit wallet", "user id", user.getId());
+        }
+
+        log.debug("Credit balance retrieved [userId={}, balance={}]", user.getId(), wallet.getBalance());
 
         return CreditBalanceResponse.from(wallet);
     }

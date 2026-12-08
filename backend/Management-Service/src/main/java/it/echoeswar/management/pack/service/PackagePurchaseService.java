@@ -27,6 +27,7 @@ import it.echoeswar.management.pack.repository.PackageVersionRepository;
 import it.echoeswar.management.pack.utils.ValidatePackUtils;
 import it.echoeswar.management.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -48,6 +49,7 @@ import java.util.UUID;
  * prevents concurrent purchases from overspending the same balance.</p>
  */
 @Service
+@Slf4j
 @RequiredArgsConstructor
 public class PackagePurchaseService {
 
@@ -85,19 +87,40 @@ public class PackagePurchaseService {
                 .findAvailableByGamePackageId(gamePackageId)
                 .stream()
                 .findFirst()
-                .orElseThrow(() -> new ResourceNotFoundException("Available package", "id", gamePackageId));
+                .orElseGet(() -> {
+                    log.warn("Package purchase rejected because no available version exists [userId={}, packageId={}]",
+                            userId, gamePackageId);
+                    return null;
+                });
+
+        if (packageVersion == null) {
+            throw new ResourceNotFoundException("Available package", "id", gamePackageId);
+        }
 
         // The sale is allowed only when the version has a complete, immutable pull rule.
         validatePackUtils.validatePullRule(findPullRuleForVersion(packageVersion));
 
         CreditWallet wallet = creditWalletRepository.findByUserIdForUpdate(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("Credit wallet", "user id", userId));
+                .orElseGet(() -> {
+                    log.warn("Package purchase rejected because the credit wallet was not found [userId={}]", userId);
+                    return null;
+                });
+
+        if (wallet == null) {
+            throw new ResourceNotFoundException("Credit wallet", "user id", userId);
+        }
 
         long price = packageVersion.getPriceCredits();
-        if (price <= 0)
+        if (price <= 0) {
+            log.warn("Package purchase rejected because the price is invalid [userId={}, packageId={}, versionId={}, price={}]",
+                    userId, gamePackageId, packageVersion.getId(), price);
             throw new ResourceConflictException("The selected package is not available for purchase.");
-        if (wallet.getBalance() < price)
+        }
+        if (wallet.getBalance() < price) {
+            log.warn("Package purchase rejected due to insufficient credits [userId={}, packageId={}, price={}, balance={}]",
+                    userId, gamePackageId, price, wallet.getBalance());
             throw new InsufficientCreditsException();
+        }
 
         wallet.setBalance(wallet.getBalance() - price);
 
@@ -117,6 +140,9 @@ public class PackagePurchaseService {
                         .pricePaidCredits(price)
                         .build()
         );
+
+        log.info("Package purchased [userId={}, packageId={}, packageVersionId={}, purchaseId={}, price={}, remainingBalance={}]",
+                userId, gamePackageId, packageVersion.getId(), packagePurchase.getId(), price, wallet.getBalance());
 
         return PackagePurchaseResponse.from(packagePurchase, wallet.getBalance());
     }
@@ -204,8 +230,11 @@ public class PackagePurchaseService {
                 .findByIdAndUserIdForUpdate(purchaseId, userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Package purchase", "id", purchaseId));
 
-        if (packageOpeningRepository.existsByPackagePurchaseId(purchaseId))
+        if (packageOpeningRepository.existsByPackagePurchaseId(purchaseId)) {
+            log.warn("Package opening rejected because the purchase was already opened [userId={}, purchaseId={}]",
+                    userId, purchaseId);
             throw new ResourceConflictException("This package has already been opened.");
+        }
 
         // Only the rule of the purchased version is used, not the version currently active.
         PackagePullRule pullRule = findPullRuleForVersion(packagePurchase.getPackageVersion());
@@ -240,6 +269,9 @@ public class PackagePurchaseService {
                         .wasGuaranteed(legendaryGuaranteed)
                         .build()
         );
+
+        log.info("Package opened [userId={}, purchaseId={}, openingId={}, openingNumber={}, guaranteed={}]",
+                userId, purchaseId, packageOpening.getId(), openingNumber, legendaryGuaranteed);
 
         // The response preserves slot order and any duplicate cards.
         return PackageOpeningResponse.from(packageOpening, drawnCards);
@@ -305,8 +337,10 @@ public class PackagePurchaseService {
 
         for (TierCode tierCode : requiredTiers) {
             List<Card> cards = cardRepository.findActiveByTierCode(tierCode);
-            if (cards.isEmpty())
+            if (cards.isEmpty()) {
+                log.warn("Package opening rejected because no active cards exist for rarity [tier={}]", tierCode);
                 throw new ResourceConflictException("No active cards are available for rarity: " + tierCode + ".");
+            }
 
             cardsByTier.put(tierCode, cards);
         }
@@ -342,9 +376,13 @@ public class PackagePurchaseService {
      */
     private PackagePullRule findPullRuleForVersion(PackageVersion packageVersion) {
         return packagePullRuleRepository.findByPackageVersionId(packageVersion.getId())
-                .orElseThrow(() -> new ResourceConflictException(
-                        "The selected package version has no pull rule."
-                ));
+                .orElseThrow(() -> {
+                    log.warn("Package operation rejected because the purchase version has no pull rule [packageVersionId={}]",
+                            packageVersion.getId());
+                    return new ResourceConflictException(
+                            "The selected package version has no pull rule."
+                    );
+                });
     }
 
     private String buildPurchaseDescription(PackageVersion packageVersion) {
