@@ -283,7 +283,37 @@ Le cause vengono dal backend, non dal codice delle pagine:
 - **Ogni chiamata al backend sono due richieste.** Il browser manda prima un controllo CORS (`OPTIONS`) e poi la richiesta vera, perché app e backend sono su porte diverse e la richiesta ha il token. Con il 4G lento simulato, ogni richiesta in più costa.
 - **Le immagini delle carte sono grandi.** Le cornici sono 750 × 1050 px e pesano da 237 a 401 KB, anche quando la carta è piccola. Il frontend non può chiedere una misura più piccola. Prova fatta: comprimere le cornici ha dato solo +4 punti al Dettaglio carta e +1 a Crea mazzo, quindi su mobile non sono la causa principale. Su Collezione desktop invece Lighthouse stima circa 1,4 s di LCP in meno con immagini della misura giusta.
 
-**Cosa servirebbe per arrivare a 90** (da decidere col team): una chiamata per una carta sola, la collezione in una sola risposta (o pagine più grandi), le cornici anche in una misura piccola per le griglie, e app e backend sullo stesso indirizzo quando il gioco andrà online (così sparisce il controllo CORS).
+**Prova nel miglior caso (8 dicembre 2026)**
+
+Stessa build di produzione e stesse pagine, ma **senza rallentare rete e processore**, come su un computer veloce con una buona connessione. Serve a capire se il limite è il codice delle pagine o il percorso dei dati.
+
+| Pagina | Mobile | Desktop | LCP mobile | LCP desktop |
+|---|---|---|---|---|
+| Login | 100 | 100 | 0,1 s | 0,2 s |
+| Home | 100 | 100 | 0,3 s | 0,3 s |
+| Collezione | 100 | 100 | 0,2 s | 0,6 s |
+| Dettaglio carta | 100 | 100 | 0,4 s | 0,4 s |
+| Amici | 100 | 100 | 0,3 s | 0,3 s |
+| Crea mazzo (scelta carte) | 100 | 100 | 0,6 s | 0,3 s |
+| Buste | 100 | 100 | 0,3 s | 0,3 s |
+
+Accessibilità 100 su tutte le pagine. Best practices 100, tranne Collezione, Dettaglio carta e Crea mazzo su mobile (96): il testo dell'effetto dentro le carte piccole è di circa 8,6 px e Lighthouse chiede almeno 12 px.
+
+**Cosa dice la prova:** con una connessione veloce tutte le pagine sono a 100. Il codice delle pagine quindi non è lento: il voto scende solo quando ogni richiesta al backend costa tempo, come nel 4G lento simulato. Questo conferma le cause scritte sopra.
+
+**Miglioramenti possibili, non fatti per mancanza di tempo**
+
+| Chi | Cosa | Effetto atteso |
+|---|---|---|
+| Backend | Una chiamata per una carta sola | Dettaglio carta: 1 richiesta invece di tutta la collezione (il guadagno più grande su mobile) |
+| Backend | Pagine della collezione più grandi (oggi `@Max(10)`) o la collezione in una sola risposta | Collezione, Dettaglio carta e Crea mazzo: 1 richiesta invece di 5 |
+| Backend | Cornici delle carte anche in una misura piccola (per esempio larga 300 px) | Collezione desktop: Lighthouse stima circa 1,4 s di LCP in meno |
+| Team (messa online) | App e backend sullo stesso indirizzo | spariscono i controlli CORS: metà delle richieste |
+| Frontend | Collezione tenuta in memoria tra le pagine (proposta nel branch `fe-game/collezione-in-memoria`) | navigazione Collezione → Dettaglio carta → Crea mazzo senza riscaricare. Il voto Lighthouse non cambia, perché misura ogni pagina da zero |
+| Frontend | Quando il backend lo permette: alzare `PAGE_SIZE` in `src/api/backend.js` e usare la chiamata per una carta in `getCard()` (`src/api/collection.js`) | una o due righe per sfruttare i cambi del backend |
+| Frontend | Nascondere il testo dell'effetto sulle carte più piccole (resta nel Dettaglio carta e nella carta ingrandita) | Best practices mobile da 96 a 100 |
+
+Le modifiche del backend e della messa online sono da decidere col team.
 
 ## 12. Screenshot
 

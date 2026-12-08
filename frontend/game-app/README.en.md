@@ -283,7 +283,37 @@ The causes come from the backend, not from the page code:
 - **Every backend call is two requests.** The browser first sends a CORS check (`OPTIONS`) and then the real request, because the app and the backend are on different ports and the request carries the token. With the simulated slow 4G, every extra request costs time.
 - **The card images are big.** The frames are 750 × 1050 px and weigh from 237 to 401 KB, even when the card is small. The frontend cannot ask for a smaller size. Test done: compressing the frames gave only +4 points to Card detail and +1 to Create deck, so on mobile they are not the main cause. On Collection desktop, instead, Lighthouse estimates about 1.4 s less LCP with images of the right size.
 
-**What would be needed to reach 90** (to decide with the team): a call for a single card, the collection in a single answer (or bigger pages), the frames also in a small size for the grids, and the app and the backend on the same address when the game goes online (so the CORS check disappears).
+**Best case test (8 December 2026)**
+
+Same production build and same pages, but **without slowing down the network and the processor**, like on a fast computer with a good connection. It shows whether the limit is the page code or the way the data arrive.
+
+| Page | Mobile | Desktop | LCP mobile | LCP desktop |
+|---|---|---|---|---|
+| Log in | 100 | 100 | 0.1 s | 0.2 s |
+| Home | 100 | 100 | 0.3 s | 0.3 s |
+| Collection | 100 | 100 | 0.2 s | 0.6 s |
+| Card detail | 100 | 100 | 0.4 s | 0.4 s |
+| Friends | 100 | 100 | 0.3 s | 0.3 s |
+| Create deck (card choice) | 100 | 100 | 0.6 s | 0.3 s |
+| Packs | 100 | 100 | 0.3 s | 0.3 s |
+
+Accessibility 100 on every page. Best practices 100, except Collection, Card detail and Create deck on mobile (96): the effect text inside the small cards is about 8.6 px and Lighthouse asks for at least 12 px.
+
+**What the test says:** with a fast connection every page scores 100. So the page code is not slow: the score drops only when every backend request costs time, as with the simulated slow 4G. This confirms the causes written above.
+
+**Possible improvements, not done for lack of time**
+
+| Who | What | Expected effect |
+|---|---|---|
+| Backend | A call for a single card | Card detail: 1 request instead of the whole collection (the biggest gain on mobile) |
+| Backend | Bigger collection pages (today `@Max(10)`) or the collection in a single answer | Collection, Card detail and Create deck: 1 request instead of 5 |
+| Backend | Card frames also in a small size (for example 300 px wide) | Collection desktop: Lighthouse estimates about 1.4 s less LCP |
+| Team (going online) | App and backend on the same address | the CORS checks disappear: half of the requests |
+| Frontend | Collection kept in memory between pages (proposed in the `fe-game/collezione-in-memoria` branch) | Collection → Card detail → Create deck without downloading again. The Lighthouse score does not change, because it measures every page from scratch |
+| Frontend | When the backend allows it: raise `PAGE_SIZE` in `src/api/backend.js` and use the single card call in `getCard()` (`src/api/collection.js`) | one or two lines to use the backend changes |
+| Frontend | Hide the effect text on the smallest cards (it stays in Card detail and in the enlarged card) | Best practices on mobile from 96 to 100 |
+
+The backend and going-online changes are to be decided with the team.
 
 ## 12. Screenshots
 
