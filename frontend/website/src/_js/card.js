@@ -1,24 +1,20 @@
-// card.js: costruisce l'elemento HTML di UNA carta, a strati (dal basso verso l'alto):
-//   1. illustrazione  2. cornice della rarità  3. strato colore (maschera)
-//   4. icone di Eco e scuola  5. testi (costo, nome, scuola, Eco, descrizione/effetto, ATK, DEF)
-// La posizione di ogni strato è nel CSS (_cards.scss): qui si crea solo l'HTML.
-// La carta è solo disegno (aria-hidden): i dati per gli screen reader stanno nell'etichetta
-// del bottone nella griglia (createLabel) e nel pannello del dettaglio (card-detail.js).
+// Builds one card in layers, bottom to top (positioned by _cards.scss):
+// 1. artwork  2. rarity frame  3. color tint (mask)  4. Echo and school icons  5. texts
+// The card is purely visual (aria-hidden): screen readers get the data from the
+// grid button label (createLabel) and from the detail panel (card-detail.js).
 
 import { getLanguage } from './language.js';
 
 /** @typedef {import('./api.js').Card} Card */
 
-// Dimensioni di riferimento della carta (servono per dichiarare width e height delle immagini)
+// Reference card size, declared as width and height of the images.
 const CARD_WIDTH = 750;
 const CARD_HEIGHT = 1050;
 
-// Dimensione dichiarata delle icone: nella griglia si usano quelle "Mobile" (100x100), perché
-// sulla carta sono piccole; nel dettaglio la carta è grande e si usano quelle "Desk" (400x400)
+// Declared icon size: "Mobile" icons in the grid, larger "Desk" icons in the detail view.
 const ICON_SIZE = 100;
 const ICON_SIZE_DETAIL = 400;
 
-// Etichette fisse scritte sulla carta e nell'etichetta accessibile.
 export const LABELS = {
   it: {
     school: 'Scuola',
@@ -43,12 +39,11 @@ export const LABELS = {
 };
 
 /**
- * Sceglie il campo giusto del backend in base alla lingua.
- * Esempio: pickText(card, 'name', 'en') restituisce card.nameEn.
- * @param {Card} card - la carta
- * @param {string} field - nome del campo senza la lingua (es. 'name', 'schoolName', 'effectDescription')
- * @param {'it'|'en'} lang - la lingua della pagina
- * @returns {string} il testo nella lingua scelta
+ * Picks the backend field for a language, e.g. pickText(card, 'name', 'en') returns card.nameEn.
+ * @param {Card} card
+ * @param {string} field - field name without the language suffix (e.g. 'name', 'schoolName')
+ * @param {'it'|'en'} lang
+ * @returns {string}
  */
 export function pickText(card, field, lang) {
   if (lang === 'en') {
@@ -58,21 +53,20 @@ export function pickText(card, field, lang) {
 }
 
 /**
- * Trasforma un codice del backend in un nome di classe CSS.
- * Esempio: 'DOMINION' diventa 'dominion', 'VERY_RARE' diventa 'very-rare'.
- * @param {string} code - il codice (es. tierCode o echoesCode)
- * @returns {string} il codice in minuscolo e con i trattini
+ * Turns a backend code into a CSS class fragment, e.g. 'DOMINION' becomes 'dominion'.
+ * @param {string} code
+ * @returns {string} lowercase code, with other characters replaced by hyphens
  */
 function toClassName(code) {
   return String(code).toLowerCase().replace(/[^a-z0-9]+/g, '-');
 }
 
 /**
- * Crea un elemento con una classe e, se serve, un testo.
- * @param {string} tag - il tag (es. 'div', 'p')
- * @param {string} className - la classe CSS
- * @param {string} [text] - il testo dentro l'elemento
- * @returns {HTMLElement} l'elemento creato
+ * Creates an element with a class and an optional text.
+ * @param {string} tag
+ * @param {string} className
+ * @param {string|number} [text]
+ * @returns {HTMLElement}
  */
 export function createElement(tag, className, text) {
   const element = document.createElement(tag);
@@ -84,12 +78,12 @@ export function createElement(tag, className, text) {
 }
 
 /**
- * Crea un'immagine decorativa (alt vuoto) con dimensioni dichiarate e caricamento lazy.
- * @param {string} url - l'indirizzo dell'immagine
- * @param {string} className - la classe CSS
- * @param {number} width - larghezza dichiarata
- * @param {number} height - altezza dichiarata
- * @returns {HTMLImageElement} l'immagine creata
+ * Creates a lazy-loaded decorative image (empty alt) with declared dimensions.
+ * @param {string} url
+ * @param {string} className
+ * @param {number} width
+ * @param {number} height
+ * @returns {HTMLImageElement}
  */
 function createImage(url, className, width, height) {
   const image = document.createElement('img');
@@ -103,16 +97,15 @@ function createImage(url, className, width, height) {
 }
 
 /**
- * Crea la zona di testo centrale: la descrizione OPPURE l'effetto (nome + testo).
- * @param {Card} card - la carta
- * @param {'it'|'en'} lang - la lingua della pagina
- * @returns {HTMLElement} il blocco di testo
+ * Creates the central text area: either the effect (name and text) or the description.
+ * @param {Card} card
+ * @param {'it'|'en'} lang
+ * @returns {HTMLElement}
  */
 function createBody(card, lang) {
   const body = createElement('div', 'card__body');
   const inner = createElement('div', 'card__body-inner');
 
-  // i campi dell'effetto sono vuoti se la carta non ha un effetto
   if (card.effectCode) {
     body.classList.add('card__body--effect');
     const effectName = LABELS[lang].effect + ': ' + pickText(card, 'effectName', lang);
@@ -127,10 +120,10 @@ function createBody(card, lang) {
 }
 
 /**
- * Costruisce l'etichetta accessibile con tutti i dati della carta.
- * @param {Card} card - la carta
- * @param {'it'|'en'} lang - la lingua della pagina
- * @returns {string} il testo letto dagli screen reader
+ * Builds the accessible label with the card's name, stats and effect or description.
+ * @param {Card} card
+ * @param {'it'|'en'} lang
+ * @returns {string}
  */
 export function createLabel(card, lang) {
   const labels = LABELS[lang];
@@ -154,12 +147,10 @@ export function createLabel(card, lang) {
 }
 
 /**
- * Costruisce l'elemento HTML di una carta, con tutti gli strati.
- * La carta è solo grafica (aria-hidden): l'etichetta accessibile la dà chi la usa
- * (il bottone della griglia o il pannello del dettaglio).
- * @param {Card} card - la carta come arriva dal backend
- * @param {boolean} [large] - vero per il dettaglio: usa le icone "Desk", più grandi
- * @returns {HTMLElement} l'elemento della carta (non ancora inserito nella pagina)
+ * Builds the card element with all its layers. It is aria-hidden: the caller provides the accessible text.
+ * @param {Card} card
+ * @param {boolean} [large=false] - true in the detail view, to use the "Desk" icons
+ * @returns {HTMLElement} the card element, not yet attached to the page
  */
 export function createCard(card, large = false) {
   const lang = getLanguage();
@@ -170,39 +161,36 @@ export function createCard(card, large = false) {
   element.classList.add('card--echo-' + toClassName(card.echoesCode));
   element.setAttribute('aria-hidden', 'true');
 
-  // UNA sola variabile CSS: il colore dell'Eco (la usa lo strato colore nel CSS).
-  // Per Oblio non si imposta: il backend manda il nero #000000, che sulla carta coprirebbe
-  // la texture della cornice, quindi il colore lo decide il CSS (.card--echo-oblivion)
+  // Oblivion is skipped: the backend's pure black would hide the frame texture,
+  // so the CSS sets its color (.card--echo-oblivion).
   if (card.echoesColor && card.echoesCode !== 'OBLIVION') {
     element.style.setProperty('--card-color', card.echoesColor);
   }
 
-  // senza cornice dal backend: riquadro scuro con bordo dorato (strato 0), testi chiari
+  // Fallback when there is no frame: dark box with gold border and light text.
   if (!card.frameUrl) {
     element.classList.add('card--no-frame');
     element.append(createElement('span', 'card__box'));
   }
 
-  // strato 1: illustrazione (se manca, un riquadro vuoto)
   if (card.illustrationUrl) {
     element.append(createImage(card.illustrationUrl, 'card__illustration', CARD_WIDTH, CARD_HEIGHT));
   } else {
     element.append(createElement('span', 'card__illustration card__illustration--empty', labels.illustration));
   }
 
-  // strato 2: cornice della rarità
   if (card.frameUrl) {
     element.append(createImage(card.frameUrl, 'card__frame', CARD_WIDTH, CARD_HEIGHT));
   }
 
-  // strato 3: colore dell'Eco, visibile solo dove la maschera (webp con trasparenza) lo permette
+  // The Echo color shows only where the mask (transparent webp) allows it.
   if (card.frameUrl && card.frameMaskUrl) {
     const tint = createElement('span', 'card__tint');
     tint.style.maskImage = 'url("' + card.frameMaskUrl + '")';
     element.append(tint);
   }
 
-  // strato 4: icone di scuola ed Eco (Mobile nella griglia, Desk nel dettaglio; se manca una, l'altra)
+  // The detail view falls back to the "Mobile" icon if the "Desk" one is missing.
   const schoolIcon = (large && card.schoolIconDeskUrl) || card.schoolIconMobileUrl;
   const echoIcon = (large && card.echoesIconDeskUrl) || card.echoesIconMobileUrl;
   if (schoolIcon) {
@@ -212,7 +200,6 @@ export function createCard(card, large = false) {
     element.append(createImage(echoIcon, 'card__icon card__icon--echo', iconSize, iconSize));
   }
 
-  // strato 5: testi
   element.append(createElement('span', 'card__cost', card.cost));
   element.append(createElement('span', 'card__name', pickText(card, 'name', lang)));
   element.append(createElement('span', 'card__school', labels.school + ': ' + pickText(card, 'schoolName', lang)));

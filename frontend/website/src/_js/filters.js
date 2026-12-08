@@ -1,12 +1,9 @@
-// filters.js: filtri della pagina Carte
-// Riempie le opzioni dei filtri con i dati delle carte già scaricate (nessuna chiamata in più),
-// gestisce l'apertura dei menu, "Applica" e "Azzera" e nasconde le carte che non corrispondono.
+// Cards page filters: options come from the already loaded cards, filtering runs in the browser.
 
 import { getLanguage } from './language.js';
 
-// I quattro filtri. name = name delle caselle nell'HTML (e id del menu: "filter-" + name);
-// codeField / nameField = campi della carta nel backend (il nome ha il suffisso It o En);
-// orderField = campo con cui ordinare le opzioni (se manca, si ordina per nome).
+// name: checkbox name in the HTML (menu id is "filter-" + name); nameField takes an It/En suffix;
+// orderField sorts the options (null: sorted by label).
 const FILTERS = [
   { name: 'school', codeField: 'schoolCode', nameField: 'schoolName', orderField: 'schoolId' },
   { name: 'echo', codeField: 'echoesCode', nameField: 'echoesName', orderField: 'echoesId' },
@@ -14,7 +11,7 @@ const FILTERS = [
   { name: 'ability', codeField: 'effectCode', nameField: 'effectName', orderField: null }
 ];
 
-// Alcune carte non hanno nessun effetto: per il filtro "Abilità" hanno questo codice
+// Pseudo-code for cards without an effect in the ability filter.
 const NO_ABILITY = 'NONE';
 const NO_ABILITY_LABEL = {
   it: 'Senza abilità',
@@ -22,29 +19,29 @@ const NO_ABILITY_LABEL = {
 };
 
 /**
- * Una carta con il suo <li> nella pagina.
+ * A card with its <li> in the page.
  * @typedef {Object} CardItem
- * @property {import('./api.js').Card} card - la carta come arriva dal backend
- * @property {HTMLLIElement} element - l'elemento della lista che la contiene
+ * @property {import('./api.js').Card} card
+ * @property {HTMLLIElement} element
  */
 
 /**
- * Restituisce il codice che una carta ha per un filtro (es. 'ROGUE' per la scuola).
- * Una carta senza effetto ha il codice speciale NO_ABILITY.
- * @param {import('./api.js').Card} card - la carta
- * @param {{codeField: string}} filter - il filtro
- * @returns {string} il codice della carta per quel filtro
+ * Returns a card's code for a filter (e.g. 'ROGUE' for school), or NO_ABILITY if the field is empty.
+ * @param {import('./api.js').Card} card
+ * @param {{codeField: string}} filter
+ * @returns {string}
  */
 function getCode(card, filter) {
   return card[filter.codeField] || NO_ABILITY;
 }
 
 /**
- * Raccoglie le opzioni di un filtro dalle carte: una per ogni valore diverso.
- * @param {import('./api.js').Card[]} cards - tutte le carte
- * @param {{codeField: string, nameField: string, orderField: string|null}} filter - il filtro
- * @param {'it'|'en'} lang - la lingua della pagina
- * @returns {{code: string, label: string}[]} le opzioni, già in ordine
+ * Collects one option per distinct value of a filter.
+ * The ability filter always ends with the "no ability" option.
+ * @param {import('./api.js').Card[]} cards
+ * @param {{name: string, codeField: string, nameField: string, orderField: string|null}} filter
+ * @param {'it'|'en'} lang
+ * @returns {{code: string, label: string}[]} sorted options
  */
 function collectOptions(cards, filter, lang) {
   const suffix = lang === 'en' ? 'En' : 'It';
@@ -52,7 +49,6 @@ function collectOptions(cards, filter, lang) {
 
   for (const card of cards) {
     const code = card[filter.codeField];
-    // le carte senza effetto non hanno un'opzione "vera": la aggiungiamo dopo
     if (code && !found.has(code)) {
       found.set(code, {
         code: code,
@@ -69,7 +65,6 @@ function collectOptions(cards, filter, lang) {
     options.sort((a, b) => a.label.localeCompare(b.label, lang));
   }
 
-  // "Senza abilità" c'è sempre (anche se oggi tutte le carte avessero un effetto), per ultima
   if (filter.name === 'ability') {
     options.push({ code: NO_ABILITY, label: NO_ABILITY_LABEL[lang] });
   }
@@ -78,10 +73,10 @@ function collectOptions(cards, filter, lang) {
 }
 
 /**
- * Crea una casella di un filtro: <li><label><input type="checkbox"> Nome</label></li>
- * @param {string} name - name della casella (es. 'school')
- * @param {{code: string, label: string}} option - l'opzione
- * @returns {HTMLLIElement} l'elemento creato
+ * Creates a checkbox option: <li><label><input type="checkbox"> Label</label></li>.
+ * @param {string} name - checkbox name (e.g. 'school')
+ * @param {{code: string, label: string}} option
+ * @returns {HTMLLIElement}
  */
 function createOption(name, option) {
   const item = document.createElement('li');
@@ -96,9 +91,9 @@ function createOption(name, option) {
 }
 
 /**
- * Riempie le liste di opzioni dei quattro filtri.
- * @param {HTMLFormElement} form - il form #filters
- * @param {import('./api.js').Card[]} cards - tutte le carte
+ * Fills the option lists of all filters.
+ * @param {HTMLFormElement} form - #filters form
+ * @param {import('./api.js').Card[]} cards
  */
 function fillOptions(form, cards) {
   const lang = getLanguage();
@@ -111,34 +106,31 @@ function fillOptions(form, cards) {
 }
 
 /**
- * Prepara i filtri: riempie le opzioni, collega bottoni e menu e attiva i bottoni.
- * Va chiamata dopo che le carte sono state inserite nella pagina.
- * @param {HTMLFormElement} form - il form #filters
- * @param {CardItem[]} items - le carte con il loro <li>
- * @param {function(CardItem[]): void} onChange - chiamata a ogni scelta con le carte che
- *   corrispondono ai filtri (la paginazione le mostra e gestisce .no-results)
+ * Fills the options, wires up the menus and enables the buttons.
+ * Call it once, after the cards are in the page.
+ * @param {HTMLFormElement} form - #filters form
+ * @param {CardItem[]} items
+ * @param {function(CardItem[]): void} onChange - receives the matching cards whenever filters are applied
  */
 export function setupFilters(form, items, onChange) {
   fillOptions(form, items.map((item) => item.card));
 
-  // i valori scelti e già applicati, per ogni filtro (all'inizio nessuno)
   let applied = {};
   for (const filter of FILTERS) {
     applied[filter.name] = [];
   }
 
-  // i bottoni che aprono e chiudono i menu
   const menuButtons = form.querySelectorAll('button[aria-controls]');
 
-  // il testo di ogni bottone quando il filtro non è attivo (es. "Scuola")
+  // Original button texts, restored when a filter is cleared.
   const baseLabels = new Map();
   for (const button of menuButtons) {
     baseLabels.set(button, button.textContent.trim());
   }
 
   /**
-   * Legge le caselle spuntate in questo momento.
-   * @returns {Object<string, string[]>} i valori scelti, per ogni filtro
+   * Reads the currently checked boxes.
+   * @returns {Object<string, string[]>} selected values per filter
    */
   function readSelection() {
     const selection = {};
@@ -150,9 +142,8 @@ export function setupFilters(form, items, onChange) {
   }
 
   /**
-   * Rimette nelle caselle di un menu la scelta già applicata
-   * (serve quando si chiude il menu senza premere "Applica").
-   * @param {HTMLElement} menu - il fieldset del menu
+   * Resets a menu's boxes to the applied selection, discarding unapplied changes.
+   * @param {HTMLElement} menu - menu fieldset
    */
   function restoreBoxes(menu) {
     for (const input of menu.querySelectorAll('input')) {
@@ -161,9 +152,8 @@ export function setupFilters(form, items, onChange) {
   }
 
   /**
-   * Chiude un menu e rimette le caselle come nell'ultima scelta applicata.
-   * Se il menu è già chiuso non fa niente.
-   * @param {HTMLButtonElement} button - il bottone del menu
+   * Closes a menu, if open, discarding unapplied changes.
+   * @param {HTMLButtonElement} button
    */
   function closeMenu(button) {
     if (button.getAttribute('aria-expanded') !== 'true') {
@@ -175,7 +165,7 @@ export function setupFilters(form, items, onChange) {
     restoreBoxes(menu);
   }
 
-  /** Chiude tutti i menu. */
+  /** Closes every menu. */
   function closeAllMenus() {
     for (const button of menuButtons) {
       closeMenu(button);
@@ -183,8 +173,8 @@ export function setupFilters(form, items, onChange) {
   }
 
   /**
-   * Apre il menu di un bottone (chiudendo gli altri) oppure lo chiude se era già aperto.
-   * @param {HTMLButtonElement} button - il bottone premuto
+   * Toggles a menu, closing the others.
+   * @param {HTMLButtonElement} button
    */
   function toggleMenu(button) {
     const wasOpen = button.getAttribute('aria-expanded') === 'true';
@@ -196,9 +186,8 @@ export function setupFilters(form, items, onChange) {
   }
 
   /**
-   * Aggiorna il testo dei bottoni dei menu in base alla scelta applicata.
-   * Una scelta: "Scuola: Mago". Più scelte: "Scuola (2)". Nessuna: il testo di partenza.
-   * Il bottone con un filtro attivo prende data-selected, che lo stile usa per il colore oro.
+   * Updates the button texts: "School: Mage" for one choice, "School (2)" for more.
+   * Active buttons get data-selected, used by the styles.
    */
   function updateChips() {
     for (const button of menuButtons) {
@@ -213,7 +202,6 @@ export function setupFilters(form, items, onChange) {
       }
 
       if (chosen.length === 1) {
-        // il nome dell'opzione è il testo della sua etichetta
         const input = form.querySelector('input[name="' + name + '"][value="' + chosen[0] + '"]');
         button.textContent = baseLabel + ': ' + input.parentElement.textContent.trim();
       } else {
@@ -224,8 +212,7 @@ export function setupFilters(form, items, onChange) {
   }
 
   /**
-   * Trova le carte che corrispondono alla scelta e le passa a onChange (che le mostra).
-   * Dentro lo stesso filtro vale "o"; tra filtri diversi vale "e".
+   * Applies the checked boxes: OR within a filter, AND between filters.
    */
   function applyFilters() {
     applied = readSelection();
@@ -241,7 +228,6 @@ export function setupFilters(form, items, onChange) {
     updateChips();
   }
 
-  // click sui bottoni: apri/chiudi un menu, oppure "Azzera" dentro un menu
   form.addEventListener('click', (event) => {
     const button = event.target.closest('button');
     if (!button) {
@@ -251,8 +237,7 @@ export function setupFilters(form, items, onChange) {
     if (button.hasAttribute('aria-controls')) {
       toggleMenu(button);
     } else if (button.type === 'reset' && button.closest('fieldset')) {
-      // "Azzera" dentro un menu: niente reset nativo (azzererebbe tutti i filtri),
-      // togliamo solo le spunte di questo menu e riapplichiamo
+      // A menu's reset button must not trigger the native reset, which clears every filter.
       event.preventDefault();
       for (const input of button.closest('fieldset').querySelectorAll('input')) {
         input.checked = false;
@@ -261,16 +246,12 @@ export function setupFilters(form, items, onChange) {
     }
   });
 
-  // "Azzera tutti i filtri" (il bottone fuori dai menu): il form si azzera da solo con il
-  // reset nativo e noi mostriamo di nuovo tutte le carte. L'evento reset arriva PRIMA che le
-  // caselle vengano svuotate: con setTimeout(…, 0) aspettiamo il browser, poi le rileggiamo.
-  // Anche il menu aperto si chiude: closeAllMenus rimette le caselle come prima, poi il reset le svuota.
+  // "reset" fires before the boxes are cleared, so apply on the next tick.
   form.addEventListener('reset', () => {
     closeAllMenus();
     setTimeout(applyFilters, 0);
   });
 
-  // "Applica": filtra, chiude i menu e riporta il focus sul bottone del menu
   form.addEventListener('submit', (event) => {
     event.preventDefault();
     const menu = event.submitter.closest('fieldset');
@@ -279,7 +260,6 @@ export function setupFilters(form, items, onChange) {
     form.querySelector('[aria-controls="' + menu.id + '"]').focus();
   });
 
-  // Esc chiude il menu aperto e riporta il focus sul suo bottone
   form.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape') {
       return;
@@ -292,19 +272,15 @@ export function setupFilters(form, items, onChange) {
     }
   });
 
-  // clic fuori dal form (es. sulle carte): chiude il menu aperto, come il menu hamburger.
-  // I clic dentro il form li gestisce l'ascolto qui sopra
+  // Clicks inside the form are handled above.
   document.addEventListener('click', (event) => {
     if (!form.contains(event.target)) {
       closeAllMenus();
     }
   });
 
-  // il focus esce dal menu (es. con Tab dopo "Azzera" si arriva al bottone del filtro dopo):
-  // si chiude il menu, che altrimenti resterebbe aperto sopra le carte.
-  // Bottone e menu stanno nello stesso <li>: finché il focus resta lì il menu rimane aperto.
-  // relatedTarget è l'elemento che riceve il focus; è null se il focus non va su un elemento
-  // (es. clic su una parte non cliccabile del pannello): in quel caso non si chiude niente
+  // Close a menu when focus leaves its <li>, so it doesn't stay open over the cards.
+  // relatedTarget is null when clicking non-focusable parts of the panel: keep it open.
   form.addEventListener('focusout', (event) => {
     if (!event.relatedTarget) {
       return;
@@ -316,9 +292,7 @@ export function setupFilters(form, items, onChange) {
     }
   });
 
-  // le carte ci sono: si attivano i bottoni dei filtri. Il form è visibile fin dall'inizio
-  // (con i bottoni disabled nell'HTML) per tenere il suo posto: se comparisse adesso,
-  // spingerebbe giù tutta la galleria
+  // The form is in the HTML with disabled buttons from the start, to avoid layout shift.
   for (const button of form.querySelectorAll('button[disabled]')) {
     button.disabled = false;
   }

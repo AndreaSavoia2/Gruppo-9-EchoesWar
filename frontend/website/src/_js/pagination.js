@@ -1,51 +1,45 @@
-// pagination.js: paginazione della pagina Carte
-// Il catalogo del backend non si può filtrare (l'endpoint accetta solo pageNumber e pageSize,
-// massimo 10), quindi scarichiamo tutte le carte e le impaginiamo qui: 12 carte per pagina.
-// Così i filtri lavorano su tutto il catalogo (vedi CLAUDE.md, "Paginazione").
+// Client-side pagination: the catalog has no filter parameters, so all cards are loaded
+// and paginated here, which lets the filters work on the whole catalog.
 
 import { getLanguage } from './language.js';
 
-// Quante carte si vedono in una pagina (3 righe da 4 su desktop, 6 righe da 2 su mobile)
+// 12 fills complete rows with 2, 3 or 4 columns.
 const PAGE_SIZE = 12;
 
-// Testo dello stato nelle due lingue ({page} e {total} vengono sostituiti dai numeri).
-// I testi di "Precedente" e "Successiva" sono nell'HTML.
+// The previous/next button texts are in the HTML.
 const STATUS_TEXT = {
   it: 'Pagina {page} di {total}',
   en: 'Page {page} of {total}'
 };
 
 /**
- * Prepara la paginazione: collega i bottoni del <nav> e mostra una pagina di carte alla volta.
- * Le carte fuori dalla pagina corrente restano nell'HTML ma con l'attributo hidden.
- * @param {HTMLElement} nav - il <nav id="pagination"> (bottone indietro, stato, bottone avanti)
- * @param {import('./filters.js').CardItem[]} items - tutte le carte con il loro <li>
- * @param {HTMLElement} noResults - il messaggio .no-results
- * @param {HTMLElement} list - la lista #card-list (serve per tornare in cima al cambio pagina)
- * @returns {{update: function(import('./filters.js').CardItem[]): void}} update riparte dalla
- *   prima pagina con le carte da mostrare (tutte, oppure quelle scelte dai filtri)
+ * Wires up the pagination buttons. Cards outside the current page stay in the DOM, hidden.
+ * Nothing is rendered until update() is called.
+ * @param {HTMLElement} nav - <nav id="pagination">: previous button, status, next button
+ * @param {import('./filters.js').CardItem[]} items
+ * @param {HTMLElement} noResults - .no-results message
+ * @param {HTMLElement} list - #card-list, used to scroll back up on page change
+ * @returns {{update: function(import('./filters.js').CardItem[]): void}}
  */
 export function setupPagination(nav, items, noResults, list) {
   const lang = getLanguage();
-  // i due bottoni sono il primo e l'ultimo <button> del nav (in mezzo c'è il testo dello stato)
   const previousButton = nav.querySelector('button:first-of-type');
   const nextButton = nav.querySelector('button:last-of-type');
   const status = nav.querySelector('p');
 
-  // le carte da impaginare (cambiano quando si applicano i filtri) e la pagina corrente (da 1)
   let shownItems = items;
   let currentPage = 1;
 
   /**
-   * Quante pagine servono per le carte da mostrare (almeno una).
-   * @returns {number} il numero di pagine
+   * Counts the pages needed for the shown cards.
+   * @returns {number} number of pages, at least 1
    */
   function getTotalPages() {
     return Math.max(1, Math.ceil(shownItems.length / PAGE_SIZE));
   }
 
   /**
-   * Mostra le carte della pagina corrente e aggiorna il nav.
+   * Shows the current page and updates the nav and the no-results message.
    */
   function render() {
     const totalPages = getTotalPages();
@@ -56,10 +50,8 @@ export function setupPagination(nav, items, noResults, list) {
       item.element.hidden = !pageItems.has(item);
     }
 
-    // nessuna carta (per esempio filtri troppo stretti): messaggio .no-results
     noResults.hidden = shownItems.length > 0;
 
-    // con una sola pagina il nav non serve
     nav.hidden = totalPages <= 1;
     status.textContent = STATUS_TEXT[lang]
       .replace('{page}', currentPage)
@@ -69,11 +61,11 @@ export function setupPagination(nav, items, noResults, list) {
   }
 
   /**
-   * Cambia pagina, torna all'inizio della lista e, se il bottone premuto si è disattivato
-   * (prima o ultima pagina), porta il focus sull'altro bottone per non perderlo.
-   * @param {number} step - -1 per la pagina prima, +1 per quella dopo
-   * @param {HTMLButtonElement} pressedButton - il bottone premuto
-   * @param {HTMLButtonElement} otherButton - l'altro bottone
+   * Changes page and scrolls to the top of the gallery. If the pressed button becomes
+   * disabled, focus moves to the other one so it isn't lost.
+   * @param {number} step - -1 for previous, 1 for next
+   * @param {HTMLButtonElement} pressedButton
+   * @param {HTMLButtonElement} otherButton
    */
   function changePage(step, pressedButton, otherButton) {
     currentPage += step;
@@ -93,8 +85,8 @@ export function setupPagination(nav, items, noResults, list) {
 
   return {
     /**
-     * Riparte dalla prima pagina con le carte indicate.
-     * @param {import('./filters.js').CardItem[]} newItems - le carte da mostrare
+     * Shows the given cards, starting from page 1.
+     * @param {import('./filters.js').CardItem[]} newItems - all cards or the filtered ones
      */
     update(newItems) {
       shownItems = newItems;

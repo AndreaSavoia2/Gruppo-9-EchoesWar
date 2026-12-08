@@ -1,61 +1,43 @@
-// fit-text.js: riduce i testi lunghi della carta finché entrano nel loro riquadro.
-// Le dimensioni sono in "punti" della carta (750 x 1050): 16 punti = 1em, quindi la
-// grandezza si scrive in em e cresce o cala insieme alla carta.
-// Regole delle specifiche: si scende di 1 punto alla volta e MAI sotto il minimo
-// (27 punti per il nome, 22 per gli altri testi). Se al minimo non entra ancora, il testo
-// va accorciato nel catalogo: lo segnaliamo in console (il testo intero resta comunque
-// nell'etichetta accessibile della carta).
-//
-// Prestazioni: per sapere se un testo entra bisogna misurarlo, e ogni misura fatta dopo aver
-// cambiato una grandezza obbliga il browser a ricalcolare il layout ("forced reflow").
-// Per questo le carte non si adattano una alla volta ma TUTTE INSIEME, a turni:
-// in ogni turno prima si leggono le misure di tutti i testi, poi si scrivono tutte le nuove
-// grandezze. Così i ricalcoli sono pochi (uno per turno) invece di uno per ogni punto provato
-// di ogni testo di ogni carta.
-// Il CSS da solo non basta: clamp() adatta il testo alla larghezza dello schermo, non alla
-// lunghezza della frase; line-clamp invece è già usato per il taglio con "…" (_cards.scss).
+// Shrinks long card texts until they fit. CSS alone can't: clamp() follows width, not text length.
+// Sizes are in card "points" (750 x 1050, 16 points = 1em), so they scale with the card.
+// Cards are fitted in batches, all reads then all writes, to limit forced reflows.
 
-// Minimi (in punti)
+// Minimum sizes from the card specs; longer texts must be shortened in the catalog.
 const NAME_MIN = 27;
 const TEXT_MIN = 22;
 
-// Dimensioni di partenza (in punti): le stesse di _cards.scss
+// Starting sizes: must match _cards.scss.
 const NAME_START = 40;
 const BAND_START = 26;
 const EFFECT_START = 25;
 const DESCRIPTION_START = 29;
 
-// Attesa dopo l'ultimo cambio di larghezza prima di rifare le carte (ms). Durante il resize i
-// testi restano proporzionati comunque, perché tutta la carta è in em: basta rifarle alla fine
+// Debounce in ms: during a resize texts stay proportional anyway, since the card is sized in em.
 const RESIZE_DELAY = 150;
 
-// Margine dell'IntersectionObserver: le carte si adattano quando sono a meno di una schermata
-// dalla parte visibile, così sono pronte prima di entrare in vista
+// Fit cards within one screen of the viewport, so they are ready before scrolling into view.
 const NEAR_MARGIN = '100% 0px';
 
-// Font dei testi che si adattano (le misure dipendono da questi): nome (Cormorant Garamond 700),
-// fasce ed effetto (EB Garamond normale, file variabile) e descrizione (EB Garamond corsivo 500).
-// I numeri in Playfair Display non si adattano, quindi non servono
+// Only the fonts of fitted texts: the numbers (Playfair Display) never change size.
 const CARD_FONTS = ['700 1em "Cormorant Garamond"', '400 1em "EB Garamond"', 'italic 500 1em "EB Garamond"'];
 const CARD_FONT_FAMILIES = ['Cormorant Garamond', 'EB Garamond'];
 
-// Larghezza di ogni carta all'ultimo adattamento (assente = da rifare): una carta che torna
-// visibile con la stessa larghezza (es. cambio di pagina avanti e indietro) non si rifà
+// Card width at the last fit (missing = to be fitted), to skip cards that haven't changed.
 const fittedWidths = new WeakMap();
 
 /**
- * Imposta la grandezza di un testo, in punti della carta.
- * @param {HTMLElement} element - l'elemento con il testo
- * @param {number} size - la grandezza in punti
+ * Sets a text size in card points.
+ * @param {HTMLElement} element
+ * @param {number} size - size in points
  */
 function setSize(element, size) {
   element.style.fontSize = size / 16 + 'em';
 }
 
 /**
- * Segnala in console (una volta sola per elemento) che un testo non entra neanche al minimo.
- * @param {HTMLElement} cardElement - la carta
- * @param {HTMLElement} element - l'elemento con il testo troppo lungo
+ * Warns in the console, once per element, that a text doesn't fit even at its minimum size.
+ * @param {HTMLElement} cardElement
+ * @param {HTMLElement} element
  */
 function warnTooLong(cardElement, element) {
   if (element.dataset.tooLong) {
@@ -69,21 +51,21 @@ function warnTooLong(cardElement, element) {
 }
 
 /**
- * Un testo da adattare.
+ * A text to fit.
  * @typedef {Object} TextJob
- * @property {HTMLElement} card - la carta
- * @property {HTMLElement} element - l'elemento a cui si cambia la grandezza
- * @property {number} size - grandezza attuale, in punti
- * @property {number} min - grandezza minima, in punti
- * @property {boolean} oneLine - vero per nome e fasce (una riga sola), falso per la pergamena
- * @property {HTMLElement} [inner] - solo pergamena: il contenitore del testo
- * @property {boolean} [fits] - alla fine: vero se il testo entra
+ * @property {HTMLElement} card
+ * @property {HTMLElement} element - element whose size changes
+ * @property {number} size - current size in points
+ * @property {number} min - minimum size in points
+ * @property {boolean} oneLine - true for the name and the school/Echo bands, false for the body
+ * @property {HTMLElement} [inner] - body only: text wrapper
+ * @property {boolean} [fits]
  */
 
 /**
- * Vero se il testo esce dal suo riquadro (è una LETTURA del layout).
- * Nome e fasce: il testo è più largo del riquadro. Pergamena: il testo è più alto del riquadro.
- * @param {TextJob} job - il testo
+ * Checks whether a text overflows its box: in width for one-line texts, in height for the body.
+ * Reads the layout.
+ * @param {TextJob} job
  * @returns {boolean}
  */
 function overflows(job) {
@@ -94,25 +76,22 @@ function overflows(job) {
 }
 
 /**
- * Prepara i testi di una carta, alla grandezza di partenza e senza taglio (solo SCRITTURE).
- * @param {HTMLElement} card - la carta
- * @returns {TextJob[]} nome, le due fasce e la pergamena
+ * Resets a card's texts to their starting size, without clamping. Only writes the layout.
+ * @param {HTMLElement} card
+ * @returns {TextJob[]} name, school and Echo bands, body
  */
 function startJobs(card) {
   const jobs = [];
 
-  // nome: una riga sola
   jobs.push({ card, element: card.querySelector('.card__name'), size: NAME_START, min: NAME_MIN, oneLine: true });
 
-  // "Scuola: ..." ed "Eco: ...": una riga sola
   for (const band of card.querySelectorAll('.card__school, .card__echo')) {
     jobs.push({ card, element: band, size: BAND_START, min: TEXT_MIN, oneLine: true });
   }
 
-  // pergamena: il testo (dentro .card__body-inner) non deve essere più alto del riquadro
   const body = card.querySelector('.card__body');
   const bodyStart = body.classList.contains('card__body--effect') ? EFFECT_START : DESCRIPTION_START;
-  // si riparte senza taglio: si misura il testo intero
+  // Measure the full text, not a previously clamped one.
   body.classList.remove('card__body--clamped');
   jobs.push({ card, element: body, inner: body.querySelector('.card__body-inner'), size: bodyStart, min: TEXT_MIN, oneLine: false });
 
@@ -123,14 +102,11 @@ function startJobs(card) {
 }
 
 /**
- * Adatta i testi di più carte insieme, a turni (vedi il commento in cima al file).
- * Il risultato è lo stesso di quando si scendeva di 1 punto alla volta, carta per carta:
- * ogni testo prende la grandezza più alta che entra, senza scendere sotto il minimo.
- * @param {HTMLElement[]} cards - le carte (.card) da adattare
+ * Gives each text the largest size that fits, never below its minimum. Hidden cards are skipped.
+ * Body texts that still don't fit are clamped.
+ * @param {HTMLElement[]} cards - .card elements
  */
 function fitCards(cards) {
-  // lettura: solo le carte con una larghezza (quelle nascoste hanno 0 e si fanno quando compaiono).
-  // La larghezza si ricorda: se la carta torna visibile con la stessa misura non va rifatta
   const visible = [];
   for (const card of cards) {
     const width = card.clientWidth;
@@ -143,14 +119,11 @@ function fitCards(cards) {
     return;
   }
 
-  // scrittura: tutti i testi alla grandezza di partenza
   const jobs = visible.flatMap(startJobs);
 
-  // Turni: lettura di tutti i testi ancora da sistemare, poi scrittura delle nuove grandezze.
-  // Al primo turno, per nome e fasce (una riga) si salta subito vicino alla grandezza giusta:
-  // la larghezza del testo è proporzionale alla grandezza, quindi una misura basta a stimarla.
-  // Si riparte 2 punti sopra la stima e si scende di 1, così il risultato è esatto anche se
-  // la stima sbaglia di poco per gli arrotondamenti.
+  // Each round reads every pending text, then writes the new sizes. One-line text width is
+  // proportional to its size, so the first round jumps to 2 points above the estimate
+  // (rounding margin) and then steps down by 1.
   let pending = jobs;
   let firstRound = true;
   while (pending.length > 0) {
@@ -177,7 +150,6 @@ function fitCards(cards) {
     firstRound = false;
   }
 
-  // pergamene che non entrano neanche al minimo: taglio con "…" (lettura di tutte, poi scrittura)
   const tooLongBodies = jobs.filter((job) => !job.oneLine && !job.fits);
   const lines = tooLongBodies.map((job) => countLines(job.element, job.inner));
   tooLongBodies.forEach((job, index) => {
@@ -185,7 +157,6 @@ function fitCards(cards) {
     job.element.classList.add('card__body--clamped');
   });
 
-  // segnalazioni in console (non toccano il layout)
   for (const job of jobs) {
     if (job.fits) {
       delete job.element.dataset.tooLong;
@@ -196,15 +167,13 @@ function fitCards(cards) {
 }
 
 /**
- * Quante righe del testo entrano nella pergamena (solo LETTURE): servono al taglio con "…"
- * (line-clamp nel CSS) quando il testo non entra neanche alla grandezza minima.
- * Il testo intero resta nell'etichetta accessibile della carta.
- * @param {HTMLElement} body - la zona della pergamena
- * @param {HTMLElement} inner - il contenitore del testo dentro la pergamena
- * @returns {number} il numero di righe (almeno 1)
+ * Counts the text lines that fit in the body, for the CSS line-clamp. Only reads the layout.
+ * @param {HTMLElement} body
+ * @param {HTMLElement} inner
+ * @returns {number} number of lines, at least 1
  */
 function countLines(body, inner) {
-  // l'ultimo elemento è il testo (dell'effetto o la descrizione); sopra può esserci il nome dell'effetto
+  // The last child is the text; the effect name may sit above it.
   const text = inner.lastElementChild;
   const used = text.getBoundingClientRect().top - inner.getBoundingClientRect().top;
   const lineHeight = parseFloat(getComputedStyle(text).lineHeight);
@@ -212,19 +181,17 @@ function countLines(body, inner) {
 }
 
 /**
- * Adatta subito i testi di UNA carta (usata dal dettaglio, dove la carta è una sola).
- * Se la carta è nascosta (larghezza 0) non fa niente.
- * @param {HTMLElement} cardElement - l'elemento .card
+ * Fits one card's texts immediately (detail view). Does nothing if the card is hidden.
+ * @param {HTMLElement} cardElement - .card element
  */
 export function fitCardTexts(cardElement) {
   fitCards([cardElement]);
 }
 
 // ---------------------------------------------------------------
-// Carte della griglia: quando adattarle
+// When to fit the grid cards
 // ---------------------------------------------------------------
 
-// Le carte osservate e quelle vicine alla parte visibile (le segnala l'IntersectionObserver)
 const watchedCards = new Set();
 const nearCards = new Set();
 let resizeObserver = null;
@@ -233,8 +200,8 @@ let frameRequested = false;
 let resizeTimer = null;
 
 /**
- * Vero se la carta va adattata: ha una larghezza ed è diversa da quella dell'ultimo adattamento.
- * @param {HTMLElement} card - la carta
+ * Checks whether a card is visible and its width changed since the last fit.
+ * @param {HTMLElement} card
  * @returns {boolean}
  */
 function needsFit(card) {
@@ -242,15 +209,14 @@ function needsFit(card) {
   return width > 0 && fittedWidths.get(card) !== width;
 }
 
-/** Adatta, tutte insieme, le carte vicine alla vista che ne hanno bisogno. */
+/** Fits, in one batch, the cards near the viewport that need it. */
 function fitNearCards() {
   frameRequested = false;
   fitCards([...nearCards].filter(needsFit));
 }
 
 /**
- * Chiede di adattare le carte vicine alla vista al prossimo frame (requestAnimationFrame):
- * più richieste nello stesso momento diventano un passaggio solo, subito prima del disegno.
+ * Schedules fitNearCards() on the next frame, merging simultaneous requests.
  */
 function requestFit() {
   if (!frameRequested) {
@@ -260,10 +226,8 @@ function requestFit() {
 }
 
 /**
- * Scarica i font delle carte. cards.js la chiama insieme al download del catalogo, così le due
- * attese vanno in parallelo e le carte si adattano UNA volta sola, già con i font giusti (invece
- * di adattarsi col font di riserva e poi di nuovo quando arriva quello vero).
- * Se un font non arriva non blocca niente: le carte usano il font di riserva.
+ * Preloads the card fonts so cards are fitted once, not again after a font swap.
+ * Never rejects: if a font fails, cards use the fallback.
  * @returns {Promise<void>}
  */
 export function loadCardFonts() {
@@ -271,10 +235,8 @@ export function loadCardFonts() {
 }
 
 /**
- * È finito il caricamento di qualche font. Se tra questi c'è un font delle carte, le misure
- * fatte prima non valgono più e le carte si rifanno (quelle vicine subito, le altre quando
- * ci si avvicinano). Gli altri font della pagina (Inter, Cinzel) non toccano le carte.
- * @param {FontFaceSetLoadEvent} event - l'evento loadingdone, con i font appena caricati
+ * Refits the watched cards when a card font loads late, since earlier measurements are stale.
+ * @param {FontFaceSetLoadEvent} event - "loadingdone" event
  */
 function onFontsChange(event) {
   const cardFontLoaded = event.fontfaces.some((face) => CARD_FONT_FAMILIES.includes(face.family.replaceAll('"', '')));
@@ -288,9 +250,9 @@ function onFontsChange(event) {
 }
 
 /**
- * Vero se la carta è vicina alla parte visibile (entro una schermata sopra o sotto).
- * Serve nel ResizeObserver, che può arrivare prima dell'IntersectionObserver.
- * @param {HTMLElement} card - la carta
+ * Checks whether a card is within one screen of the viewport.
+ * Needed because the ResizeObserver can fire before the IntersectionObserver.
+ * @param {HTMLElement} card
  * @returns {boolean}
  */
 function isNearViewport(card) {
@@ -299,15 +261,9 @@ function isNearViewport(card) {
 }
 
 /**
- * Prepara, una volta sola, gli ascolti condivisi da tutte le carte:
- * - IntersectionObserver: segna quali carte sono vicine alla vista; solo quelle si adattano,
- *   le altre quando ci si avvicinano scorrendo;
- * - ResizeObserver: una carta che compare (cambio di pagina, filtri: da 0 a una larghezza) si
- *   adatta SUBITO, perché il ResizeObserver arriva prima che la pagina venga disegnata e così non
- *   si vede mai il testo non adattato; se invece cambia larghezza (finestra ridimensionata) si
- *   aspetta che il resize finisca (debounce);
- * - font: di norma sono già arrivati (loadCardFonts); se un font delle carte arriva dopo
- *   l'adattamento, le misure fatte prima non valgono più e le carte si rifanno, una volta.
+ * Creates the observers and the font listener shared by all cards.
+ * A near card never fitted before is fitted at once (the ResizeObserver runs before paint,
+ * so unfitted text is never shown); width changes are debounced.
  */
 function startWatching() {
   intersectionObserver = new IntersectionObserver((entries) => {
@@ -346,10 +302,9 @@ function startWatching() {
 }
 
 /**
- * Tiene adattati i testi della carta: quando compare vicino alla vista, quando cambia larghezza
- * e quando cambiano i font (vedi startWatching). La carta può essere ancora fuori dalla pagina
- * o nascosta: si adatta da sola quando diventa visibile.
- * @param {HTMLElement} cardElement - l'elemento .card
+ * Keeps a card's texts fitted when it appears near the viewport, resizes or fonts load.
+ * The card may still be detached or hidden.
+ * @param {HTMLElement} cardElement - .card element
  */
 export function watchCardTexts(cardElement) {
   if (!resizeObserver) {

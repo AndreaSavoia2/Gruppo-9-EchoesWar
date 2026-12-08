@@ -12,8 +12,8 @@ const PAGE_SIZE = 10;
  * @typedef {Object} Card
  * @property {number} id
  * @property {string} code
- * @property {string} nameIt - Italian name
- * @property {string} nameEn - English name
+ * @property {string} nameIt
+ * @property {string} nameEn
  * @property {string} descriptionIt
  * @property {string} descriptionEn
  * @property {number} attack
@@ -24,7 +24,7 @@ const PAGE_SIZE = 10;
  * @property {string} frameMaskUrl - mask for the color layer (layer 3)
  * @property {number} echoesId
  * @property {string} echoesCode
- * @property {string} echoesColor - color of the Echo
+ * @property {string} echoesColor
  * @property {string} echoesNameIt
  * @property {string} echoesNameEn
  * @property {string} echoesIconDeskUrl
@@ -49,16 +49,16 @@ const PAGE_SIZE = 10;
 /**
  * One catalog page (the "data" field of the backend response).
  * @typedef {Object} CatalogPage
- * @property {Card[]} content - cards on this page
- * @property {number} totalPages - total number of pages
- * @property {number} totalElements - total number of cards
+ * @property {Card[]} content
+ * @property {number} totalPages
+ * @property {number} totalElements
  * @property {number} currentPage - page number (0-based)
  */
 
 /**
  * Fetches a single catalog page and validates the response.
  * @param {number} pageNumber - page to fetch (0-based)
- * @returns {Promise<CatalogPage>} the fetched page
+ * @returns {Promise<CatalogPage>}
  * @throws {Error} if the network fails, the HTTP status is not 2xx or the response is invalid
  */
 async function fetchPage(pageNumber) {

@@ -1,22 +1,15 @@
-// main.js: script comune a tutte le pagine del sito.
-// 1. Menu hamburger su mobile (apre e chiude il pannello con i link).
-// 2. Voce attiva della navbar (aria-current="page" sul link della pagina in cui siamo).
-// 3. Pulsante "Torna su" fisso in basso a destra (compare dopo aver scorso una schermata).
+// Shared by every page: hamburger menu, current nav link and back-to-top button.
 
 import { getLanguage } from './language.js';
 
-// Nome accessibile del bottone ☰ nelle due lingue: cambia con lo stato del menu
 const MENU_LABELS = {
   it: { open: 'apri il menu', close: 'chiudi il menu' },
   en: { open: 'open the menu', close: 'close the menu' }
 };
 
 /**
- * Prepara il menu hamburger: il bottone apre e chiude la lista dei link.
- * Il CSS mostra la lista solo quando il bottone ha aria-expanded="true" (vedi _header.scss),
- * quindi qui si cambia solo quell'attributo e il nome del bottone.
- * Il menu si chiude con Esc (il focus torna sul bottone), con un clic fuori dalla navbar,
- * con un clic su un link e quando lo schermo diventa largo (desktop: il menu è sempre visibile).
+ * Wires up the hamburger menu. Only aria-expanded and the button label change: the CSS shows
+ * the list. Closes on Esc, outside click, link click and when switching to desktop.
  */
 function setupMenu() {
   const button = document.getElementById('button-menu');
@@ -29,8 +22,8 @@ function setupMenu() {
   const desktop = window.matchMedia('(min-width: 64em)'); // 64em = bp-desktop
 
   /**
-   * Apre o chiude il menu.
-   * @param {boolean} open - vero per aprirlo, falso per chiuderlo
+   * Opens or closes the menu.
+   * @param {boolean} open
    */
   function setOpen(open) {
     button.setAttribute('aria-expanded', String(open));
@@ -45,15 +38,14 @@ function setupMenu() {
     setOpen(!isOpen());
   });
 
-  // Esc: chiude e riporta il focus sul bottone (altrimenti il focus finirebbe su un link nascosto)
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && isOpen()) {
       setOpen(false);
+      // Otherwise focus could stay on a hidden link.
       button.focus();
     }
   });
 
-  // clic fuori dalla navbar o su un link del menu: chiude
   document.addEventListener('click', (event) => {
     if (!isOpen()) {
       return;
@@ -63,7 +55,6 @@ function setupMenu() {
     }
   });
 
-  // passando a desktop il menu torna a essere sempre visibile: lo stato "aperto" non serve più
   desktop.addEventListener('change', (event) => {
     if (event.matches) {
       setOpen(false);
@@ -72,10 +63,10 @@ function setupMenu() {
 }
 
 /**
- * Toglie "index.html" e aggiunge la "/" finale, così i percorsi si confrontano alla pari.
- * Esempio: "/carte" e "/carte/index.html" diventano "/carte/".
- * @param {string} path - il percorso (location.pathname o link.pathname)
- * @returns {string} il percorso normalizzato
+ * Strips "index.html" and adds a trailing slash, so "/carte" and "/carte/index.html" both
+ * become "/carte/".
+ * @param {string} path
+ * @returns {string}
  */
 function normalizePath(path) {
   let result = path.replace(/index\.html$/, '');
@@ -86,8 +77,7 @@ function normalizePath(path) {
 }
 
 /**
- * Mette aria-current="page" sul link della navbar che porta alla pagina in cui siamo.
- * Lo stile (colore e rombi) è in _header.scss.
+ * Sets aria-current="page" on the menu link of the current page (styled in _header.scss).
  */
 function markCurrentPage() {
   const currentPath = normalizePath(window.location.pathname);
@@ -100,15 +90,11 @@ function markCurrentPage() {
   }
 }
 
-// Nome accessibile del pulsante "Torna su" nelle due lingue
 const SCROLL_UP_LABEL = { it: 'Torna su', en: 'Back to top' };
 
 /**
- * Crea il pulsante "Torna su": sta fuori dall'HTML delle pagine perché è uguale ovunque.
- * È nascosto (attributo hidden, quindi non raggiungibile con Tab) finché non si è scorso
- * più di una schermata; al clic riporta in cima. Con prefers-reduced-motion niente scorrimento
- * animato. In cima il focus passa al <body>, così il Tab successivo riparte dal link
- * "Salta al contenuto" invece di perdersi sul pulsante che si nasconde.
+ * Creates the back-to-top button (built here because it is the same on every page).
+ * It shows after scrolling more than one screen.
  */
 function setupScrollUp() {
   const button = document.createElement('button');
@@ -123,7 +109,7 @@ function setupScrollUp() {
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let waiting = false;
 
-  // controlla la posizione al massimo una volta per frame
+  // Throttled to once per frame.
   function update() {
     waiting = false;
     button.hidden = window.scrollY <= window.innerHeight;
@@ -138,15 +124,13 @@ function setupScrollUp() {
 
   button.addEventListener('click', () => {
     window.scrollTo({ top: 0, behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+    // The button is about to hide: focus <body> so the next Tab starts from the skip link.
     document.body.tabIndex = -1;
     document.body.focus({ preventScroll: true });
   });
 
-  // Niente controllo iniziale: leggere window.scrollY qui, mentre la pagina si sta ancora
-  // caricando e subito dopo aver aggiunto il bottone (una scrittura), costringe il browser a
-  // calcolare SUBITO tutto il layout della pagina (forced reflow, un task lungo su mobile).
-  // Non serve: all'apertura la pagina è in cima e il bottone è già nascosto; se invece il browser
-  // la riapre più in basso (ricarica, "indietro", link con #) manda comunque un evento scroll.
+  // No initial update(): reading scrollY during load forces a costly reflow, and a page
+  // restored further down fires a scroll event anyway.
 }
 
 setupMenu();

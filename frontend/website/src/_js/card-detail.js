@@ -1,9 +1,5 @@
-// card-detail.js: il dettaglio di una carta.
-// Usa il <dialog id="card-detail"> già scritto nell'HTML (con il bottone "Chiudi"): qui lo si
-// riempie con la carta grande e con un pannello di testo con tutti i dati, e lo si apre con
-// showModal(). Il browser pensa da solo al focus dentro la finestra, al blocco della pagina
-// dietro, alla chiusura con Esc e al ritorno del focus sul bottone della carta.
-// Nel pannello c'è il testo dell'effetto INTERO (nella griglia può essere tagliato con "…").
+// Card detail view in the <dialog id="card-detail"> from the HTML. showModal() handles focus,
+// Esc and the inert background. The panel shows the full text, which the grid may truncate.
 
 import { createCard, createElement, LABELS, pickText } from './card.js';
 import { getLanguage } from './language.js';
@@ -12,10 +8,10 @@ import { fitCardTexts } from './fit-text.js';
 /** @typedef {import('./api.js').Card} Card */
 
 /**
- * Crea una riga del pannello: etichetta (dt) e valore (dd).
- * @param {HTMLElement} list - la <dl> a cui aggiungere la riga
- * @param {string} label - l'etichetta (es. "Costo")
- * @param {string|number} value - il valore (es. 3)
+ * Appends a label/value row (dt, dd) to the panel list.
+ * @param {HTMLElement} list - the <dl>
+ * @param {string} label
+ * @param {string|number} value
  */
 function addRow(list, label, value) {
   list.append(createElement('dt', '', label));
@@ -23,10 +19,10 @@ function addRow(list, label, value) {
 }
 
 /**
- * Riempie il pannello con tutti i dati della carta: nome, dati numerici e testo.
- * @param {HTMLElement} panel - l'<article> del dialog
- * @param {Card} card - la carta
- * @param {'it'|'en'} lang - la lingua della pagina
+ * Fills the panel with the card's name, stats and effect or description.
+ * @param {HTMLElement} panel - the dialog's <article>
+ * @param {Card} card
+ * @param {'it'|'en'} lang
  */
 function fillPanel(panel, card, lang) {
   const labels = LABELS[lang];
@@ -42,7 +38,7 @@ function fillPanel(panel, card, lang) {
   addRow(list, labels.attack, card.attack);
   addRow(list, labels.defense, card.defense);
 
-  // sotto la lista: effetto (titolo + testo) oppure descrizione; si toglie quello della carta precedente
+  // Remove the previous card's texts: they are not part of the static HTML.
   panel.querySelectorAll('h3, p').forEach((element) => element.remove());
   if (card.effectCode) {
     panel.append(createElement('h3', '', labels.effect + ': ' + pickText(card, 'effectName', lang)));
@@ -53,9 +49,9 @@ function fillPanel(panel, card, lang) {
 }
 
 /**
- * Prepara il dialog del dettaglio: collega il bottone "Chiudi" e il clic fuori dalla carta.
- * @param {HTMLDialogElement} dialog - il <dialog id="card-detail">
- * @returns {function(Card): void} la funzione che apre il dettaglio di una carta
+ * Wires up closing the dialog (close button or backdrop click).
+ * @param {HTMLDialogElement} dialog - <dialog id="card-detail">
+ * @returns {function(Card): void} opens the detail view of a card
  */
 export function setupDetail(dialog) {
   const closeButton = dialog.querySelector('button');
@@ -67,7 +63,7 @@ export function setupDetail(dialog) {
     dialog.close();
   });
 
-  // clic sullo sfondo scuro (fuori dal riquadro del dialog): chiude
+  // Backdrop clicks target the dialog itself, so compare coordinates with its box.
   dialog.addEventListener('click', (event) => {
     const box = dialog.getBoundingClientRect();
     const inside = event.clientX >= box.left && event.clientX <= box.right &&
@@ -77,7 +73,6 @@ export function setupDetail(dialog) {
     }
   });
 
-  // alla chiusura si toglie la carta: non resta a occupare memoria e a ricaricare i font
   dialog.addEventListener('close', () => {
     picture.replaceChildren();
   });
@@ -87,7 +82,7 @@ export function setupDetail(dialog) {
     picture.replaceChildren(cardElement);
     fillPanel(panel, card, lang);
     dialog.showModal();
-    // solo ora la carta ha una larghezza: i testi lunghi si adattano al suo riquadro
+    // Must run after showModal(): the card has no width before.
     fitCardTexts(cardElement);
   };
 }
