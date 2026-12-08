@@ -1,108 +1,283 @@
-# Echoes' War · Game platform (game-app)
+# README Echoes' War - game-app
 
-The game part of Echoes' War: Login and registration, Home, Play (random match and friend challenge),
-animated battle, Collection, Decks, Packs, Trades, Friends, Requests, Shop, Profile,
-Echo Trials, Match history, First login and error screens.
+## Intestazione
 
-**Tech stack:** React 19 + Vite + SCSS (with `frontend/shared`) + React Router.
+| Campo | Valore |
+|---|---|
+| Parte | game-app |
+| Autore | Flavio Ricci, @just-flavio |
+| Repo / cartella | `frontend/game-app` |
+| Ultimo aggiornamento | 8 dicembre 2026 |
+| Stato | in corso (mancano screenshot e JSDoc in HTML, vedi sezioni 12 e 13) |
 
-> **Language:** the code, the comments and the docs are in English.
-> The texts shown to the user are in Italian and English: see [`docs/translations.md`](docs/translations.md).
+---
 
-## How to start it
+## 1. Cos'è
+
+- La piattaforma di gioco di Echoes' War: è dove il giocatore accede, gioca le partite, gestisce collezione e mazzi, apre le buste, scambia carte e sfida gli amici.
+- È rivolta ai **giocatori registrati**. Solo le pagine di accesso (login, registrazione, conferma email, password dimenticata) sono aperte a tutti.
+- Lingue: **italiano** (predefinita) e **inglese**. La lingua arriva dal sito statico con `?lang=en` oppure si sceglie in Profilo → Lingua, e resta salvata nel browser.
+
+## 2. Tecnologie
+
+| Tecnologia | Versione | Perché |
+|---|---|---|
+| React | 19 | pagine fatte a componenti, riusati in molte schermate (carta, barra in alto, modali) |
+| React Router | 8 | un indirizzo per ogni pagina, compreso il tasto "indietro" del browser |
+| Vite | 8 | avvio veloce in sviluppo e build per la produzione |
+| Sass (SCSS) | 1.108 | stili con le variabili di `frontend/shared` e la convenzione BEM |
+| oxlint | 1.90 | controllo del codice (`npm run lint`) |
+
+Scelte non ovvie dal `package.json`:
+- **Nessuna libreria di grafica, animazioni o stato globale**: le animazioni (apertura buste, battaglia) sono CSS puro, lo stato condiviso usa il Context di React.
+- **Nessuna libreria per le traduzioni**: una piccola funzione `t()` con due file di testi (vedi sezione 8).
+- **Pagine caricate solo quando si aprono** (`React.lazy`): il file JS iniziale passa da 525 KB a 245 KB.
+
+## 3. Avvio
+
+**Prerequisiti:** Node.js 20.19 o più recente (richiesto da Vite 8), il backend avviato con Docker (vedi `backend/README.md` nel ramo `backend`).
+
+**Installazione:**
 
 ```bash
 npm install
 ```
 
-With the real backend (backend Docker running, see `backend/README.md`):
+**Comandi:**
 
-```bash
-npm run dev
-```
+| Comando | Cosa fa |
+|---|---|
+| `npm run dev` | avvia la app in sviluppo su `http://localhost:5173` |
+| `npm run build` | crea la versione per la produzione nella cartella `dist/` |
+| `npm run preview` | apre la versione di `dist/`, per provarla com'è in produzione (stessa porta 5173) |
+| `npm run lint` | controlla il codice con oxlint |
 
-Then open `http://localhost:5173` (the port is always 5173: it is fixed in `vite.config.js`,
-because the static website links to it).
+**Porta fissa 5173:** il sito statico ha i link "Accedi" / "Registrati" verso `http://localhost:5173/login?lang=...`, e il backend scrive lo stesso indirizzo nelle email (conferma account, password dimenticata). Se la porta è occupata Vite si ferma invece di cambiarla, così i link non si rompono (`strictPort` in `vite.config.js`).
 
-## Configuration (`.env`)
+**Variabili d'ambiente:** copiare `.env.example`, rinominarlo `.env` e compilarlo. Il `.env` non va mai su GitHub.
 
-Copy `.env.example`, rename it `.env` and fill it in:
+| Variabile | A cosa serve | Esempio |
+|---|---|---|
+| `VITE_API_URL` | indirizzo del backend (finisce con `/api/v1`) | `http://localhost:8080/api/v1` |
+| `VITE_SITE_URL` | indirizzo del sito statico, per i link a Termini e Privacy nella registrazione | `http://localhost:3000/` |
 
-| Variable | What it is for | Example |
-| --- | --- | --- |
-| `VITE_API_URL` | backend address (ends with `/api/v1`) | `http://localhost:8080/api/v1` |
+**Provare il collegamento con le altre parti:**
+1. Backend avviato (Docker), con la app tra le origini permesse: `CORS_ALLOWED_ORIGINS=http://localhost:5173` nel `.env` del backend.
+2. Sito statico avviato (`npm run dev` in `frontend/website`, porta 3000).
+3. Game-app avviata (`npm run dev` qui, porta 5173).
+4. Dal sito, cliccare "Accedi": si apre il login della game-app nella stessa lingua del sito.
+5. Registrarsi: l'email di conferma si legge su Mailpit (`http://localhost:8025`) e il link riporta alla game-app (`/verify-email?token=...`).
 
-The `.env` file must **not** be pushed to GitHub (it is already in `.gitignore`).
-
-The **backend** `.env` must also allow the React app:
-`CORS_ALLOWED_ORIGINS=http://localhost:5173`
-
-## Connection to the backend
-
-What is connected, what is missing and what must be fixed in the backend:
-[`docs/api-status.md`](docs/api-status.md).
-
-The calls are in the `src/api/*.js` files. The backend answers
-`{ timestamp, httpStatus, message, data }`: `src/api/client.js` gives the pages only `data`,
-and `src/api/backend.js` translates the data (e.g. the cards) into the format used by the pages.
-
-## Login and JWT token
-
-The login and the registration are pages of the app (`/login`, `/register`).
-The token lasts 15 minutes: the app refreshes it by itself with the backend refresh cookie.
-Everything is explained in [`docs/login.md`](docs/login.md).
-
-## Styles (SCSS)
-
-Every component has its own `.scss` file next to it, with the same name:
+## 4. Struttura delle cartelle
 
 ```
-src/components/MatchRow.jsx    → the component
-src/components/MatchRow.scss   → its styles (imported at the top: import './MatchRow.scss')
+game-app/
+  index.html        pagina unica della app (titolo, meta description, preconnect)
+  vite.config.js    porta fissa 5173 e permesso di leggere frontend/shared
+  .env.example      modello delle variabili d'ambiente
+  public/
+    icons/          icone della app (menu, frecce, Echi)
+    images/         sfondi, busta, dorso e pila dei mazzi (WebP)
+    robots.txt      cosa possono guardare i motori di ricerca (sezione 10)
+    sitemap.xml     le pagine pubbliche (sezione 10)
+  src/
+    api/            chiamate al backend, un file per sezione (client.js = base comune e token)
+    components/     componenti riusabili, ognuno con il suo .scss
+      card/         la carta di gioco disegnata a livelli
+      collection/, decks/, friends/, match/, packs/, replay/, trades/   componenti di ogni sezione
+    context/        dati dell'utente condivisi da tutta la app
+    data/           dati fissi (menu, regole, rarità, zone della cornice delle carte)
+    hooks/          hook riusabili (connessione, conto alla rovescia, azioni sulle richieste)
+    i18n/           testi in italiano e inglese e funzione t()
+    pages/          una pagina per schermata, ognuna con il suo .scss
+    styles/         stile principale, base, animazioni e variabili solo della app
+    utils/          funzioni di aiuto (date, lingua, password...)
+  docs/
+    api-status.md     cosa è collegato al backend e cosa manca
+    login.md          come funzionano accesso, registrazione e token
+    project-map.md    a cosa serve ogni parte del progetto e ogni file
+    translations.md   come funzionano i testi italiano / inglese
 ```
 
-- **Class names** follow BEM: `block__element--modifier`.
-  Example: `.match-row` (the row) · `.match-row__label` (a part of it) · `.match-row__outcome--victory` (a variant).
-- **Values**: from `frontend/shared/styles` (colours `c.`, spacing `sp.`, breakpoints `bp.`)
-  and from `src/styles` (text `t.`, app-only colours `v.`). Example: `color: c.$color-text-primary;`
-- **Mobile first**: normal styles are for the phone, `@media (min-width: bp.$bp-desktop)` adds the desktop.
-- `src/styles/main.scss` is imported once in `src/main.jsx`: shared fonts and reset + `_base.scss` + `_animations.scss`.
+## 5. Pagine o rotte
 
-The app needs the `frontend/shared` folder next to it (`vite.config.js` allows Vite to read it).
+Le pagine hanno **lo stesso indirizzo in italiano e in inglese**: l'inglese si ottiene con `?lang=en` (es. `/login?lang=en`) oppure scegliendo la lingua nel Profilo.
 
-## Cards
+**Pagine pubbliche**
 
-Cards are built in layers: **illustration + frame + Echo colour + icons** (images from the backend)
-and on top the **HTML texts** (cost, name, school, echo, effect, ATK, DEF).
-This way the values can change during the battle and screen readers can read the card.
-Component: `src/components/card/GameCard.jsx`. Frame zones: `src/data/cards.js`.
+| Pagina | URL | Indicizzata |
+|---|---|---|
+| Accesso | `/login` | sì |
+| Registrazione | `/register` | sì |
+| Conferma email (anche link scaduto o già usato) | `/verify-email?token=...` | no |
+| Password dimenticata | `/forgot-password` | no |
+| Nuova password | `/reset-password?token=...` | no |
 
-All the images are **links sent by the backend** (`illustrationUrl`, `frameUrl`, `frameMaskUrl` + `echoesColor`, school/Echo icons): there are no card images in this project.
+**Pagine dopo il login** (nessuna è indicizzata)
 
-## Animations
+| Pagina | URL |
+|---|---|
+| Home | `/` |
+| Primo accesso (scelta del mazzo iniziale) | `/welcome` |
+| Gioca | `/play` |
+| Partita casuale: scelta del mazzo | `/play/random` |
+| Ricerca avversario | `/play/search/:id` |
+| Sfida un amico: scelta amico | `/play/friend` |
+| Sfida un amico: scelta mazzo | `/play/friend/:userId` |
+| Attesa della risposta dell'amico | `/challenge/:id` |
+| Risultato partita | `/match/:id` |
+| Dettagli partita | `/match/:id/details` |
+| Battaglia animata | `/match/:id/battle` |
+| Replay | `/match/:id/replay` |
+| Collezione | `/collection` |
+| Dettaglio carta | `/collection/card/:id` |
+| Buste | `/collection/packs` |
+| Mazzi | `/collection/decks` |
+| Crea mazzo: scelta degli Echi | `/collection/decks/new` |
+| Crea mazzo: scelta delle carte | `/collection/decks/new/cards` |
+| Modifica mazzo | `/collection/decks/:id` |
+| Scambi | `/trades` |
+| Nuova proposta di scambio | `/trades/new` |
+| Conferma scambio | `/trades/:id` |
+| Amici | `/friends` |
+| Richieste (amicizie e sfide ricevute) | `/requests` |
+| Accetta sfida: scelta mazzo | `/requests/:id/deck` |
+| Negozio | `/shop` |
+| Profilo | `/profile` |
+| Dati dell'account | `/profile/data` |
+| Cambia password | `/profile/password` |
+| Lingua | `/profile/language` |
+| Prove degli Echi (missioni) | `/missions` |
+| Cronologia partite | `/history` |
+| Qualsiasi altro indirizzo | pagina "Presto disponibile" |
 
-The pack opening and the battle animations are written in plain CSS:
-`src/components/packs/pack-opening.css` (classes `opening-…`) and
-`src/components/replay/battle.css` (classes `battle-…`).
-Both respect the system "reduce motion" setting.
+## 6. Collegamento al backend
 
-## Structure
+- **Endpoint usati:** l'elenco completo, pagina per pagina, è in [`docs/api-status.md`](docs/api-status.md). Tutti i percorsi iniziano con `/api/v1`. La documentazione Swagger del backend è su `http://localhost:8080/swagger-ui.html` quando il backend è avviato.
+- **Pubblici:** `/auth/login`, `/auth/register`, `/auth/verify-email`, `/auth/resend-verification`, `/auth/password-reset/*`, `/auth/csrf`, `/auth/refresh`, `/public/catalogs`.
+- **Con login:** tutti gli altri. La app manda il token JWT nell'intestazione `Authorization: Bearer ...`.
+- **Token:** dura 15 minuti. Quando scade, la app ne chiede uno nuovo da sola con il cookie di refresh e ripete la richiesta. Se non si può rinnovare, torna al login con il messaggio "sessione scaduta". Dettagli in [`docs/login.md`](docs/login.md).
+- **Dove sono le chiamate:** `src/api/*.js`. Il backend risponde `{ timestamp, httpStatus, message, data }`: `client.js` passa alle pagine solo `data`, `backend.js` traduce i dati (es. le carte) nel formato usato dalle pagine.
+- **Caricamento:** le liste mostrano uno "scheletro" grigio (`Skeleton`) mentre i dati arrivano. Le liste a pagine del backend (10 elementi per pagina) scaricano la prima pagina, poi tutte le altre insieme.
+- **Errori:**
+  - senza connessione: schermata "Sei offline", e la app riprova quando la rete torna (`useOnline`);
+  - backend spento: pagina di errore con il pulsante "Riprova";
+  - errori di un modulo (es. email già usata): messaggio sotto il campo, letto anche dallo screen reader (`role="alert"`);
+  - partita, sfida e ricerca avversario controllano lo stato ogni 2 secondi finché il backend non risponde "pronto".
 
-```
-src/
-  api/          backend calls (one file per section) + token
-  components/   reusable components (buttons, bars, cards, modals...), each with its .scss file
-  context/      user data shared across the whole app
-  data/         fixed data (menu, rules, rarities, card frames)
-  hooks/        reusable hooks (useOnline, useCountDown, useRequestAction)
-  pages/        one page per screen (each with its .scss file)
-  styles/       main.scss + base, animations and variables of the app
-  utils/        helper functions (dates, initials, language...)
-public/
-  icons/, images/   icons and background images of the app
-docs/
-  login.md            how login, registration and the token work
-  translations.md     how the Italian / English texts work (t() function)
-  api-status.md       what is connected to the backend and what is missing
-  project-map.md      what every part of the project and every file is for
-```
+## 7. Uso di `shared/`
+
+**Cosa si importa da `shared/styles`:**
+
+| File | Alias | Uso |
+|---|---|---|
+| `main.scss` | - | font, reset e stili del testo comuni, importato una volta in `src/styles/main.scss` |
+| `_colors.scss` | `c.` | tutti i colori (es. `c.$color-text-primary`) |
+| `_spacing.scss` | `sp.` | spaziature e margini |
+| `_breakpoints.scss` | `bp.` | breakpoint tablet (768px) e desktop (1024px) |
+| `_typography-vars.scss` | `t.` | dimensioni e famiglie dei testi |
+| `_buttons.scss` | `b.` | stile dei bottoni dorati |
+
+**Da `shared/assets`:** i font (Cinzel, Inter, EB Garamond, ...), caricati da `shared/styles/main.scss`.
+
+**Cose non condivise, e perché:**
+- `src/styles/_variables.scss` (`v.`): pochi valori usati solo dalla app (es. altezza della barra in basso su mobile, colori delle rarità delle carte). Non servono al sito né al backoffice.
+- Le icone e gli sfondi in `public/` sono solo della app (menu, Echi, sfondi delle pagine).
+- Le immagini delle carte (illustrazioni, cornici, maschere, icone di scuola ed Eco) non sono né qui né in `shared/`: arrivano dal backend come indirizzi.
+
+## 8. Scelte e motivazioni
+
+| Scelta | Valore | Perché |
+|---|---|---|
+| Breakpoint | mobile prima, poi desktop da 1024px (`bp.$bp-desktop`); tablet da 768px solo in pochi casi | il Figma ha due versioni, mobile e desktop: il tablet usa quella mobile allargata, tranne dove lo spazio lo richiede (es. griglie) |
+| Carta disegnata a livelli | illustrazione + cornice + colore dell'Eco + icone, e sopra i testi in HTML | ATK e DEF cambiano durante la battaglia senza ridisegnare l'immagine, e lo screen reader legge la carta |
+| Colore dell'Eco con un filtro SVG | non con `mask-image` del CSS | `mask-image` richiede intestazioni CORS sul server delle immagini, il filtro SVG no |
+| Carta adattabile | tutte le misure in "punti carta" (750 × 1050) | la stessa carta va bene nella griglia, nel dettaglio e nella battaglia |
+| Collezione | 12 carte per pagina, filtri applicati nel browser | 12 si divide bene per tutte le griglie: 3 righe da 4 su desktop, 4 da 3 su tablet, 6 da 2 su mobile; il backend non ha ancora i filtri |
+| Prima fila della collezione | le prime 4 carte scaricano subito le immagini | sono visibili senza scorrere; le altre aspettano (lazy) |
+| Password | da 12 a 72 caratteri, con maiuscola, minuscola, numero e carattere speciale | stesse regole del backend; 72 è il limite di bcrypt (in byte: "è" conta 2) |
+| Nome utente | massimo 20 caratteri | è il nome con cui gli amici ti cercano: deve stare intero nelle liste |
+| "Ricordami" | con la spunta il token resta nel browser (localStorage), senza solo nella scheda (sessionStorage) | chi usa un computer condiviso esce chiudendo la scheda |
+| Conferma email | dopo l'attivazione, login automatico dopo 10 secondi, con "Resta su questa pagina" | il tempo per leggere il messaggio, ma chi vuole restare può fermare il conto alla rovescia |
+| Controllo dello stato | ogni 2 secondi (ricerca avversario, sfida, partita) | il backend non ha notifiche in tempo reale: 2 secondi danno una risposta rapida senza troppe richieste |
+| Mazzi | massimo 20 | stesso limite del backend |
+| Traduzioni | `t('chiave')` con due file, `it.js` e `en.js` | due lingue e testi semplici: una libreria (es. i18next) sarebbe stata più pesante del necessario |
+| Immagini | WebP, ridimensionate alla misura mostrata | da circa 20 MB di PNG a circa 1,4 MB, stessa qualità a schermo |
+| Pagine | caricate solo quando si aprono, tranne Login e Home | sono le prime che si aprono: tutte le altre arrivano dopo |
+
+**Alternative scartate:**
+- **Carta come immagine unica** (già pronta dal backend): scartata perché i valori non potrebbero cambiare in battaglia e lo screen reader non leggerebbe niente.
+- **Animazioni con una libreria** (es. Framer Motion): scartata perché bastava il CSS, che rispetta già "riduci movimento" del sistema.
+- **Un breakpoint tablet completo**: scartato perché il Figma non ha la versione tablet.
+
+## 9. Accessibilità
+
+**Cosa è stato fatto:**
+- **Landmark:** `<header>`, `<nav>`, `<main>` in ogni pagina; il menu indica la pagina attuale con `aria-current="page"`.
+- **Lingua:** `<html lang="it">` oppure `"en"` cambia insieme alla lingua scelta, così lo screen reader pronuncia bene.
+- **Focus:** contorno visibile con `:focus-visible` (nei campi dei moduli il contorno è sull'intero riquadro). Quando si apre un modale il focus entra nel modale, ed Esc lo chiude. Nell'apertura delle buste il focus segue le fasi (busta, carte, riepilogo). Dopo azioni che fanno sparire un bottone (es. "Gira tutte", "Resta su questa pagina") il focus va sul controllo successivo invece di perdersi.
+- **Moduli:** ogni campo ha la sua etichetta; errori collegati al campo (`aria-describedby`, `aria-invalid`) e annunciati (`role="alert"`); le regole della password dicono "fatto" / "manca" anche allo screen reader.
+- **Annunci:** risultati di ricerche, filtri e aperture delle buste annunciati con zone `aria-live` (testo nascosto alla vista con `.visually-hidden`).
+- **Carte:** ogni carta ha un `aria-label` con tutto il contenuto in ordine (nome, rarità, Eco, scuola, costo, ATK, DEF, effetto).
+- **Contrasto:** colori di `shared` controllati; il testo "Leggendaria" usa il marrone dorato perché il giallo dei bordi non arrivava a 4.5:1.
+- **Movimento:** tutte le animazioni rispettano `prefers-reduced-motion` (apertura buste e battaglia diventano istantanee).
+- **Bersagli touch:** bottoni piccoli (es. − e + nelle buste) con area di tocco di almeno 44 × 44 px.
+
+**Come è stato verificato:**
+- Lighthouse, categoria Accessibilità: **100** su tutte le pagine misurate (sezione 11).
+- Navigazione solo da tastiera (Tab) su login e registrazione: l'ordine segue quello visivo (campi, mostra password, Ricordami / consenso, link) e ogni elemento ha il contorno di focus.
+
+## 10. SEO
+
+Solo **login** e **registrazione** sono indicizzabili, in italiano e in inglese:
+
+| File | Cosa fa |
+|---|---|
+| `public/robots.txt` | permette `/login` e `/register` (e i file della app che servono a disegnarle), blocca tutto il resto |
+| `public/sitemap.xml` | le 4 pagine pubbliche (login e registrazione, in italiano e con `?lang=en`) con i collegamenti `hreflang` tra le due lingue |
+| `index.html` | `<title>` e `<meta name="description">` in italiano; con `?lang=en` la descrizione diventa inglese (`applyLanguage()` in `src/utils/language.js`) |
+
+**Perché le altre pagine no:** richiedono il login. Un motore di ricerca vedrebbe solo di nuovo la pagina di accesso, quindi indicizzarle non serve e creerebbe doppioni. Per questo Lighthouse SEO su una pagina dopo il login dice "bloccata da robots.txt": è voluto.
+
+**Indirizzo:** il gioco non è online. Sitemap e robots.txt usano `https://app.echoeswar.it`, in linea con il sito (`https://echoeswar.it`); i commenti dei due file dicono dove cambiarlo.
+
+Lighthouse SEO su login e registrazione: **100**.
+
+## 11. Performance
+
+Lighthouse 12, misurato il **7 dicembre 2026** sulla build di produzione (`npm run build` + `npm run preview`) con il backend in locale. Mobile = telefono simulato con 4G lento.
+
+| Pagina | Mobile | Desktop | Accessibilità |
+|---|---|---|---|
+| Login | 100 | 100 | 100 |
+| Home | 89-90 | 99-100 | 100 |
+| Collezione | 89 | 85 | 100 |
+| Dettaglio carta | 73 | 95 | 100 |
+| Amici | 93 | 100 | 100 |
+| Crea mazzo (scelta carte) | 71 | 99 | 100 |
+| Buste | 93 | 100 | 100 |
+
+**Cosa è stato fatto:** immagini in WebP alla misura mostrata, pagine caricate quando si aprono, immagini delle carte in lazy (tranne quelle visibili subito), pagine del backend scaricate in parallelo.
+
+**Perché Dettaglio carta e Crea mazzo restano sotto 90 su mobile:** il limite sono le immagini e i dati del backend, non il codice della pagina. Le cornici delle carte pesano fino a 400 KB l'una (750 × 1050), la collezione arriva a pagine da 10 e non c'è una chiamata per una sola carta. Con il 4G lento simulato, la carta compare dopo circa 7 secondi, quasi tutti di attesa.
+
+## 12. Screenshot
+
+Non ancora presenti. Quando verranno aggiunti saranno in `docs/screenshots/`, nominati `<pagina>-mobile.png` e `<pagina>-desktop.png` (es. `collezione-mobile.png`), una coppia per ogni pagina della sezione 5.
+
+## 13. JSDoc
+
+- **Dove sono i commenti:** ogni componente, pagina, hook e funzione di `src/` ha un commento JSDoc sopra (`/** ... */`) con cosa fa, i parametri (`@param`) e cosa restituisce (`@returns`). Le funzioni in `src/api/` scrivono anche l'endpoint usato e la forma della risposta del backend.
+- **Versione HTML:** non ancora generata. Verrà generata come ultimo passaggio, a codice e commenti completati.
+
+## 14. Limiti noti e sviluppi futuri
+
+| Cosa | Perché è rimasto aperto |
+|---|---|
+| Prezzo delle buste nel Negozio | il backend non lo manda ancora nella lista: la app usa 300 crediti, il prezzo del "Pacchetto Base" nel database |
+| Cronologia partite senza il nome dell'avversario | `/matches/completed` non lo manda: la lista mostra il mazzo usato |
+| Scambi: si può chiedere qualsiasi carta | non c'è una chiamata per la collezione dell'amico: se l'amico non ha la carta, il backend rifiuta la proposta |
+| Copie di una carta già nei mazzi (Dettaglio carta) | il backend non lo manda: la app mostra 0 |
+| Dettaglio carta e Crea mazzo sotto 90 su mobile | dipende dal peso delle immagini e dalle chiamate del backend (sezione 11): da decidere col team |
+| Link "Torna al sito" nelle pagine di accesso | da decidere col team |
+| Screenshot e JSDoc in HTML | ultimi passaggi della documentazione (sezioni 12 e 13) |
