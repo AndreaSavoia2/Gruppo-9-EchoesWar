@@ -2,6 +2,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router'
 import DeckPicker from '../components/DeckPicker'
 import { useLanguage } from '../i18n/LanguageContext'
 import { acceptChallenge } from '../api/challenges'
+import { useUser } from '../context/UserContext'
 
 /**
  * /requests/:id/deck — you accepted a challenge: choose the deck and the match starts
@@ -13,11 +14,13 @@ export default function AcceptChallenge() {
   const { id } = useParams()
   const [params] = useSearchParams()
   const navigate = useNavigate()
+  const { reloadNotifications } = useUser()
   const challenger = params.get('from') ?? t('common.yourFriend')
 
   /** Accepts the challenge with the chosen deck and opens the match. */
   async function start(deck) {
     const { matchId } = await acceptChallenge(id, deck.id)
+    reloadNotifications() // the challenge is no longer waiting: the purple dot updates straight away
     navigate(`/match/${matchId}`, { state: { isNew: true } })
   }
 

@@ -536,7 +536,7 @@ export default {
   'friends.youHaveNoFriends': 'Non hai ancora amici',
   'friends.writeAPlayerS': 'Scrivi il nome utente di un giocatore nel campo qui sopra e premi Aggiungi. Con gli amici puoi sfidarti e scambiare carte.',
   'friends.removeFromYourFriends': 'Elimina {name} dagli amici',
-  'friends.noFriendRequests': 'Nessuna richiesta di amicizia.',
+  'friends.noRequests': 'Nessuna richiesta.',
   'friends.removeFromYourFriends2': 'Eliminare {name} dagli amici?',
   'friends.youWillNoLonger': 'Non potrete più sfidarvi né scambiarvi carte. Potrai inviargli di nuovo una richiesta.',
   'friends.removeFriend': 'Elimina amico',
