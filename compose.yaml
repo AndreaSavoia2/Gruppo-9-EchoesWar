@@ -1,0 +1,40 @@
+name: backend
+
+# Keep the existing backend-only startup available from backend/.
+include:
+  - backend/docker-compose.yml
+
+services:
+  website:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        APP: website
+    ports:
+      - "3000:80"
+    restart: unless-stopped
+
+  game-app:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        APP: game-app
+        VITE_API_URL: http://localhost:8080/api/v1
+        VITE_SITE_URL: http://localhost:3000/
+    ports:
+      - "5173:80"
+    restart: unless-stopped
+
+  backoffice:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        APP: backoffice
+    depends_on:
+      - management-service
+    ports:
+      - "5500:80"
+    restart: unless-stopped
