@@ -17,3 +17,8 @@ dist-ssr
 
 # Variabili d'ambiente (indirizzo backend ecc.)
 .env
+
+# Generati da scripts/genera-docs.mjs (circa 200 MB): si rifanno con npm run docs
+docs/screenshots/desktop
+docs/screenshots/mobile
+docs/lighthouse
