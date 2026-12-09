@@ -1,6 +1,10 @@
 # README Echoes' War - frontend
 
-This is the general README of `frontend/`: it contains what is common to the three parts (website, game-app, backoffice). Each part then has its own README, following the shared template, for its specific details (pages, SEO, accessibility, performance, JSDoc, known limitations):
+## Abstract
+
+The frontend is split into three independent interfaces, each with its own build, plus a folder of resources shared between them: a public static website (plain HTML/JS, for SEO), a React game platform for registered users, and an HTML/JS backoffice for managing the card catalog. The split follows who can see what: free content needs to be indexable and simple, the logged-in game needs reusable components and fast re-rendering, and the catalog tools are restricted to admins. Section 5 explains this choice, and the others it led to, in full.
+
+This is the general README of `frontend/`: it contains what is common to the three parts. Each part then has its own README, following the shared template, for its specific details (pages, SEO, accessibility, performance, JSDoc, known limitations):
 
 - [`website/README.md`](./website/README.md)
 - [`game-app/README.md`](./game-app/README.md)
