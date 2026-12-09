@@ -536,7 +536,7 @@ export default {
   'friends.youHaveNoFriends': 'You have no friends yet',
   'friends.writeAPlayerS': 'Write a player\'s username in the field above and press Add. With friends you can challenge each other and trade cards.',
   'friends.removeFromYourFriends': 'Remove {name} from your friends',
-  'friends.noFriendRequests': 'No friend requests.',
+  'friends.noRequests': 'No requests.',
   'friends.removeFromYourFriends2': 'Remove {name} from your friends?',
   'friends.youWillNoLonger': 'You will no longer be able to challenge each other or trade cards. You can send a new request again.',
   'friends.removeFriend': 'Remove friend',
