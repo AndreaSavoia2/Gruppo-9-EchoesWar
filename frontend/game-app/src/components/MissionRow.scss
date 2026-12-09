@@ -38,6 +38,11 @@
   font-weight: t.$font-weight-semibold;
 }
 
+.mission-row__description {
+  font-size: t.$font-size-caption;
+  color: c.$color-text-primary;
+}
+
 .mission-row__caption {
   font-size: t.$font-size-caption;
   font-weight: t.$font-weight-medium;

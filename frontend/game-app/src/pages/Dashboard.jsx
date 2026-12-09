@@ -124,6 +124,7 @@ function DataColumn({ data }) {
           <MissionRow
             key={trial.id}
             title={trial.title}
+            description={trial.description}
             reward={trial.reward}
             progress={trial.progress}
             total={trial.total}
