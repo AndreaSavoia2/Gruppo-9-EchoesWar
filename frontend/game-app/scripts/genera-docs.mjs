@@ -11,6 +11,11 @@
 //   2. In another terminal, from the frontend/game-app folder:
 //      npm run docs -- --email nome@esempio.it --password la-tua-password
 //
+// For the Lighthouse scores of the README use the production build, with nothing else
+// running on the PC (same method as the website):
+//   npm run build && npm run preview      (app on http://localhost:4173)
+//   npm run docs -- --url http://localhost:4173 --email ... --password ...
+//
 // Without --email and --password only the public pages are done (login, register, ...).
 // Other options:
 //   --pagine home,collezione   only these pages (names of the PAGES list)
@@ -21,6 +26,7 @@
 
 import { chromium } from 'playwright'
 import lighthouse from 'lighthouse'
+import desktopConfig from 'lighthouse/core/config/desktop-config.js'
 import { mkdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -206,7 +212,9 @@ async function takeScreenshots(browser, list, storageState) {
 }
 
 async function runLighthouse(list) {
-  await mkdir(path.join(DOCS_DIR, 'lighthouse'), { recursive: true })
+  for (const device of Object.keys(VIEWPORTS)) {
+    await mkdir(path.join(DOCS_DIR, 'lighthouse', device), { recursive: true })
+  }
   // A browser with its own profile: the login stays saved there, so Lighthouse
   // sees the logged-in pages (disableStorageReset keeps the token).
   const profile = path.join(tmpdir(), 'echoeswar-lighthouse')
@@ -228,20 +236,15 @@ async function runLighthouse(list) {
       }
       for (const language of LANGUAGES) {
         for (const device of Object.keys(VIEWPORTS)) {
-          const result = await lighthouse(BASE_URL + withLanguage(address, language), {
-            port: DEBUG_PORT,
-            logLevel: 'error',
-            output: 'html',
-            disableStorageReset: true,
-            formFactor: device,
-            screenEmulation:
-              device === 'desktop'
-                ? { mobile: false, width: 1440, height: 900, deviceScaleFactor: 1, disabled: false }
-                : { mobile: true, width: 375, height: 812, deviceScaleFactor: 2, disabled: false },
-            // Desktop: no network/CPU limits. Mobile: the standard Lighthouse limits (slow 4G).
-            throttlingMethod: device === 'desktop' ? 'provided' : 'simulate',
-          })
-          const file = path.join(DOCS_DIR, 'lighthouse', `${name}-${language}-${device}.html`)
+          // Lighthouse's own settings, nothing forced by hand (same as the website):
+          //   mobile  → default config: Moto G Power 412x823, slow 4G, CPU 4x slower
+          //   desktop → official desktop config: 1350x940, fast network, normal CPU
+          const result = await lighthouse(
+            BASE_URL + withLanguage(address, language),
+            { port: DEBUG_PORT, logLevel: 'error', output: 'html', disableStorageReset: true },
+            device === 'desktop' ? desktopConfig : undefined,
+          )
+          const file = path.join(DOCS_DIR, 'lighthouse', device, `${name}-${language}-${device}.html`)
           await writeFile(file, result.report)
           const score = Math.round((result.lhr.categories.performance.score ?? 0) * 100)
           console.log(`Lighthouse ${device}: ${name}-${language} (performance ${score})`)
