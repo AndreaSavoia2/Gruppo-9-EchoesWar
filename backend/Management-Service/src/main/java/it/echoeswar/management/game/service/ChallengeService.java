@@ -23,6 +23,8 @@ import it.echoeswar.management.game.repository.MatchmakingChallengeRepository;
 import it.echoeswar.management.game.repository.PlayerRatingRepository;
 import it.echoeswar.management.game.simulator.MatchExecutionService;
 import it.echoeswar.management.game.snapshot.MatchInputSnapshotFactory;
+import it.echoeswar.management.notification.RequestNotification;
+import it.echoeswar.management.notification.RequestNotificationEvent;
 import it.echoeswar.management.security.userdetails.CustomUserDetails;
 import it.echoeswar.management.social.entity.Friendship;
 import it.echoeswar.management.social.enumerated.FriendshipStatus;
@@ -31,6 +33,7 @@ import it.echoeswar.management.user.entity.User;
 import it.echoeswar.management.user.enumerated.AccountStatus;
 import it.echoeswar.management.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -75,6 +78,7 @@ public class ChallengeService {
     private final MatchmakingProperties matchmakingProperties;
     private final MatchInputSnapshotFactory snapshotFactory;
     private final MatchExecutionService matchExecutionService;
+    private final ApplicationEventPublisher eventPublisher;
 
     /**
      * Sends a pending challenge to an accepted friend.
@@ -142,7 +146,12 @@ public class ChallengeService {
                 .status(ChallengeStatus.PENDING)
                 .build());
 
-        return toResponse(challenge, null);
+        ChallengeResponse response = toResponse(challenge, null);
+        eventPublisher.publishEvent(new RequestNotificationEvent(
+                response.challengedUserId(),
+                new RequestNotification(RequestNotification.Type.CHALLENGE_REQUEST, response.id(), response.challengerUserId())
+        ));
+        return response;
     }
 
     /**
