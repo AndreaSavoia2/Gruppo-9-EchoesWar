@@ -10,7 +10,7 @@
 | Author | Flavio Ricci, @just-flavio |
 | Repo / folder | `frontend/game-app` |
 | Last update | 9 December 2026 |
-| Status | in progress (only the HTML JSDoc is missing, see section 13; all screenshots are in section 12) |
+| Status | complete |
 
 ---
 
@@ -101,6 +101,8 @@ game-app/
     project-map.md    what every part of the project and every file is for
     translations.md   how the Italian / English texts work
     screenshots/      pictures of every page, mobile and desktop (section 12)
+    lighthouse.zip    Lighthouse reports of every page (section 11)
+    jsdoc/            HTML JSDoc, to open in the browser (section 13)
 ```
 
 ## 5. Pages and routes
@@ -412,7 +414,9 @@ Example (Collection, mobile and desktop):
 ## 13. JSDoc
 
 - **Where the comments are:** every component, page, hook and function in `src/` has a JSDoc comment above it (`/** ... */`) with what it does, its parameters (`@param`) and what it returns (`@returns`). The functions in `src/api/` also write the endpoint used and the shape of the backend answer.
-- **HTML version:** not generated yet. It will be generated as the last step, when code and comments are complete.
+- **HTML version:** in `docs/jsdoc/` (open `docs/jsdoc/index.html` in the browser), generated with the `jsdoc.conf.json` configuration, the same as the website.
+- **Command to regenerate it:** `npx jsdoc -r src -d docs/jsdoc -c jsdoc.conf.json` (`-r` also reads the subfolders of `src/`, `.js` and `.jsx` files).
+- **Note:** the types in the comments use the classic JSDoc syntax (e.g. `{Array.<string>}`, `{Promise.<object>}`, `{function(object)}`), not TypeScript's (`string[]`, `Promise<object>`, `() => void`), which the HTML generator cannot read.
 
 ## 14. Known limits and future work
 
@@ -421,6 +425,5 @@ Example (Collection, mobile and desktop):
 | Match history without the opponent's name | `/matches/completed` does not send it: the list shows the deck used |
 | Trades: any card can be asked for | there is no call for the friend's collection: if the friend does not own the card, the backend refuses the proposal |
 | Copies of a card already in decks (Card detail) | the backend does not send it: the app shows 0 |
-| Card detail and Create deck under 90 on mobile | it depends on the weight of the images and on the backend calls (section 11): to be decided with the team |
+| Account data and Edit deck under 90 on mobile | page moving while loading and too many cards drawn at once (section 11) |
 | "Back to the website" link in the access pages | to be decided with the team |
-| Screenshots and HTML JSDoc | last steps of the documentation (sections 12 and 13) |

@@ -10,7 +10,7 @@
 | Autore | Flavio Ricci, @just-flavio |
 | Repo / cartella | `frontend/game-app` |
 | Ultimo aggiornamento | 9 dicembre 2026 |
-| Stato | in corso (manca solo il JSDoc in HTML, vedi sezione 13; screenshot completi nella sezione 12) |
+| Stato | completo |
 
 ---
 
@@ -101,6 +101,8 @@ game-app/
     project-map.md    a cosa serve ogni parte del progetto e ogni file
     translations.md   come funzionano i testi italiano / inglese
     screenshots/      immagini di tutte le pagine, mobile e desktop (sezione 12)
+    lighthouse.zip    report Lighthouse di tutte le pagine (sezione 11)
+    jsdoc/            JSDoc in HTML, da aprire con il browser (sezione 13)
 ```
 
 ## 5. Pagine o rotte
@@ -412,7 +414,9 @@ Esempio (Collezione, mobile e desktop):
 ## 13. JSDoc
 
 - **Dove sono i commenti:** ogni componente, pagina, hook e funzione di `src/` ha un commento JSDoc sopra (`/** ... */`) con cosa fa, i parametri (`@param`) e cosa restituisce (`@returns`). Le funzioni in `src/api/` scrivono anche l'endpoint usato e la forma della risposta del backend.
-- **Versione HTML:** non ancora generata. Verrà generata come ultimo passaggio, a codice e commenti completati.
+- **Versione HTML:** in `docs/jsdoc/` (aprire `docs/jsdoc/index.html` con il browser), generata con la configurazione `jsdoc.conf.json`, la stessa del sito.
+- **Comando per rigenerarla:** `npx jsdoc -r src -d docs/jsdoc -c jsdoc.conf.json` (`-r` legge anche le sottocartelle di `src/`, file `.js` e `.jsx`).
+- **Nota:** i tipi nei commenti usano la sintassi JSDoc classica (es. `{Array.<string>}`, `{Promise.<object>}`, `{function(object)}`), non quella di TypeScript (`string[]`, `Promise<object>`, `() => void`), che il generatore HTML non sa leggere.
 
 ## 14. Limiti noti e sviluppi futuri
 
@@ -421,6 +425,5 @@ Esempio (Collezione, mobile e desktop):
 | Cronologia partite senza il nome dell'avversario | `/matches/completed` non lo manda: la lista mostra il mazzo usato |
 | Scambi: si può chiedere qualsiasi carta | non c'è una chiamata per la collezione dell'amico: se l'amico non ha la carta, il backend rifiuta la proposta |
 | Copie di una carta già nei mazzi (Dettaglio carta) | il backend non lo manda: la app mostra 0 |
-| Dettaglio carta e Crea mazzo sotto 90 su mobile | dipende dal peso delle immagini e dalle chiamate del backend (sezione 11): da decidere col team |
+| Dati account e Modifica mazzo sotto 90 su mobile | spostamento della pagina al caricamento e troppe carte disegnate insieme (sezione 11) |
 | Link "Torna al sito" nelle pagine di accesso | da decidere col team |
-| Screenshot e JSDoc in HTML | ultimi passaggi della documentazione (sezioni 12 e 13) |
