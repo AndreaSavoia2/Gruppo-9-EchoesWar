@@ -1,0 +1,270 @@
+// Site header (header-it.html / header-en.html)
+
+@use "sass:color";
+@use "../../../shared/styles/colors" as c;
+@use "../../../shared/styles/spacing" as s;
+@use "../../../shared/styles/breakpoints" as bp;
+@use "../../../shared/styles/typography-vars" as t;
+@use "../../../shared/styles/buttons" as b;
+
+$logo-height-mobile: 2.5rem;
+$logo-height-desktop: 5rem;
+$wordmark-height-mobile: 2rem;
+$wordmark-height-desktop: 3rem;
+
+$header-bg: color.change(c.$color-bg-secondary, $alpha: 0.92);
+$header-blur: 8px;
+$header-shadow:
+  0 1px 0 c.$color-border,
+  0 4px 12px color.change(c.$color-text-secondary, $alpha: 0.18);
+
+// Not s.page-container: the header must span the full screen, with no max width.
+@mixin side-padding {
+  padding-inline: s.$space-xs;
+
+  @media (min-width: bp.$bp-tablet) {
+    padding-inline: s.$space-lg;
+  }
+
+  @media (min-width: bp.$bp-desktop) {
+    padding-inline: s.$space-xl;
+  }
+}
+
+%icon-button {
+  @include s.touch-target;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+// Direct child of <body>, to leave the other <header> elements alone.
+body > header {
+  @include side-padding;
+  position: relative; // anchors the open mobile menu
+  z-index: 10; // keeps the open menu above the page header
+  display: flex;
+  align-items: center;
+  min-height: 4rem;
+  background-color: $header-bg;
+  backdrop-filter: blur($header-blur);
+  box-shadow: $header-shadow;
+
+  // ---------- Logo ----------
+  > a:first-child {
+    @include s.inline-gap;
+    display: flex;
+    align-items: center;
+    margin-right: auto; // pushes everything else to the right
+
+    img:first-child {
+      height: $logo-height-mobile;
+      width: auto;
+    }
+
+    img:last-child {
+      height: $wordmark-height-mobile;
+      width: auto;
+    }
+  }
+
+  // ---------- Language link ----------
+  > a[hreflang] {
+    @extend %icon-button;
+  }
+
+  // ---------- Profile link ----------
+  // Matched by URL: same in IT and EN, and independent of the HTML order.
+  > a[href*="/login"] {
+    @extend %icon-button;
+    color: c.$color-text-primary;
+
+    &:hover {
+      color: c.$color-text-secondary;
+    }
+  }
+
+  > nav {
+    order: 1;
+  }
+
+  // ---------- Hamburger button ----------
+  nav > button {
+    @extend %icon-button;
+    padding: 0;
+    border: 0;
+    background: none;
+    // No hover color: on touch screens hover sticks after a tap.
+    color: c.$color-text-primary;
+    cursor: pointer;
+
+    svg line {
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      svg line {
+        transition: transform 0.2s ease, opacity 0.2s ease;
+      }
+    }
+
+    // Open menu: the outer lines cross into an "x" and the middle one disappears.
+    &[aria-expanded="true"] svg line:nth-child(1) {
+      transform: translateY(5.5px) rotate(45deg);
+    }
+
+    &[aria-expanded="true"] svg line:nth-child(2) {
+      opacity: 0;
+    }
+
+    &[aria-expanded="true"] svg line:nth-child(3) {
+      transform: translateY(-5.5px) rotate(-45deg);
+    }
+  }
+
+  // ---------- Link list (mobile: dropdown panel) ----------
+  nav > ul {
+    @include side-padding; // aligns the links with the logo
+    flex-direction: column; // display: flex comes from the open state below
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    margin: 0;
+    padding-block: s.$space-2xs;
+    list-style: none;
+    border: 1px solid c.$color-border;
+    border-top: 0;
+    border-radius: 0 0 s.$radius-lg s.$radius-lg;
+    background-color: c.$color-bg-secondary;
+    box-shadow: $header-shadow;
+  }
+
+  nav > ul > li + li {
+    border-top: 1px solid c.$color-border;
+  }
+
+  // Open state: main.js sets aria-expanded on the button.
+  nav > button[aria-expanded="true"] + ul {
+    display: flex;
+  }
+
+  nav a {
+    position: relative;
+    display: flex;
+    align-items: center;
+    @include s.touch-target;
+    font-family: t.$font-title;
+    font-weight: t.$font-weight-semibold;
+    color: c.$color-text-primary;
+    text-decoration: none;
+
+    &:hover {
+      color: c.$color-text-secondary;
+    }
+
+    // Current page: diamonds as well as color, so it doesn't rely on color alone.
+    &[aria-current="page"] {
+      color: c.$color-text-secondary;
+
+      &::after {
+        content: "";
+        position: absolute;
+        bottom: s.$space-3xs;
+        left: 0;
+        width: 1rem;
+        height: 0.5rem;
+        background: b.$icon-diamonds center / contain no-repeat;
+      }
+    }
+  }
+
+  // =============================================================
+  // Desktop
+  // =============================================================
+  @media (min-width: bp.$bp-desktop) {
+    min-height: 5rem;
+
+    > nav {
+      order: 0;
+      margin-right: s.$space-lg;
+    }
+
+    > a:first-child {
+      img:first-child {
+        height: $logo-height-desktop;
+      }
+
+      img:last-child {
+        height: $wordmark-height-desktop;
+      }
+    }
+
+    nav > button {
+      display: none;
+    }
+
+    nav > ul {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: s.$space-lg;
+      position: static;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: none;
+      box-shadow: none;
+    }
+
+    nav > ul > li + li {
+      border-top: 0;
+    }
+
+    nav a[aria-current="page"]::after {
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    nav a::before {
+      content: "";
+      position: absolute;
+      right: 0;
+      bottom: s.$space-2xs;
+      left: 0;
+      height: 1px;
+      background-color: c.$color-border;
+      transform: scaleX(0);
+      transition: transform 0.2s ease;
+    }
+
+    // Not on the current page: the line would cross its diamonds.
+    nav a:not([aria-current="page"]):hover::before,
+    nav a:not([aria-current="page"]):focus-visible::before {
+      transform: scaleX(1);
+    }
+
+    // Keep the text dark on hover, so brown only marks the current page.
+    nav a:not([aria-current="page"]):hover {
+      color: c.$color-text-primary;
+    }
+  }
+}
+// ---------- Skip link ----------
+// Off screen until focused with the keyboard.
+body > a[href="#content"] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  padding: s.$space-xs s.$space-sm;
+  background-color: c.$color-bg-decorative;
+  color: c.$color-text-primary;
+  transform: translateY(-100%);
+
+  &:focus {
+    transform: translateY(0);
+  }
+}

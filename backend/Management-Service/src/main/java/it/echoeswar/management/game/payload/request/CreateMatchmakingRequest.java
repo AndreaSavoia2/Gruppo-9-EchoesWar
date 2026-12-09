@@ -6,14 +6,13 @@ import jakarta.validation.constraints.Positive;
 
 /**
  * Data required to add the authenticated player to the matchmaking queue.
+ *
+ * @param deckId identifier of the authenticated player's selected READY deck
  */
 @Schema(
         name = "CreateMatchmakingRequest",
         description = "READY deck owned by the authenticated user to use when searching for an opponent."
 )
-/**
- * CreateMatchmakingRequest component.
- */
 public record CreateMatchmakingRequest(
 
         @Schema(

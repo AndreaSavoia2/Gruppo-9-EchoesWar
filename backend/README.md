@@ -2,6 +2,7 @@
 
 **Group 9 · "Laboratorio Integrato" final project**  
 **Scope:** Management-Service and Game Engine  
+**JavaDoc:** [Management-Service](https://javadocmanagementeservice.vercel.app/) · [Game Engine](https://javadocengine.vercel.app/)
 
 ## Abstract
 

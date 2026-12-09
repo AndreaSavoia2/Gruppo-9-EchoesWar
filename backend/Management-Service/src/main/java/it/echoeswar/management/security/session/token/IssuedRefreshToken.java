@@ -8,6 +8,10 @@ import java.util.UUID;
  * Contains the data needed to deliver a newly issued refresh token.
  *
  * <p>The raw token is transient and must never be persisted or logged.</p>
+ *
+ * @param sessionId the identifier of the authentication session associated with the token
+ * @param rawToken the refresh token value delivered to the client
+ * @param expiresAt the instant at which the refresh token expires
  */
 public record IssuedRefreshToken(
         UUID sessionId,

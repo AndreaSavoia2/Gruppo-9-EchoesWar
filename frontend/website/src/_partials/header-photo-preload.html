@@ -1,0 +1,4 @@
+<!-- Preloads the top photo (LCP), which as a CSS background would be discovered late.
+     Media queries must match _page-header.scss and _home.scss. Not in head.html: 404 pages have no photo. -->
+<link rel="preload" as="image" href="/images/decorations/page-header-mobile.webp" media="(width < 48em)" fetchpriority="high">
+<link rel="preload" as="image" href="/images/decorations/page-header-desktop.webp" media="(width >= 48em)" fetchpriority="high">

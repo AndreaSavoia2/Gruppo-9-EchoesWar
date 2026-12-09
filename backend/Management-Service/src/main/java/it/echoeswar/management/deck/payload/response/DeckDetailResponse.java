@@ -14,6 +14,18 @@ import java.util.List;
  *
  * <p>Each card appears once and its {@link CardResponse#quantity()} is the number of copies
  * assigned to this deck.</p>
+ *
+ * @param id deck identifier
+ * @param deckRuleId identifier of the applied deck rule
+ * @param deckRuleCode code of the applied deck rule
+ * @param name deck name
+ * @param status deck lifecycle state
+ * @param deckType whether the deck is custom-built or a selected starter deck
+ * @param starterCode official starter deck code, or {@code null} for a custom deck
+ * @param totalCards total number of card copies in the deck
+ * @param totalCost sum of the play costs of all card copies in the deck
+ * @param factions factions explicitly associated with the deck, with localized names
+ * @param cards distinct catalog cards with their quantities in the deck
  */
 @Builder
 @Schema(

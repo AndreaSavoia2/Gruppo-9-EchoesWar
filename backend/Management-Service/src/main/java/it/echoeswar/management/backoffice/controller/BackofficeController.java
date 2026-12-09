@@ -55,7 +55,8 @@ public class BackofficeController {
     @Operation(
             summary = "Create a card",
             description = "Creates a new card. Faction, school and tier are referenced by identifier "
-                    + "and must already exist. Restricted to authorized users."
+                    + "and must already exist. Each optional description can contain up to 200 characters "
+                    + "including spaces. Restricted to authorized users."
     )
     @ApiResponses({
             @ApiResponse(
@@ -226,7 +227,8 @@ public class BackofficeController {
      */
     @Operation(
             summary = "Get all effects",
-            description = "Returns the full list of effects. Restricted to authorized users."
+            description = "Returns the full list of effects. Each optional description can contain up to "
+                    + "200 characters including spaces. Restricted to authorized users."
     )
     @ApiResponses({
             @ApiResponse(

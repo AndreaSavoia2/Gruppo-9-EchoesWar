@@ -12,8 +12,7 @@ public interface PackageOpeningRepository extends JpaRepository<PackageOpening, 
     boolean existsByPackagePurchaseId(Long packagePurchaseId);
 
     /**
-     * Counts completed account openings to determine the position in the cycle
-     * defined by the rule of the version being opened.
+     * Counts completed openings for the global account opening number.
      *
      * @param userId account identifier
      * @return total number of packages already opened by the account
@@ -24,4 +23,12 @@ public interface PackageOpeningRepository extends JpaRepository<PackageOpening, 
             where opening.packagePurchase.creditTransaction.wallet.user.id = :userId
             """)
     long countByUserId(@Param("userId") UUID userId);
+
+    @Query("""
+            select count(opening)
+            from PackageOpening opening
+            where opening.packagePurchase.creditTransaction.wallet.user.id = :userId
+              and opening.packagePurchase.packageVersion.id = :versionId
+            """)
+    long countByUserIdAndVersionId(@Param("userId") UUID userId, @Param("versionId") Long versionId);
 }

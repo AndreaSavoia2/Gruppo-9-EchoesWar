@@ -4,6 +4,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
  * Snapshot of whether the recipient can currently provide the card requested by a trade.
+ *
+ * @param available whether the recipient owns at least one unreserved copy of the requested card
  */
 @Schema(
         name = "RequestedCardAvailabilityResponse",

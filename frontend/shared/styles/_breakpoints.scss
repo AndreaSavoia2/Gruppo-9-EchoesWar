@@ -1,0 +1,5 @@
+// Mobile first: media queries add the changes for wider screens.
+//   @media (min-width: bp.$bp-tablet) { ... }
+
+$bp-tablet: 48em;
+$bp-desktop: 64em;

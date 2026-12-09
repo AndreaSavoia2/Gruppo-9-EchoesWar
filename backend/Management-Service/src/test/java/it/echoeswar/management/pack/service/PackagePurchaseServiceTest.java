@@ -188,7 +188,7 @@ class PackagePurchaseServiceTest {
         when(packagePurchaseRepository.findUnopenedByIdAndUserId(21L, USER_ID))
                 .thenReturn(Optional.of(purchase));
         when(packagePullRuleRepository.findByPackageVersionId(7L)).thenReturn(Optional.of(rule));
-        when(packageOpeningRepository.countByUserId(USER_ID)).thenReturn(19L);
+        when(packageOpeningRepository.countByUserIdAndVersionId(USER_ID, 7L)).thenReturn(19L);
 
         PackageLegendaryProgressResponse response =
                 service.getLegendaryGuaranteeProgress(USER_ID, 21L);
@@ -249,7 +249,8 @@ class PackagePurchaseServiceTest {
         when(packagePurchaseRepository.findByIdAndUserIdForUpdate(21L, USER_ID))
                 .thenReturn(Optional.of(purchase));
         when(packagePullRuleRepository.findByPackageVersionId(7L)).thenReturn(Optional.of(rule));
-        when(packageOpeningRepository.countByUserId(USER_ID)).thenReturn(9L);
+        when(packageOpeningRepository.countByUserId(USER_ID)).thenReturn(13L);
+        when(packageOpeningRepository.countByUserIdAndVersionId(USER_ID, 7L)).thenReturn(9L);
         when(cardRepository.findActiveByTierCode(TierCode.COMMON)).thenReturn(List.of(common));
         when(cardRepository.findActiveByTierCode(TierCode.LEGENDARY)).thenReturn(List.of(legendary));
         when(packageOpeningRepository.saveAndFlush(any(PackageOpening.class))).thenAnswer(invocation -> {

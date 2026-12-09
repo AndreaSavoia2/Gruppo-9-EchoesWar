@@ -6,6 +6,16 @@ import lombok.Builder;
 /**
  * Account opening-cycle status relative to the guaranteed legendary defined
  * by the historical rule of a specific purchase.
+ *
+ * @param packagePurchaseId identifier of the unopened purchase
+ * @param packageVersionId identifier of the purchased package version
+ * @param packageId identifier of the catalog package
+ * @param cycleLength number of openings per cycle under the purchased version's rule
+ * @param completedOpenings total openings of this package version by the account
+ * @param completedOpeningsInCurrentCycle openings already completed in the current cycle
+ * @param openingsUntilGuaranteedLegendary openings remaining in the cycle, including the guaranteed opening
+ * @param guaranteedOpeningNumber sequence number of the guaranteed opening for this package version
+ * @param legendaryGuaranteedIfOpenedNext whether opening this purchase next guarantees a legendary card
  */
 @Schema(
         name = "PackageLegendaryProgressResponse",
@@ -25,7 +35,7 @@ public record PackageLegendaryProgressResponse(
         @Schema(description = "Cycle length defined by the version rule.", example = "10")
         int cycleLength,
 
-        @Schema(description = "Total number of packages already opened by the account.", example = "19")
+        @Schema(description = "Number of packages of this version already opened by the account.", example = "19")
         long completedOpenings,
 
         @Schema(description = "Openings already completed in the current cycle.", example = "9")
@@ -38,7 +48,7 @@ public record PackageLegendaryProgressResponse(
         int openingsUntilGuaranteedLegendary,
 
         @Schema(
-                description = "Sequence number of the opening that will receive the guaranteed legendary.",
+                description = "Version-specific sequence number of the opening that will receive the guaranteed legendary.",
                 example = "20"
         )
         long guaranteedOpeningNumber,

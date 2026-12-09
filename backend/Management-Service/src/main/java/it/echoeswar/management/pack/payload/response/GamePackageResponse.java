@@ -1,7 +1,9 @@
 package it.echoeswar.management.pack.payload.response;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import io.swagger.v3.oas.annotations.media.Schema;
 import it.echoeswar.management.pack.entity.GamePackage;
+import it.echoeswar.management.pack.entity.PackageVersion;
 import lombok.Builder;
 
 /**
@@ -27,15 +29,30 @@ public record GamePackageResponse(
         String nameIt,
         String nameEn,
         String descriptionIt,
-        String descriptionEn
+        String descriptionEn,
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        long price
 ) {
 
     /**
      * Maps a package catalogue entity to its API representation.
      *
-     * @param gamePackage package entity to map
+     * @param packageVersion package entity to map
      * @return the corresponding response DTO
      */
+    public static GamePackageResponse from(PackageVersion packageVersion) {
+        GamePackage gamePackage = packageVersion.getGamePackage();
+        return GamePackageResponse.builder()
+                .id(gamePackage.getId())
+                .code(gamePackage.getCode())
+                .nameIt(gamePackage.getNameIt())
+                .nameEn(gamePackage.getNameEn())
+                .descriptionIt(gamePackage.getDescriptionIt())
+                .descriptionEn(gamePackage.getDescriptionEn())
+                .price(packageVersion.getPriceCredits())
+                .build();
+    }
+
     public static GamePackageResponse from(GamePackage gamePackage) {
         return GamePackageResponse.builder()
                 .id(gamePackage.getId())

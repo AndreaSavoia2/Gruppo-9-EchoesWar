@@ -64,6 +64,9 @@ public class AuthenticationService {
      *
      * <p>The operation is intentionally idempotent: revoking an already inactive session has
      * no effect.</p>
+     *
+     * @param userId owner of the session
+     * @param sessionId session to revoke
      */
     public void logout(
             UUID userId,
@@ -85,6 +88,8 @@ public class AuthenticationService {
      * Revokes every active session and refresh-token family belonging to the user.
      *
      * <p>The operation is intentionally idempotent when the user has no active sessions.</p>
+     *
+     * @param userId owner of the sessions
      */
     public void logoutAll(UUID userId) {
         Objects.requireNonNull(userId, "userId must not be null");
@@ -104,6 +109,11 @@ public class AuthenticationService {
      * last-login update are serialized with concurrent account changes. On success, the result
      * contains a short-lived access token and a raw refresh token; only the refresh-token hash
      * is persisted by the session service.</p>
+     *
+     * @param request credentials submitted by the user
+     * @param ipAddress client IP address, if available
+     * @param userAgent client User-Agent, if available
+     * @return the newly issued access and refresh tokens
      */
     @Transactional
     public AuthenticationResult login(
@@ -175,6 +185,9 @@ public class AuthenticationService {
      *
      * <p>No replacement session is issued: the user must authenticate again with the new
      * password. The transaction makes the password update and global revocation atomic.</p>
+     *
+     * @param userId authenticated user changing the password
+     * @param request current and replacement passwords
      */
     @Transactional
     public void changePassword(
@@ -297,6 +310,9 @@ public class AuthenticationService {
      * account state is then revalidated, and an unusable account causes the refreshed session to
      * be revoked. {@link InvalidRefreshTokenException} does not roll back the transaction so a
      * revocation caused by token reuse is retained.</p>
+     *
+     * @param rawRefreshToken presented refresh token
+     * @return newly issued access and refresh tokens
      */
     @Transactional(noRollbackFor = InvalidRefreshTokenException.class)
     public AuthenticationResult refresh(String rawRefreshToken) {

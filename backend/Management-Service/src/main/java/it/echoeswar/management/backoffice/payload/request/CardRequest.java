@@ -13,8 +13,8 @@ import org.hibernate.validator.constraints.URL;
  *
  * @param nameIt         card name in Italian
  * @param nameEn         card name in English
- * @param descriptionIt  card description in Italian (optional)
- * @param descriptionEn  card description in English (optional)
+ * @param descriptionIt  optional card description in Italian, up to 200 characters including spaces
+ * @param descriptionEn  optional card description in English, up to 200 characters including spaces
  * @param attack         attack value of the card
  * @param defense        defense value of the card
  * @param playCost       cost required to play the card
@@ -43,14 +43,14 @@ public record CardRequest(
         @Size(max = 150)
         String nameEn,
 
-        @Schema(description = "Card description in Italian, when available",
-                example = "Protegge gli alleati", nullable = true)
-        @Size(max = 5000)
+        @Schema(description = "Optional card description in Italian, up to 200 characters including spaces",
+                example = "Protegge gli alleati", nullable = true, maxLength = 200)
+        @Size(max = 200, message = "must be at most {max} characters including spaces")
         String descriptionIt,
 
-        @Schema(description = "Card description in English, when available",
-                example = "Protects allies", nullable = true)
-        @Size(max = 5000)
+        @Schema(description = "Optional card description in English, up to 200 characters including spaces",
+                example = "Protects allies", nullable = true, maxLength = 200)
+        @Size(max = 200, message = "must be at most {max} characters including spaces")
         String descriptionEn,
 
         @Schema(description = "Attack value of the card", example = "8",

@@ -17,7 +17,12 @@ import java.util.List;
  */
 public interface CardRepository extends JpaRepository<Card, Long> {
 
-    /** Loads the cards referenced by a match snapshot with all CardResponse associations. */
+    /**
+     * Loads the cards referenced by a match snapshot with their response associations.
+     *
+     * @param codes card codes to load
+     * @return cards matching the supplied codes
+     */
     @EntityGraph(
             type = EntityGraph.EntityGraphType.FETCH,
             attributePaths = {"faction", "school", "tier", "effect"}
@@ -31,6 +36,12 @@ public interface CardRepository extends JpaRepository<Card, Long> {
     )
     Page<Card> findAll(Pageable pageable);
 
+    /**
+     * Checks whether a card has the given code, ignoring case.
+     *
+     * @param code card code to check
+     * @return whether the code exists
+     */
     boolean existsByCodeIgnoreCase(String code);
 
     /**

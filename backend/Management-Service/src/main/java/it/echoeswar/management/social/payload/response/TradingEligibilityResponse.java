@@ -6,6 +6,14 @@ import java.time.Instant;
 
 /**
  * Explains whether the authenticated user may currently create a card-trade proposal.
+ *
+ * @param tradingUnlocked whether the completed-match requirement has been met
+ * @param completedValidMatches number of valid matches the user has completed
+ * @param requiredValidMatches number of valid matches required to unlock trading
+ * @param cooldownActive whether a completed trade is still blocking new proposals
+ * @param nextEligibleAt time when the cooldown ends, or {@code null} if no cooldown applies
+ * @param hasActiveOutgoingProposal whether the user has a pending outgoing proposal
+ * @param canCreateProposal whether the user may create a proposal before recipient and card checks
  */
 @Schema(
         name = "TradingEligibilityResponse",

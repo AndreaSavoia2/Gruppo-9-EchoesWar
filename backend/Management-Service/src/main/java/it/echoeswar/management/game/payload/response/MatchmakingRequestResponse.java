@@ -9,14 +9,18 @@ import java.time.LocalDateTime;
  * Public status of an authenticated user's matchmaking request.
  *
  * <p>The MMR is intentionally excluded from the response.</p>
+ *
+ * @param id matchmaking request identifier
+ * @param deckId identifier of the deck locked by the request
+ * @param status current search status
+ * @param matchId identifier of the resulting match, or {@code null} if no match has been created
+ * @param createdAt time at which the player entered the queue
+ * @param expiresAt time after which the search expires
  */
 @Schema(
         name = "MatchmakingRequestResponse",
         description = "Opponent search and its persisted status."
 )
-/**
- * MatchmakingRequestResponse component.
- */
 public record MatchmakingRequestResponse(
 
         @Schema(description = "Request identifier.", example = "15")

@@ -5,6 +5,8 @@ import it.echoeswar.management.credit.entity.CreditWallet;
 
 /**
  * Current credit balance of the authenticated user's wallet.
+ *
+ * @param balance credits currently available in the wallet
  */
 @Schema(
         name = "CreditBalanceResponse",

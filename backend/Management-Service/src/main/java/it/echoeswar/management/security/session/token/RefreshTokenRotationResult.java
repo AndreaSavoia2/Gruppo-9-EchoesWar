@@ -7,6 +7,9 @@ import java.util.UUID;
  * Contains the owner and replacement token produced by a successful rotation.
  *
  * <p>This is an internal service result and must never be serialized.</p>
+ *
+ * @param userId the identifier of the user who owns the session
+ * @param issuedRefreshToken the replacement refresh token issued by the rotation
  */
 public record RefreshTokenRotationResult(
         UUID userId,

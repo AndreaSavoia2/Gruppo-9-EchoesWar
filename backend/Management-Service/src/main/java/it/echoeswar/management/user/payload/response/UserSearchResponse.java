@@ -9,6 +9,10 @@ import java.util.UUID;
 
 /**
  * Minimal public representation of an account returned by user search.
+ *
+ * @param id unique account identifier
+ * @param username public username of the account
+ * @param friendshipId identifier of an existing friendship, when applicable
  */
 @Schema(
         name = "UserSearchResponse",

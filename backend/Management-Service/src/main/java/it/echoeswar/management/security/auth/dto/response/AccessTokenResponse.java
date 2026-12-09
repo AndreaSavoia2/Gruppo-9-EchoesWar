@@ -5,6 +5,13 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
 import java.util.Objects;
 
+/**
+ * Short-lived bearer access token returned after authentication or refresh.
+ *
+ * @param accessToken JWT to send in the Authorization header
+ * @param tokenType authentication scheme, currently Bearer
+ * @param expiresAt UTC instant when the token expires
+ */
 @Schema(
         name = "AccessTokenResponse",
         description = "Short-lived bearer access token issued after authentication or refresh."
@@ -38,6 +45,7 @@ public record AccessTokenResponse(
         Instant expiresAt
 ) {
 
+    /** Validates the token fields when constructing the response. */
     public AccessTokenResponse {
         Objects.requireNonNull(accessToken, "accessToken must not be null");
         Objects.requireNonNull(tokenType, "tokenType must not be null");

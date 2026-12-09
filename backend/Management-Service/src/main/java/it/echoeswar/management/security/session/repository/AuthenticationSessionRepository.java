@@ -14,9 +14,17 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+/** Persists authentication sessions and provides queries for active sessions. */
 public interface AuthenticationSessionRepository
         extends JpaRepository<AuthenticationSession, UUID> {
 
+    /**
+     * Finds an active session and locks it for an update.
+     *
+     * @param sessionId session identifier
+     * @param now instant used to check expiration
+     * @return the active session, if found
+     */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("""
         select authenticationSession
@@ -30,6 +38,13 @@ public interface AuthenticationSessionRepository
             @Param("now") Instant now
     );
 
+    /**
+     * Finds and locks all active sessions of a user.
+     *
+     * @param userId session owner
+     * @param now instant used to check expiration
+     * @return active sessions ordered by identifier
+     */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("""
         select authenticationSession
@@ -44,6 +59,14 @@ public interface AuthenticationSessionRepository
             @Param("now") Instant now
     );
 
+    /**
+     * Finds an active session owned by a user.
+     *
+     * @param sessionId session identifier
+     * @param userId expected owner
+     * @param now instant used to check expiration
+     * @return the active session, if found
+     */
     @Query("""
             select authenticationSession
             from AuthenticationSession authenticationSession
@@ -58,6 +81,14 @@ public interface AuthenticationSessionRepository
             @Param("now") Instant now
     );
 
+    /**
+     * Finds an active session owned by a user and locks it for an update.
+     *
+     * @param sessionId session identifier
+     * @param userId expected owner
+     * @param now instant used to check expiration
+     * @return the active session, if found
+     */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("""
         select authenticationSession
@@ -73,6 +104,13 @@ public interface AuthenticationSessionRepository
             @Param("now") Instant now
     );
 
+    /**
+     * Lists active sessions for a user, most recently used first.
+     *
+     * @param userId session owner
+     * @param now instant used to check expiration
+     * @return active sessions
+     */
     @Query("""
             select authenticationSession
             from AuthenticationSession authenticationSession
@@ -86,6 +124,15 @@ public interface AuthenticationSessionRepository
             @Param("now") Instant now
     );
 
+    /**
+     * Extends an active session and records its latest use.
+     *
+     * @param sessionId session identifier
+     * @param lastUsedAt new last-used instant
+     * @param expiresAt new expiration instant
+     * @param now instant used to check current expiration
+     * @return number of updated sessions
+     */
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("""
             update AuthenticationSession authenticationSession
@@ -102,6 +149,16 @@ public interface AuthenticationSessionRepository
             @Param("now") Instant now
     );
 
+    /**
+     * Revokes one active session owned by a user.
+     *
+     * @param sessionId session identifier
+     * @param userId expected owner
+     * @param revokedAt revocation instant
+     * @param revocationReason reason for revocation
+     * @param now instant used to check expiration
+     * @return number of updated sessions
+     */
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("""
         update AuthenticationSession authenticationSession
@@ -120,6 +177,16 @@ public interface AuthenticationSessionRepository
             @Param("now") Instant now
     );
 
+    /**
+     * Revokes selected active sessions belonging to a user.
+     *
+     * @param sessionIds identifiers of sessions to revoke
+     * @param userId expected owner
+     * @param revokedAt revocation instant
+     * @param revocationReason reason for revocation
+     * @param now instant used to check expiration
+     * @return number of updated sessions
+     */
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("""
         update AuthenticationSession authenticationSession
@@ -138,6 +205,14 @@ public interface AuthenticationSessionRepository
             @Param("now") Instant now
     );
 
+    /**
+     * Revokes a session if it has not already been revoked.
+     *
+     * @param sessionId session identifier
+     * @param revokedAt revocation instant
+     * @param revocationReason reason for revocation
+     * @return number of updated sessions
+     */
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("""
             update AuthenticationSession authenticationSession

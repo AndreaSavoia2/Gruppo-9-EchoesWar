@@ -6,14 +6,19 @@ import it.echoeswar.management.game.enumerated.MatchOutcome;
 
 import java.time.LocalDateTime;
 
-/** Compact representation of a completed match for the authenticated player's history. */
+/**
+ * Compact representation of a completed match for the authenticated player's history.
+ *
+ * @param id match identifier
+ * @param endedAt time at which the match ended
+ * @param result persisted match result in terms of player positions
+ * @param outcome result from the authenticated player's perspective
+ * @param deckName name of the deck used by the authenticated player
+ */
 @Schema(
         name = "MatchSummaryResponse",
         description = "The main information shown in the completed-match history."
 )
-/**
- * MatchSummaryResponse component.
- */
 public record MatchSummaryResponse(
 
         @Schema(description = "Match identifier.", example = "101")

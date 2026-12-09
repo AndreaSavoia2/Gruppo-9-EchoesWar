@@ -6,14 +6,16 @@ import jakarta.validation.constraints.Positive;
 
 import java.util.UUID;
 
-/** Data required to invite a friend to a match. */
+/**
+ * Data required to invite a friend to a match.
+ *
+ * @param challengedUserId identifier of the accepted friend to invite
+ * @param deckId identifier of the challenger's selected READY deck
+ */
 @Schema(
         name = "CreateChallengeRequest",
         description = "The friend and READY deck selected by the authenticated challenger."
 )
-/**
- * CreateChallengeRequest component.
- */
 public record CreateChallengeRequest(
 
         @Schema(

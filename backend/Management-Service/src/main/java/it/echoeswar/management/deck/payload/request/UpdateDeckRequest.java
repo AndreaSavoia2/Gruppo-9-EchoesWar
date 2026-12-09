@@ -14,6 +14,9 @@ import java.util.List;
  *
  * <p>Factions are not part of the request: the factions associated with the deck
  * at creation time remain unchanged.</p>
+ *
+ * @param name deck name, unique for the authenticated user
+ * @param cards complete replacement of the deck's distinct cards and their quantities
  */
 @Schema(
         name = "UpdateDeckRequest",

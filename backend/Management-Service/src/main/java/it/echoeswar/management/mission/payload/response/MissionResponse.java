@@ -6,7 +6,23 @@ import it.echoeswar.management.mission.entity.UserMission;
 
 import java.time.Instant;
 
-/** Public catalog entry together with the authenticated user's current progress. */
+/**
+ * Public catalog entry together with the authenticated user's current progress.
+ *
+ * @param id unique mission identifier
+ * @param code stable mission code
+ * @param nameIt mission name in Italian
+ * @param nameEn mission name in English
+ * @param descriptionIt mission description in Italian, when available
+ * @param descriptionEn mission description in English, when available
+ * @param rewardCredits credits awarded on completion
+ * @param progress primary progress accumulated by the user
+ * @param targetProgress primary progress required for completion
+ * @param secondaryProgress secondary progress accumulated by the user
+ * @param secondaryTargetProgress secondary progress required for completion
+ * @param completed whether the user has completed the mission
+ * @param completedAt completion time, or {@code null} while the mission is incomplete
+ */
 @Schema(name = "MissionResponse", description = "Mission definition and personal progress.")
 public record MissionResponse(
         @Schema(description = "Unique mission identifier.", example = "1", accessMode = Schema.AccessMode.READ_ONLY)

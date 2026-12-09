@@ -9,12 +9,16 @@ import java.util.Objects;
  * Holds credentials produced by a successful authentication flow.
  *
  * <p>This is an internal application result and must never be serialized directly.</p>
+ *
+ * @param issuedAccessToken the access token issued to the authenticated user
+ * @param issuedRefreshToken the refresh token issued for the user's session
  */
 public record AuthenticationResult(
         IssuedAccessToken issuedAccessToken,
         IssuedRefreshToken issuedRefreshToken
 ) {
 
+    /** Validates that both issued credentials are present. */
     public AuthenticationResult {
         Objects.requireNonNull(
                 issuedAccessToken,

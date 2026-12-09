@@ -1,0 +1,71 @@
+// Legal pages (main.legal): flat background, no panels, narrow text column.
+
+@use "../../../shared/styles/colors" as c;
+@use "../../../shared/styles/spacing" as s;
+@use "../../../shared/styles/breakpoints" as bp;
+@use "../../../shared/styles/typography-vars" as t;
+@use "page-layout" as l;
+@use "page-sections";
+
+main.legal {
+  @include l.plain-page;
+
+  // ---------- Header ----------
+  > header {
+    > * {
+      max-width: l.$text-width;
+      text-align: left;
+    }
+
+    > nav:first-child ol {
+      justify-content: flex-start;
+    }
+  }
+
+  // A first paragraph followed by another is a subtitle; a lone date stays plain text.
+  > header > h1 + p:has(+ p) {
+    color: c.$color-text-secondary;
+    font-size: t.$font-size-subtitle-mobile;
+    font-weight: t.$font-weight-medium;
+
+    @media (min-width: bp.$bp-desktop) {
+      font-size: t.$font-size-subtitle-desktop;
+    }
+  }
+
+  // ---------- Chapters ----------
+  > section {
+    @include l.content-width(l.$text-width);
+    @include s.stack(sm);
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: none;
+    box-shadow: none;
+
+    > h2 {
+      color: c.$color-text-primary;
+      text-align: left;
+
+      &::after {
+        @include page-sections.title-line;
+        margin-inline: 0;
+      }
+    }
+
+    > p {
+      max-width: none;
+      margin-inline: 0;
+    }
+
+    a {
+      color: c.$color-text-secondary;
+      font-weight: t.$font-weight-semibold;
+      text-decoration: underline;
+
+      &:hover {
+        text-decoration-thickness: 2px;
+      }
+    }
+  }
+}

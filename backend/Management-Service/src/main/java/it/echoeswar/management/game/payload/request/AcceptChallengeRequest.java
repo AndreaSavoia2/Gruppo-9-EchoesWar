@@ -4,14 +4,15 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 
-/** Data required for the invited player to accept a challenge. */
+/**
+ * Data required for the invited player to accept a challenge.
+ *
+ * @param deckId identifier of the invited player's selected READY deck
+ */
 @Schema(
         name = "AcceptChallengeRequest",
         description = "READY deck selected by the invited player when accepting a challenge."
 )
-/**
- * AcceptChallengeRequest component.
- */
 public record AcceptChallengeRequest(
 
         @Schema(

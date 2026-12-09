@@ -2,7 +2,13 @@ package it.echoeswar.management.deck.payload.response;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
-/** A persisted card entry in a newly created deck. */
+/**
+ * A persisted card entry in a newly created deck.
+ *
+ * @param cardId catalog card identifier
+ * @param factionId identifier of the catalog card's faction
+ * @param quantity number of copies of this card in the deck
+ */
 @Schema(
         name = "DeckCardResponse",
         description = "A card and its quantity in a deck."

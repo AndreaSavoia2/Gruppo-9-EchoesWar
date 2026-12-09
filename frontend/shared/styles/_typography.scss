@@ -1,0 +1,70 @@
+// Emits CSS: import it only from main.scss.
+// Components must import typography-vars instead.
+
+@use "breakpoints" as bp;
+@use "colors" as c;
+@use "typography-vars" as t;
+
+
+body {
+  font-family: t.$font-body;
+  font-size: t.$font-size-body;
+  font-weight: t.$font-weight-regular;
+  line-height: t.$line-height-body;
+  color: c.$color-text-primary;
+  background-color: c.$color-bg-primary;
+}
+
+h1,
+h2,
+h3 {
+  font-family: t.$font-title;
+  font-weight: t.$font-weight-regular;
+  line-height: t.$line-height-title;
+}
+
+h1 {
+  font-size: t.$font-size-h1-mobile;
+
+  @media (min-width: bp.$bp-desktop) {
+    font-size: t.$font-size-h1-desktop;
+  }
+}
+
+h2 {
+  font-size: t.$font-size-h2;
+}
+
+h3 {
+  font-size: t.$font-size-h3;
+}
+
+// h4–h6 have no title style: bold body text
+h4,
+h5,
+h6 {
+  font-family: t.$font-body;
+  font-size: t.$font-size-body;
+  font-weight: t.$font-weight-semibold;
+}
+
+// --- Text classes ---------------------------------------------------------
+
+.text-subtitle {
+  font-size: t.$font-size-subtitle-mobile;
+  font-weight: t.$font-weight-medium;
+  color: c.$color-text-secondary;
+
+  @media (min-width: bp.$bp-desktop) {
+    font-size: t.$font-size-subtitle-desktop;
+  }
+}
+
+.text-strong {
+  font-weight: t.$font-weight-semibold;
+}
+
+.text-caption {
+  font-size: t.$font-size-caption;
+  font-weight: t.$font-weight-medium;
+}

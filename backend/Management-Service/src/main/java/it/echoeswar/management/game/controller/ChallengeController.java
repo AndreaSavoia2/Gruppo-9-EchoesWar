@@ -46,14 +46,17 @@ import java.util.List;
         name = "Friend challenges",
         description = "Invite a friend to a match and accept the invitation with a selected deck."
 )
-/**
- * ChallengeController component.
- */
 public class ChallengeController {
 
     private final ChallengeService challengeService;
 
-    /** Creates the pending invitation after validating friendship and the challenger's deck. */
+    /**
+     * Creates the pending invitation after validating friendship and the challenger's deck.
+     *
+     * @param customUserDetails authenticated challenger
+     * @param request invited friend and selected deck
+     * @return the created challenge
+     */
     @Operation(
             summary = "Send a challenge to a friend",
             description = "Creates a pending challenge using a READY deck owned by the authenticated player."
@@ -85,7 +88,12 @@ public class ChallengeController {
         );
     }
 
-    /** Returns pending invitations addressed to the authenticated player. */
+    /**
+     * Returns pending invitations addressed to the authenticated player.
+     *
+     * @param customUserDetails authenticated recipient
+     * @return received challenges
+     */
     @Operation(
             summary = "List received challenges",
             description = "Returns pending challenges addressed to the authenticated player."
@@ -108,7 +116,12 @@ public class ChallengeController {
         );
     }
 
-    /** Returns pending invitations created by the authenticated player. */
+    /**
+     * Returns pending invitations created by the authenticated player.
+     *
+     * @param customUserDetails authenticated challenger
+     * @return sent challenges
+     */
     @Operation(
             summary = "List sent challenges",
             description = "Returns pending challenges sent by the authenticated player."
@@ -131,7 +144,13 @@ public class ChallengeController {
         );
     }
 
-    /** Returns challenge details only to one of the two participating players. */
+    /**
+     * Returns challenge details only to one of the two participating players.
+     *
+     * @param customUserDetails authenticated participant
+     * @param challengeId challenge identifier
+     * @return challenge details
+     */
     @Operation(
             summary = "Read a challenge",
             description = "Returns a challenge only when the authenticated player participates in it."
@@ -163,7 +182,14 @@ public class ChallengeController {
         );
     }
 
-    /** Accepts a pending invitation and queues the generated match for asynchronous execution. */
+    /**
+     * Accepts a pending invitation and queues the generated match for asynchronous execution.
+     *
+     * @param customUserDetails authenticated invitee
+     * @param challengeId challenge identifier
+     * @param request deck selected by the invitee
+     * @return the accepted challenge
+     */
     @Operation(
             summary = "Accept a challenge",
             description = "The invited player chooses a READY deck; a match is created and executed asynchronously."
@@ -203,7 +229,13 @@ public class ChallengeController {
         );
     }
 
-    /** Rejects a pending invitation as the invited player. */
+    /**
+     * Rejects a pending invitation as the invited player.
+     *
+     * @param customUserDetails authenticated invitee
+     * @param challengeId challenge identifier
+     * @return the rejected challenge
+     */
     @Operation(
             summary = "Reject a challenge",
             description = "Rejects a pending challenge received by the authenticated player."
@@ -237,7 +269,13 @@ public class ChallengeController {
         );
     }
 
-    /** Cancels a pending invitation as the player who sent it. */
+    /**
+     * Cancels a pending invitation as the player who sent it.
+     *
+     * @param customUserDetails authenticated challenger
+     * @param challengeId challenge identifier
+     * @return the cancelled challenge
+     */
     @Operation(
             summary = "Cancel a sent challenge",
             description = "Cancels a pending challenge sent by the authenticated player."

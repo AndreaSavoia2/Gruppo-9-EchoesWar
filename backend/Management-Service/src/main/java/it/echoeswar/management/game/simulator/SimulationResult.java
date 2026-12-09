@@ -10,6 +10,13 @@ import it.echoeswar.management.game.enumerated.MatchResult;
  * outcome, final life totals, rounds, public replay, and engine version. The compact constructor
  * validates scalar values and copies the replay; the accessor returns another copy so callers
  * cannot mutate the result held by a completion transaction.</p>
+ *
+ * @param result match outcome returned by the engine
+ * @param playerOneFinalLife non-negative final life total of the first player
+ * @param playerTwoFinalLife non-negative final life total of the second player
+ * @param totalRounds non-negative number of rounds played
+ * @param replay public replay, or {@code null} when no replay is available
+ * @param engineVersion version of the engine that produced the result
  */
 public record SimulationResult(
         MatchResult result,

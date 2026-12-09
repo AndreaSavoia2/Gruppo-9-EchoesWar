@@ -10,6 +10,10 @@ import java.util.UUID;
  * Cards and recipient selected by the authenticated sender when proposing a trade.
  *
  * <p>The sender is deliberately absent: it is always derived from the authenticated principal.</p>
+ *
+ * @param recipientId identifier of the friend who receives the trade proposal
+ * @param offeredCardId identifier of the card offered from the sender's collection
+ * @param requestedCardId identifier of the equally rare card requested from the recipient
  */
 @Schema(
         name = "CreateTradeRequest",
