@@ -15,7 +15,7 @@ import { getMatchHistory, getTrials } from './progress'
  *   newRequests: 2,
  *   legendary: { packs: 7, total: 10 },
  *   recentMatches: [{ id, outcome: "victory", opponent: "Con il mazzo Aethyra", detail: "Oggi, 21:30" }],
- *   trials: { completedCount: 3, totals: 12, highlighted: [{ id, title, reward, progress, total }] }
+ *   trials: { completedCount: 3, totals: 12, highlighted: [{ id, title, description, reward, progress, total }] }
  * }
  *
  * @returns {Promise<object>}

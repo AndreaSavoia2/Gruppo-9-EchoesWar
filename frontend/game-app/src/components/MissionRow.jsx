@@ -9,6 +9,7 @@ import './MissionRow.scss'
  *
  * @param {object} props - the component props
  * @param {string} props.title
+ * @param {string} [props.description] - what the player has to do (from the backend, can be empty)
  * @param {string} props.reward
  * @param {number} props.progress
  * @param {number} props.total
@@ -17,7 +18,7 @@ import './MissionRow.scss'
  * @param {boolean} [props.inProgress=false]
  * @returns {JSX.Element}
  */
-export default function MissionRow({ title, reward, progress, total, claimed = false, onClaim, inProgress = false }) {
+export default function MissionRow({ title, description, reward, progress, total, claimed = false, onClaim, inProgress = false }) {
   const { t } = useLanguage()
   const completed = progress >= total
   return (
@@ -28,6 +29,7 @@ export default function MissionRow({ title, reward, progress, total, claimed = f
     >
       <div className="mission-row__column">
         <p className="mission-row__text">{title}</p>
+        {description && <p className="mission-row__description">{description}</p>}
         <p className="mission-row__caption">{t('missionRow.reward', { reward })}</p>
         <ProgressBar progress={progress} total={total} label={title} />
       </div>

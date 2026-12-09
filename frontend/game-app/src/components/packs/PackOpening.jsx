@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLanguage } from '../../i18n/LanguageContext'
 import CardImage from '../card/CardImage'
+import EnlargedCard from '../collection/EnlargedCard'
 import './pack-opening.scss'
 import './PackOpening.scss'
 
@@ -41,8 +42,8 @@ function useIsMobile() {
  *   3. the cards come out in a fan, face down: the back glows if it is Rare (blue) or Legendary (gold)
  *   4. one card is flipped at a time (or "Gira tutte"); the legendary one has sparkles and an announcement
  *      On mobile: ONE big card at a time, with "Carta successiva" after flipping it
- *   5. when they are all flipped: summary, "Vedi le carte" and "Torna alle buste"
- *      On mobile the summary is a page of its own, with all the cards found
+ *   5. when they are all flipped: "Vedi il resoconto" opens the summary page with all the cards found,
+ *      "Vedi le carte" and "Torna alle buste". A card of the summary opens big (EnlargedCard)
  * With more packs ("Busta 1 di 3") steps 1-4 are repeated for every pack:
  * the player tears every pack open, then "Busta successiva" brings the next closed pack.
  * After the last pack comes the summary page with ALL the cards found.
@@ -61,7 +62,7 @@ function useIsMobile() {
  */
 export default function PackOpening({ packs, summary, notice = '', onDone, onBack }) {
   const { t, label } = useLanguage()
-  const [phase, setPhase] = useState('closed') // 'closed' → 'opening' → 'cards' → 'summary' (mobile only)
+  const [phase, setPhase] = useState('closed') // 'closed' → 'opening' → 'cards' → 'summary'
   const [open, setOpen] = useState(false) // the strip at the top is flying away
   const [flippedSet, setFlippedSet] = useState(() => new Set())
   // The same cards as flippedSet, but always up to date: the timers of "Gira tutte"
@@ -77,6 +78,7 @@ export default function PackOpening({ packs, summary, notice = '', onDone, onBac
   const controlsRef = useRef(null) // the buttons at the bottom
   const timersRef = useRef([]) // ids of the timers still running
   const [flippingAll, setFlippingAll] = useState(false) // "Gira tutte" already pressed
+  const [enlarged, setEnlarged] = useState(null) // summary: the card shown big (null = none)
 
   /**
    * setTimeout that is cancelled when the opening closes:
@@ -240,7 +242,7 @@ export default function PackOpening({ packs, summary, notice = '', onDone, onBac
     afterPack()
   }
 
-  // Mobile: text of the button after the last card of a pack
+  // Text of the button after the last card of a pack
   const afterPackLabel = lastPack ? t('packOpening.seeSummary') : t('packOpening.nextPack')
 
   /**
@@ -279,7 +281,7 @@ export default function PackOpening({ packs, summary, notice = '', onDone, onBac
     )
   }
 
-  // Buttons at the end of the opening (desktop: under the cards; mobile: in the summary)
+  // Buttons at the end of the opening, in the summary
   const endButtons = (
     <>
       <button type="button" className="opening-button opening-primary" onClick={onDone}>{t('packOpening.seeTheCards')}</button>
@@ -287,7 +289,7 @@ export default function PackOpening({ packs, summary, notice = '', onDone, onBac
     </>
   )
 
-  // Summary (mobile; on desktop only with more packs): all the cards found, small, with the sentence and the buttons
+  // Summary: all the cards found, with the sentence and the buttons. A card opens big when clicked
   if (phase === 'summary') {
     return (
       <div className="opening-screen" role="dialog" aria-modal="true" aria-label={t('packOpening.packOpening')}>
@@ -295,16 +297,25 @@ export default function PackOpening({ packs, summary, notice = '', onDone, onBac
           <h2 className="opening-summary-title">{t('packOpening.summaryTitle', { count: allCards.length })}</h2>
           {summary && <p className="opening-pill">{summary}</p>}
           {notice && <p className="opening-pill" role="alert">{notice}</p>}
+          <p className="opening-pill">{t('packOpening.tapToEnlarge')}</p>
           <ul className="opening-summary-grid" aria-label={t('packOpening.cardsFound')}>
             {allCards.map((card, i) => (
               <li key={`${card.id ?? 'c'}-${i}`} className="opening-summary-card">
-                <CardImage card={card} className="pack-opening__card-image" />
+                <button
+                  type="button"
+                  onClick={() => setEnlarged(card)}
+                  aria-label={t('packOpening.enlargeCard', { name: card.name })}
+                  className="opening-summary-button"
+                >
+                  <CardImage card={card} className="pack-opening__card-image" />
+                </button>
                 {card.isNew && <span className="opening-new">{t('packOpening.new')}</span>}
               </li>
             ))}
           </ul>
           <div ref={handRef} className="opening-controls">{endButtons}</div>
         </div>
+        {enlarged && <EnlargedCard card={enlarged} onClose={() => setEnlarged(null)} />}
       </div>
     )
   }
@@ -402,15 +413,13 @@ export default function PackOpening({ packs, summary, notice = '', onDone, onBac
               <button type="button" className="opening-button" onClick={flipAll} disabled={flippingAll}>{t('packOpening.flipAll')}</button>
             </>
           )}
-          {/* Desktop: one pack only → the buttons at the end; more packs → next pack, then the summary page */}
+          {/* Desktop: the next pack, or after the last one the summary page, where the cards can be seen big */}
           {phase === 'cards' && !mobile && allFlipped && (
             <>
               {packSummary && <p className="opening-pill">{packSummary}</p>}
-              {manyPacks ? (
-                <button type="button" className="opening-button opening-primary" onClick={afterPack}>
-                  {lastPack ? t('packOpening.seeSummary') : t('packOpening.nextPack')}
-                </button>
-              ) : endButtons}
+              <button type="button" className="opening-button opening-primary" onClick={afterPack}>
+                {afterPackLabel}
+              </button>
             </>
           )}
         </div>
