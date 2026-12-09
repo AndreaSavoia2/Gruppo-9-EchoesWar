@@ -93,7 +93,7 @@ export default function Requests() {
         {visibleItems.length > 0 && (
           <ul className="requests__list">
             {visibleItems.map((request) => (
-              <li key={request.id}>
+              <li key={`${request.kind}-${request.id}`}>
                 <RequestCard request={request} onAccept={() => accept(request)} onDecline={() => decline(request)} />
               </li>
             ))}

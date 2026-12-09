@@ -61,11 +61,12 @@ export default function Friends() {
     loadRequests()
   }, [])
 
-  // A new friend request: the list updates straight away (WebSocket)
-  useNewRequests(loadRequests, ['FRIENDSHIP_REQUEST'])
+  // A new friend request or challenge: the list updates straight away (WebSocket)
+  useNewRequests(loadRequests, ['FRIENDSHIP_REQUEST', 'CHALLENGE_REQUEST'])
   // And again every 20 seconds while the page is open (safety net)
   useAutoRefresh(loadRequests, 20)
-  const friendRequests = requests?.filter((r) => r.kind === 'friendship') ?? []
+  // Friend requests AND challenges: they are the same ones counted by the purple dot on "Amici"
+  const allRequests = requests ?? []
 
   /** When you accept a friendship both the friends and the requests change: reload both. */
   function reloadAll() {
@@ -121,7 +122,7 @@ export default function Friends() {
   }
 
   const friendCount = friends?.length ?? 0
-  const subtitle = friends && requests ? t('friends.subtitle', { friends: friendCount, requests: friendRequests.length }) : ' '
+  const subtitle = friends && requests ? t('friends.subtitle', { friends: friendCount, requests: allRequests.length }) : ' '
 
   const addForm = (
     <form onSubmit={add} className="friends">
@@ -154,7 +155,7 @@ export default function Friends() {
               <Tabs
                 tabs={[
                   { id: 'friends', label: t('friends.friends2', { friendCount }), path: '/friends' },
-                  { id: 'richieste', label: t('friends.requests', { count: friendRequests.length }), path: '/requests?tab=friendship' },
+                  { id: 'richieste', label: t('friends.requests', { count: allRequests.length }), path: '/requests' },
                 ]}
                 active="friends"
                 label={t('friends.friendsAndRequests')}
@@ -194,14 +195,14 @@ export default function Friends() {
             )}
           </section>
 
-          {/* Desktop: friend requests on the right */}
+          {/* Desktop: received requests (friendships and challenges) on the right */}
           <aside className="friends__aside">
-            <h2 className="friends__heading-2">{t('friends.requests', { count: friendRequests.length })}</h2>
+            <h2 className="friends__heading-2">{t('friends.requests', { count: allRequests.length })}</h2>
             {actions.message && <Notice kind={actions.message.kind}>{actions.message.text}</Notice>}
-            {friendRequests.length === 0 && <p>{t('friends.noFriendRequests')}</p>}
-            {friendRequests.map((request) => (
+            {allRequests.length === 0 && <p>{t('friends.noRequests')}</p>}
+            {allRequests.map((request) => (
               <RequestCard
-                key={request.id}
+                key={`${request.kind}-${request.id}`}
                 request={request}
                 compact
                 onAccept={() => actions.accept(request)}
