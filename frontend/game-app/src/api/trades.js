@@ -1,6 +1,6 @@
 import { apiGet, apiPost } from './client'
 import { allPages, cardFromBackend } from './backend'
-import { getAllCards } from './collection'
+import { forgetCollection, getAllCards } from './collection'
 import { RARITY } from '../data/cards'
 import { translate } from '../i18n/translate'
 
@@ -175,8 +175,10 @@ function backendReason(message) {
  * @param {string|number} id
  * @returns {Promise<object>}
  */
-export function acceptTrade(id) {
-  return apiPost(`/private/trades/${id}/accept`)
+export async function acceptTrade(id) {
+  const result = await apiPost(`/private/trades/${id}/accept`)
+  forgetCollection() // one card left the collection and another one arrived
+  return result
 }
 
 /**

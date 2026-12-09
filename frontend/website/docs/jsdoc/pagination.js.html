@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Source: pagination.js</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Source: pagination.js</h1>
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>// Client-side pagination: the catalog has no filter parameters, so all cards are loaded
+// and paginated here, which lets the filters work on the whole catalog.
+
+import { getLanguage } from './language.js';
+
+// 12 fills complete rows with 2, 3 or 4 columns.
+const PAGE_SIZE = 12;
+
+// The previous/next button texts are in the HTML.
+const STATUS_TEXT = {
+  it: 'Pagina {page} di {total}',
+  en: 'Page {page} of {total}'
+};
+
+/**
+ * Wires up the pagination buttons. Cards outside the current page stay in the DOM, hidden.
+ * Nothing is rendered until update() is called.
+ * @param {HTMLElement} nav - &lt;nav id="pagination">: previous button, status, next button
+ * @param {CardItem[]} items
+ * @param {HTMLElement} noResults - .no-results message
+ * @param {HTMLElement} list - #card-list, used to scroll back up on page change
+ * @returns {{update: function(CardItem[]): void}}
+ */
+export function setupPagination(nav, items, noResults, list) {
+  const lang = getLanguage();
+  const previousButton = nav.querySelector('button:first-of-type');
+  const nextButton = nav.querySelector('button:last-of-type');
+  const status = nav.querySelector('p');
+
+  let shownItems = items;
+  let currentPage = 1;
+
+  /**
+   * Counts the pages needed for the shown cards.
+   * @returns {number} number of pages, at least 1
+   */
+  function getTotalPages() {
+    return Math.max(1, Math.ceil(shownItems.length / PAGE_SIZE));
+  }
+
+  /**
+   * Shows the current page and updates the nav and the no-results message.
+   */
+  function render() {
+    const totalPages = getTotalPages();
+    const start = (currentPage - 1) * PAGE_SIZE;
+    const pageItems = new Set(shownItems.slice(start, start + PAGE_SIZE));
+
+    for (const item of items) {
+      item.element.hidden = !pageItems.has(item);
+    }
+
+    noResults.hidden = shownItems.length > 0;
+
+    nav.hidden = totalPages &lt;= 1;
+    status.textContent = STATUS_TEXT[lang]
+      .replace('{page}', currentPage)
+      .replace('{total}', totalPages);
+    previousButton.disabled = currentPage === 1;
+    nextButton.disabled = currentPage === totalPages;
+  }
+
+  /**
+   * Changes page and scrolls to the top of the gallery. If the pressed button becomes
+   * disabled, focus moves to the other one so it isn't lost.
+   * @param {number} step - -1 for previous, 1 for next
+   * @param {HTMLButtonElement} pressedButton
+   * @param {HTMLButtonElement} otherButton
+   */
+  function changePage(step, pressedButton, otherButton) {
+    currentPage += step;
+    render();
+    list.parentElement.scrollIntoView();
+    if (pressedButton.disabled) {
+      otherButton.focus();
+    }
+  }
+
+  previousButton.addEventListener('click', () => {
+    changePage(-1, previousButton, nextButton);
+  });
+  nextButton.addEventListener('click', () => {
+    changePage(1, nextButton, previousButton);
+  });
+
+  return {
+    /**
+     * Shows the given cards, starting from page 1.
+     * @param {CardItem[]} newItems - all cards or the filtered ones
+     */
+    update(newItems) {
+      shownItems = newItems;
+      currentPage = 1;
+      render();
+    }
+  };
+}
+</code></pre>
+        </article>
+    </section>
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Global</h3><ul><li><a href="global.html#addRow">addRow</a></li><li><a href="global.html#collectOptions">collectOptions</a></li><li><a href="global.html#collectTerms">collectTerms</a></li><li><a href="global.html#countLines">countLines</a></li><li><a href="global.html#createBody">createBody</a></li><li><a href="global.html#createCard">createCard</a></li><li><a href="global.html#createElement">createElement</a></li><li><a href="global.html#createImage">createImage</a></li><li><a href="global.html#createLabel">createLabel</a></li><li><a href="global.html#createOption">createOption</a></li><li><a href="global.html#fetchAllCards">fetchAllCards</a></li><li><a href="global.html#fetchPage">fetchPage</a></li><li><a href="global.html#fillOptions">fillOptions</a></li><li><a href="global.html#fillPanel">fillPanel</a></li><li><a href="global.html#filterTerms">filterTerms</a></li><li><a href="global.html#fitCardTexts">fitCardTexts</a></li><li><a href="global.html#fitCards">fitCards</a></li><li><a href="global.html#fitNearCards">fitNearCards</a></li><li><a href="global.html#getCode">getCode</a></li><li><a href="global.html#getLanguage">getLanguage</a></li><li><a href="global.html#init">init</a></li><li><a href="global.html#isNearViewport">isNearViewport</a></li><li><a href="global.html#loadCardFonts">loadCardFonts</a></li><li><a href="global.html#loadCards">loadCards</a></li><li><a href="global.html#markCurrentPage">markCurrentPage</a></li><li><a href="global.html#needsFit">needsFit</a></li><li><a href="global.html#normalize">normalize</a></li><li><a href="global.html#normalizePath">normalizePath</a></li><li><a href="global.html#onFontsChange">onFontsChange</a></li><li><a href="global.html#overflows">overflows</a></li><li><a href="global.html#pickText">pickText</a></li><li><a href="global.html#requestFit">requestFit</a></li><li><a href="global.html#setSize">setSize</a></li><li><a href="global.html#setupDetail">setupDetail</a></li><li><a href="global.html#setupFilters">setupFilters</a></li><li><a href="global.html#setupMenu">setupMenu</a></li><li><a href="global.html#setupPagination">setupPagination</a></li><li><a href="global.html#setupScrollUp">setupScrollUp</a></li><li><a href="global.html#showCards">showCards</a></li><li><a href="global.html#showMessage">showMessage</a></li><li><a href="global.html#showSkeleton">showSkeleton</a></li><li><a href="global.html#sortByName">sortByName</a></li><li><a href="global.html#startJobs">startJobs</a></li><li><a href="global.html#startWatching">startWatching</a></li><li><a href="global.html#toClassName">toClassName</a></li><li><a href="global.html#update">update</a></li><li><a href="global.html#warnTooLong">warnTooLong</a></li><li><a href="global.html#watchCardTexts">watchCardTexts</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Wed Dec 09 2026 17:06:41 GMT+0100 (Ora standard dell’Europa centrale)
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
+</html>
