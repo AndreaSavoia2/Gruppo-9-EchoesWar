@@ -348,6 +348,16 @@ Accessibility 100 on every page. Best practices 100, except Collection, Card det
 
 The backend and going-online changes are to be decided with the team.
 
+**All the Lighthouse reports (9 December 2026)**
+
+The reports of all the pages are in [`docs/lighthouse.zip`](docs/lighthouse.zip): 124 HTML files (31 pages × Italian/English × desktop/mobile), made with the `genera-docs` script (section 12) on the production build with the backend running locally. The ZIP also has `RIEPILOGO.md`, with the 4 scores of every report.
+
+- Almost all the scores are 100. Below 90 in Performance: Account data on mobile (75–77) and Edit deck on mobile (81).
+- SEO 66 on all the pages after login: this is on purpose, because `robots.txt` asks search engines not to index them (without an account they would only see the log in page). Log in and Sign up have SEO 100.
+- Missing: Challenge (deck choice), Confirm trade and Accept challenge: the test data had no challenge or trade to open.
+
+To open them: extract the ZIP and open an `.html` file with the browser.
+
 ## 12. Screenshots
 
 The screenshots are in `docs/screenshots/`, in WebP format: one for **mobile** (390 × 844, density 2) and one for **desktop** (1440 × 900), for every page of section 5.
@@ -370,7 +380,7 @@ npm run dev
 npm run docs -- --email name@example.com --password your-password
 ```
 
-Options: `--pagine home,collezione` (only some pages), `--solo-screenshot` (skips Lighthouse), `--url` (another address, for example `npm run preview` on 4173), `--browser msedge` or `--browser chrome` (uses Edge or Chrome already installed on the PC, if the Chromium download fails). The generated files weigh about 200 MB and are in `.gitignore`.
+Options: `--pagine home,collezione` (only some pages), `--solo-screenshot` (skips Lighthouse), `--url` (another address, for example `npm run preview` on 4173), `--browser msedge` or `--browser chrome` (uses Edge or Chrome already installed on the PC, if the Chromium download fails). The generated folders weigh about 200 MB and are in `.gitignore`: the Lighthouse reports are delivered compressed in `docs/lighthouse.zip`.
 
 | Page | URL | Mobile | Desktop |
 |---|---|---|---|

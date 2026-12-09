@@ -348,6 +348,16 @@ Accessibilità 100 su tutte le pagine. Best practices 100, tranne Collezione, De
 
 Le modifiche del backend e della messa online sono da decidere col team.
 
+**Tutti i report Lighthouse (9 dicembre 2026)**
+
+I report di tutte le pagine sono in [`docs/lighthouse.zip`](docs/lighthouse.zip): 124 file HTML (31 pagine × italiano/inglese × desktop/mobile), fatti con lo script `genera-docs` (sezione 12) sulla build di produzione con il backend in locale. Nello ZIP c'è anche `RIEPILOGO.md`, con i 4 voti di ogni report.
+
+- Quasi tutti i voti sono 100. Sotto 90 in Performance: Dati account su mobile (75–77) e Modifica mazzo su mobile (81).
+- SEO 66 su tutte le pagine dopo il login: è voluto, perché `robots.txt` chiede ai motori di ricerca di non indicizzarle (senza account vedrebbero solo la pagina di accesso). Accesso e Registrazione hanno SEO 100.
+- Mancano Sfida (scelta mazzo), Conferma scambio e Accetta sfida: nei dati di prova non c'era una sfida o uno scambio da aprire.
+
+Per aprirli: estrarre lo ZIP e aprire un file `.html` con il browser.
+
 ## 12. Screenshot
 
 Gli screenshot sono in `docs/screenshots/`, in formato WebP: uno per **mobile** (390 × 844, densità 2) e uno per **desktop** (1440 × 900), per ogni pagina della sezione 5.
@@ -370,7 +380,7 @@ npm run dev
 npm run docs -- --email nome@esempio.it --password la-tua-password
 ```
 
-Opzioni: `--pagine home,collezione` (solo alcune pagine), `--solo-screenshot` (salta Lighthouse), `--url` (altro indirizzo, ad esempio `npm run preview` su 4173), `--browser msedge` o `--browser chrome` (usa Edge o Chrome già installati sul PC, se il download di Chromium non riesce). I file creati pesano circa 200 MB e sono in `.gitignore`.
+Opzioni: `--pagine home,collezione` (solo alcune pagine), `--solo-screenshot` (salta Lighthouse), `--url` (altro indirizzo, ad esempio `npm run preview` su 4173), `--browser msedge` o `--browser chrome` (usa Edge o Chrome già installati sul PC, se il download di Chromium non riesce). Le cartelle create pesano circa 200 MB e sono in `.gitignore`: i report Lighthouse si consegnano compressi in `docs/lighthouse.zip`.
 
 | Pagina | URL | Mobile | Desktop |
 |---|---|---|---|
