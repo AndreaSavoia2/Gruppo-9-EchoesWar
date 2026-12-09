@@ -118,6 +118,14 @@ During development the group moved to **plain SCSS**, dropping Tailwind, for the
 2. **Shared variables across three technologically different parts.** `website` is plain HTML/JS, `game-app` is React, `backoffice` is plain HTML/JS: with SCSS all three import the same `shared/styles/` with `@use` (colors, typography, spacing, breakpoints, gold button), with no need to align different build configurations.
 3. **Cleaner HTML for the static website.** `website/` needs to stay simple HTML, mainly for SEO indexing: none of the very long `class` attributes typical of Tailwind's utility-first approach.
 
+### Wireframe, Figma and in-code adjustments
+
+Before development, the pages were sketched as hand-drawn wireframes on tablet, covering both the public site and the logged-in game flows (`docs/wireframe/`). These were then turned into a navigable Figma prototype, split across two pages: [static website](https://www.figma.com/design/Rn1lK4nJ2cAMWv2YPXJjr3/Mockup---EchoesWar?node-id=2044-863) and [dynamic site / game-app](https://www.figma.com/design/Rn1lK4nJ2cAMWv2YPXJjr3/Mockup---EchoesWar?node-id=225-576).
+
+Once the Figma prototype was ready, the group reviewed it together and noted the aesthetic points to change. Those changes were made **directly in code**, not fed back into Figma: the Figma file reflects the prototype stage, not the final interface. A reference export of the relevant pages is kept in `docs/figma/` for documentation purposes.
+
+The color variables defined in Figma were carried over as-is into the SCSS variables in `shared/styles/`, so the two stay consistent even where the layouts later diverged.
+
 ### Other shared choices
 
 - **No templating framework for static HTML** (e.g. Handlebars): the website and backoffice use plain HTML partials (in the website, injected by `vite-plugin-html-inject`), to stay within the tools and skills covered in the course.
