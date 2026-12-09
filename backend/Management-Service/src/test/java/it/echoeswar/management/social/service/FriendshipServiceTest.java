@@ -2,6 +2,8 @@ package it.echoeswar.management.social.service;
 
 import it.echoeswar.management.common.exception.ResourceConflictException;
 import it.echoeswar.management.common.exception.ResourceNotFoundException;
+import it.echoeswar.management.notification.RequestNotification;
+import it.echoeswar.management.notification.RequestNotificationEvent;
 import it.echoeswar.management.security.userdetails.CustomUserDetails;
 import it.echoeswar.management.social.entity.Friendship;
 import it.echoeswar.management.social.enumerated.FriendshipStatus;
@@ -20,6 +22,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.access.AccessDeniedException;
 
@@ -39,6 +42,7 @@ import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -57,13 +61,15 @@ class FriendshipServiceTest {
     private UserRepository userRepository;
     @Mock
     private CustomUserDetails customUserDetails;
+    @Mock
+    private ApplicationEventPublisher eventPublisher;
 
     private FriendshipService friendshipService;
     private Friendship friendship;
 
     @BeforeEach
     void setUp() {
-        friendshipService = new FriendshipService(friendshipRepository, tradeRepository, userRepository);
+        friendshipService = new FriendshipService(friendshipRepository, tradeRepository, userRepository, eventPublisher);
         friendship = acceptedFriendship();
     }
 
@@ -101,6 +107,10 @@ class FriendshipServiceTest {
                         && newRequest.getSecondUser().getId().equals(SECOND_USER_ID)
                         && newRequest.getRequestedByUser().getId().equals(SECOND_USER_ID)
                         && newRequest.getStatus() == FriendshipStatus.PENDING
+        ));
+        verify(eventPublisher).publishEvent(new RequestNotificationEvent(
+                FIRST_USER_ID,
+                new RequestNotification(RequestNotification.Type.FRIENDSHIP_REQUEST, FRIENDSHIP_ID + 1, SECOND_USER_ID)
         ));
     }
 
@@ -140,6 +150,7 @@ class FriendshipServiceTest {
                 ResourceConflictException.class,
                 () -> friendshipService.sendFriendRequest(customUserDetails, "first")
         );
+        verifyNoInteractions(eventPublisher);
     }
 
     @Test

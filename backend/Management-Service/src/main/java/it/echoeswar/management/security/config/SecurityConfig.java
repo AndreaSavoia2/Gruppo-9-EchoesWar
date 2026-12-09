@@ -1,5 +1,6 @@
 package it.echoeswar.management.security.config;
 
+import it.echoeswar.management.notification.NotificationWebSocketBearerTokenResolver;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -148,6 +149,7 @@ public class SecurityConfig {
                 // Validates Bearer JWTs and exposes CustomUserDetails as the authenticated principal.
                 .oauth2ResourceServer(oauth2ResourceServer -> oauth2ResourceServer
                         .authenticationEntryPoint(restAuthenticationEntryPoint)
+                        .bearerTokenResolver(new NotificationWebSocketBearerTokenResolver())
                         .jwt(jwt -> jwt
                                 .jwtAuthenticationConverter(customJwtAuthenticationConverter)
                         )
