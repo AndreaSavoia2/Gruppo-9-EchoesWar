@@ -9,6 +9,9 @@
     "preview": "vite preview"
   },
   "devDependencies": {
+    "chrome-launcher": "^1.2.3",
+    "lighthouse": "^12.8.2",
+    "playwright": "^1.65.2",
     "sass": "^1.80.0",
     "vite": "^8.0.0"
   }
