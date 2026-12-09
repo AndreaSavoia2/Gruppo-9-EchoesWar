@@ -1,5 +1,6 @@
 package it.echoeswar.management.pack.repository;
 
+import it.echoeswar.management.pack.entity.GamePackage;
 import it.echoeswar.management.pack.entity.PackageVersion;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -9,6 +10,8 @@ import java.util.List;
 import java.util.Optional;
 
 public interface PackageVersionRepository extends JpaRepository<PackageVersion, Long> {
+
+    List<PackageVersion> findAllByActiveTrueOrderByIdAsc();
 
     /**
      * Finds active commercial versions for an active package, newest version first.

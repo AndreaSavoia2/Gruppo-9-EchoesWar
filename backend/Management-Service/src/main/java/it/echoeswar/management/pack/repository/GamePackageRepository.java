@@ -9,6 +9,7 @@ import java.util.List;
 public interface GamePackageRepository extends JpaRepository<GamePackage, Long> {
     boolean existsByCodeIgnoreCase(String code);
 
+
     List<GamePackage> findAllByActiveTrueOrderByIdAsc();
 
     /**
