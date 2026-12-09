@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Source: pages/Replay.jsx</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Source: pages/Replay.jsx</h1>
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>import { useEffect, useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router'
+import Skeleton from '../components/Skeleton'
+import ErrorMessage from '../components/ErrorMessage'
+import PlayerSide from '../components/replay/PlayerSide'
+import CardImage from '../components/card/CardImage'
+import { useUser } from '../context/UserContext'
+import { useLanguage } from '../i18n/LanguageContext'
+import { getReplay } from '../api/matches'
+import '../components/replay/battle.scss'
+import './Replay.scss'
+
+// Style of the Pause / x2 / Skip buttons (like the Exit button)
+const CONTROL_CLASSES =
+  'replay__control'
+
+// How long every moment of the round lasts (in milliseconds)
+const DURATION = { cards: 1500, clash: 1500, outcome: 2000 }
+
+/**
+ * Automatic full-screen battle. It is used in 2 places:
+ *   /match/:id/battle → right after matchmaking (way="battle")
+ *       end → "Hai vinto / Hai perso" screen   ·   Exit → Home
+ *   /match/:id/replay → "Rivedi partita" from the details (way="replay")
+ *       end → back to the details              ·   Exit → back to the details
+ *
+ * @param {object} props - the component props
+ * @param {'battle'|'replay'} [props.way='replay']
+ * @returns {JSX.Element}
+ */
+export default function Replay({ way = 'replay' }) {
+  const { t } = useLanguage()
+  const { id } = useParams()
+  const navigate = useNavigate()
+  const [replay, setReplay] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+
+  /** Downloads the replay of the match */
+  async function load() {
+    try {
+      setReplay(await getReplay(id))
+      setError(null)
+    } catch (err) {
+      setError(err)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  // [id] = again every time id changes
+  useEffect(() => {
+    load()
+  }, [id])
+  const { data: user } = useUser()
+
+  // Where we are: which round (index) and which moment
+  const [index, setIndex] = useState(0)
+  const [moment, setMoment] = useState('cards') // 'cards' → 'clash' → 'outcome'
+  // Controls: pause and speed (1 normal, 2 double)
+  const [paused, setPaused] = useState(false)
+  const [speed, setSpeed] = useState(1)
+
+  const details = `/match/${id}/details`
+  const end = way === 'battle' ? `/match/${id}` : details
+  const exitTarget = way === 'battle' ? '/' : details
+  const round = replay?.round[index]
+
+  // Moves the replay forward by itself, one moment at a time
+  useEffect(() => {
+    if (!round || paused) return
+    const timer = setTimeout(() => {
+      if (moment === 'cards') setMoment('clash')
+      else if (moment === 'clash') setMoment('outcome')
+      else if (index &lt; replay.round.length - 1) {
+        setIndex(index + 1)
+        setMoment('cards')
+      } else {
+        // finished! replace = the "back" key does not restart the battle
+        navigate(end, { replace: true })
+      }
+    }, DURATION[moment] / speed)
+    return () => clearTimeout(timer)
+  }, [round, moment, index, replay, navigate, end, paused, speed])
+
+  // Esc key = like the "Esci" (exit) button
+  useEffect(() => {
+    const onKey = (event) => event.key === 'Escape' &amp;&amp; navigate(exitTarget, { replace: true })
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [navigate, exitTarget])
+
+  // In the "outcome" moment we show the situation at the END of the round
+  const status = moment === 'outcome' ? round?.after : round
+  const inClash = moment === 'clash'
+
+  // What to animate for every side ("you" or "opponent"):
+  //   cards   → the card "enters" (flies from the deck) if in the previous round the place was empty
+  //   outcome → the DEF drops from the one at the start of the round, the destroyed card flies to the discards,
+  //             the heart pulses if the HP dropped
+  const previous = index > 0 ? replay?.round[index - 1].after : null
+  /**
+   * The animations of one side in this moment of the round.
+   * @param {'you'|'opponent'} who - which side
+   * @returns {object} props to pass to &lt;PlayerSide>
+   */
+  function animations(who) {
+    if (!round) return {}
+    if (moment === 'cards') return { entering: Boolean(round[who].card) &amp;&amp; !previous?.[who].card }
+    if (moment === 'outcome') {
+      return {
+        previousDef: round[who].card?.def,
+        destroyed: !round.after[who].card &amp;&amp; round[who].card ? round[who].card : null,
+        previousHp: round[who].hp,
+      }
+    }
+    return {}
+  }
+
+  return (
+    // The frame cuts what goes out of the screen while the field shakes (no scrollbars)
+    &lt;div className="replay-frame">
+      &lt;main
+        className={`replay ${
+          inClash ? 'battle-shake' : ''
+        } ${paused ? 'battle-paused' : ''}`}
+        style={{ '--battle-speed': speed }}
+      >
+        {/* Darkened arena background */}
+        &lt;picture aria-hidden="true">
+          {/* 64em = $bp-desktop of shared (1024px) */}
+          &lt;source media="(min-width: 64em)" srcSet="/images/random-mode.webp" />
+          &lt;img src="/images/play-background.webp" alt="" className="replay__image" />
+        &lt;/picture>
+  
+        {/* Button to exit: in battle it goes to the Home, in the replay to the details.
+            The result stays in the History anyway. */}
+        {/* replace = with the browser "back" key you do not go back into the battle */}
+        &lt;Link
+          to={exitTarget}
+          replace
+          className="replay__link"
+        >{t('replay.exit')}&lt;/Link>
+  
+        {/* Controls: Pause · Speed · Skip to the end */}
+        {round &amp;&amp; (
+          &lt;div className="replay__row">
+            &lt;button type="button" onClick={() => setPaused(!paused)} aria-pressed={paused} className={CONTROL_CLASSES}>
+              {paused ? t('replay.resume') : t('replay.pause')}
+            &lt;/button>
+            &lt;button
+              type="button"
+              onClick={() => setSpeed(speed === 1 ? 2 : 1)}
+              aria-pressed={speed === 2}
+              aria-label={speed === 1 ? t('replay.doubleSpeed') : t('replay.normalSpeed')}
+              className={CONTROL_CLASSES}
+            >
+              {speed === 1 ? 'x2' : 'x1'}
+            &lt;/button>
+            &lt;button type="button" onClick={() => navigate(end, { replace: true })} className={CONTROL_CLASSES}>{t('replay.skip')}&lt;/button>
+          &lt;/div>
+        )}
+  
+        {loading &amp;&amp; &lt;Skeleton className="replay__skeleton" />}
+        {error &amp;&amp; (
+          &lt;div className="replay__box">
+            &lt;ErrorMessage text={t('replay.cannotLoadTheReplay')} />
+          &lt;/div>
+        )}
+  
+        {status &amp;&amp; (
+          &lt;>
+            &lt;div className="replay__box-2">
+              &lt;PlayerSide
+                name={replay.opponent.name}
+                status={status.opponent}
+                atTop
+                hideCard={inClash}
+                speed={speed}
+                {...animations('opponent')}
+              />
+            &lt;/div>
+  
+            {/* Middle: round number, clash or outcome message */}
+            &lt;div className="replay__row-2" aria-live="polite">
+              {inClash ? (
+                &lt;Clash round={round} />
+              ) : moment === 'outcome' &amp;&amp; round.outcome ? (
+                &lt;div className="replay__box-3 battle-outcome">
+                  &lt;p className="replay__text">{round.outcome.title}&lt;/p>
+                  &lt;p className="replay__caption">{round.outcome.detail}&lt;/p>
+                &lt;/div>
+              ) : (
+                &lt;p
+                  key={round.count}
+                  className="replay__text-2 battle-pop">{t('replay.round', { count: round.count, roundMax: replay.roundMax })}
+                &lt;/p>
+              )}
+            &lt;/div>
+  
+            &lt;PlayerSide
+              name={`Tu · ${user?.name ?? ''}`}
+              status={status.you}
+              hideCard={inClash}
+              speed={speed}
+              {...animations('you')}
+            />
+  
+            &lt;p className="replay__caption-2">{t('replay.theBattleIsAutomatic')}&lt;/p>
+          &lt;/>
+        )}
+      &lt;/main>
+    &lt;/div>
+  )
+}
+
+/**
+ * The two cards clash in the middle, with the damage taken
+ *
+ * @param {object} props - the component props
+ * @param {object} props.round
+ * @returns {JSX.Element}
+ */
+function Clash({ round }) {
+  const { opponent, you } = round
+  return (
+    &lt;div className="replay__clash">
+      {/* Attack: the cards dash towards each other, then the impact: flash in the middle */}
+      &lt;div className="replay__clash-box battle-attack-down">
+        &lt;CardImage card={opponent.card} className="replay__clash-card-image" />
+      &lt;/div>
+      &lt;div className="replay__clash-box-2 battle-attack-up">
+        &lt;CardImage card={you.card} className="replay__clash-card-image-2" />
+      &lt;/div>
+      &lt;div className="battle-flash" aria-hidden="true" />
+      {round.opponentDamage > 0 &amp;&amp; &lt;Damage value={round.opponentDamage} className="replay__clash-damage" />}
+      {round.yourDamage > 0 &amp;&amp; &lt;Damage value={round.yourDamage} className="replay__clash-damage-2" />}
+    &lt;/div>
+  )
+}
+
+/**
+ * Red number of the damage taken during the clash (e.g. −3).
+ *
+ * @param {object} props - the component props
+ * @param {number} props.value
+ * @param {string} props.className
+ * @returns {JSX.Element}
+ */
+function Damage({ value, className }) {
+  return (
+    &lt;span
+      className={`replay__damage battle-damage ${className}`}
+    >
+      −{value}
+    &lt;/span>
+  )
+}
+</code></pre>
+        </article>
+    </section>
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Global</h3><ul><li><a href="global.html#Avatar">Avatar</a></li><li><a href="global.html#Band">Band</a></li><li><a href="global.html#Bar">Bar</a></li><li><a href="global.html#CardGrid">CardGrid</a></li><li><a href="global.html#ChallengeAccepted">ChallengeAccepted</a></li><li><a href="global.html#ChallengeEnded">ChallengeEnded</a></li><li><a href="global.html#ChooseStarter">ChooseStarter</a></li><li><a href="global.html#Clash">Clash</a></li><li><a href="global.html#Content">Content</a></li><li><a href="global.html#Counters">Counters</a></li><li><a href="global.html#CreditInfo">CreditInfo</a></li><li><a href="global.html#Damage">Damage</a></li><li><a href="global.html#DataColumn">DataColumn</a></li><li><a href="global.html#DeckCard">DeckCard</a></li><li><a href="global.html#DeckStatus">DeckStatus</a></li><li><a href="global.html#ECHO_IDS">ECHO_IDS</a></li><li><a href="global.html#ECHO_NAMES">ECHO_NAMES</a></li><li><a href="global.html#Editor">Editor</a></li><li><a href="global.html#FriendStep">FriendStep</a></li><li><a href="global.html#LANGUAGES">LANGUAGES</a></li><li><a href="global.html#LanguageProvider">LanguageProvider</a></li><li><a href="global.html#LinkButton">LinkButton</a></li><li><a href="global.html#LoadingColumn">LoadingColumn</a></li><li><a href="global.html#LoggedApp">LoggedApp</a></li><li><a href="global.html#MarketLocked">MarketLocked</a></li><li><a href="global.html#MyCardStep">MyCardStep</a></li><li><a href="global.html#NoDeck">NoDeck</a></li><li><a href="global.html#NoResults">NoResults</a></li><li><a href="global.html#Notice">Notice</a></li><li><a href="global.html#PAGE_SIZE">PAGE_SIZE</a></li><li><a href="global.html#PASSWORD_RULES">PASSWORD_RULES</a></li><li><a href="global.html#PROTOCOL">PROTOCOL</a></li><li><a href="global.html#PastProposal">PastProposal</a></li><li><a href="global.html#Pile">Pile</a></li><li><a href="global.html#Player">Player</a></li><li><a href="global.html#PointsNotice">PointsNotice</a></li><li><a href="global.html#Progress">Progress</a></li><li><a href="global.html#RARITY_BY_LEVEL">RARITY_BY_LEVEL</a></li><li><a href="global.html#ReceivedProposal">ReceivedProposal</a></li><li><a href="global.html#SecondsLeft">SecondsLeft</a></li><li><a href="global.html#SentProposal">SentProposal</a></li><li><a href="global.html#Sparkles">Sparkles</a></li><li><a href="global.html#StarterDeck">StarterDeck</a></li><li><a href="global.html#StatValue">StatValue</a></li><li><a href="global.html#Stats">Stats</a></li><li><a href="global.html#Tag">Tag</a></li><li><a href="global.html#TheirCardStep">TheirCardStep</a></li><li><a href="global.html#Tray">Tray</a></li><li><a href="global.html#UserProvider">UserProvider</a></li><li><a href="global.html#acceptChallenge">acceptChallenge</a></li><li><a href="global.html#acceptFriendRequest">acceptFriendRequest</a></li><li><a href="global.html#acceptTrade">acceptTrade</a></li><li><a href="global.html#addFriend">addFriend</a></li><li><a href="global.html#apiDelete">apiDelete</a></li><li><a href="global.html#apiGet">apiGet</a></li><li><a href="global.html#apiPost">apiPost</a></li><li><a href="global.html#apiPut">apiPut</a></li><li><a href="global.html#applyLanguage">applyLanguage</a></li><li><a href="global.html#authErrorText">authErrorText</a></li><li><a href="global.html#backendReason">backendReason</a></li><li><a href="global.html#buy">buy</a></li><li><a href="global.html#bytes">bytes</a></li><li><a href="global.html#cancelChallenge">cancelChallenge</a></li><li><a href="global.html#cancelProposal">cancelProposal</a></li><li><a href="global.html#cancelSearch">cancelSearch</a></li><li><a href="global.html#capitalize">capitalize</a></li><li><a href="global.html#cardFromBackend">cardFromBackend</a></li><li><a href="global.html#changePassword">changePassword</a></li><li><a href="global.html#characters">characters</a></li><li><a href="global.html#chooseStarterDeck">chooseStarterDeck</a></li><li><a href="global.html#chosenLanguage">chosenLanguage</a></li><li><a href="global.html#clearToken">clearToken</a></li><li><a href="global.html#collectionData">collectionData</a></li><li><a href="global.html#convertCopies">convertCopies</a></li><li><a href="global.html#countFilters">countFilters</a></li><li><a href="global.html#countIncomingTrades">countIncomingTrades</a></li><li><a href="global.html#currentLocale">currentLocale</a></li><li><a href="global.html#deckFromBackend">deckFromBackend</a></li><li><a href="global.html#declineFriendRequest">declineFriendRequest</a></li><li><a href="global.html#declineTrade">declineTrade</a></li><li><a href="global.html#deleteDeck">deleteDeck</a></li><li><a href="global.html#deviceName">deviceName</a></li><li><a href="global.html#errorMessage">errorMessage</a></li><li><a href="global.html#exit">exit</a></li><li><a href="global.html#exitEverywhere">exitEverywhere</a></li><li><a href="global.html#expiresSoon">expiresSoon</a></li><li><a href="global.html#filterCards">filterCards</a></li><li><a href="global.html#find">find</a></li><li><a href="global.html#findEcho">findEcho</a></li><li><a href="global.html#forgetCollection">forgetCollection</a></li><li><a href="global.html#getAccount">getAccount</a></li><li><a href="global.html#getAllCards">getAllCards</a></li><li><a href="global.html#getAvailableCards">getAvailableCards</a></li><li><a href="global.html#getCard">getCard</a></li><li><a href="global.html#getCardsToAsk">getCardsToAsk</a></li><li><a href="global.html#getCatalog">getCatalog</a></li><li><a href="global.html#getChallenge">getChallenge</a></li><li><a href="global.html#getCollection">getCollection</a></li><li><a href="global.html#getCollectionFilters">getCollectionFilters</a></li><li><a href="global.html#getCurrentSearch">getCurrentSearch</a></li><li><a href="global.html#getDashboard">getDashboard</a></li><li><a href="global.html#getDeck">getDeck</a></li><li><a href="global.html#getDeckFilters">getDeckFilters</a></li><li><a href="global.html#getDecks">getDecks</a></li><li><a href="global.html#getDetail">getDetail</a></li><li><a href="global.html#getFriendList">getFriendList</a></li><li><a href="global.html#getMatch">getMatch</a></li><li><a href="global.html#getMatchHistory">getMatchHistory</a></li><li><a href="global.html#getMyTradeCards">getMyTradeCards</a></li><li><a href="global.html#getPacks">getPacks</a></li><li><a href="global.html#getProfile">getProfile</a></li><li><a href="global.html#getReceivedChallenges">getReceivedChallenges</a></li><li><a href="global.html#getReplay">getReplay</a></li><li><a href="global.html#getRequests">getRequests</a></li><li><a href="global.html#getSearch">getSearch</a></li><li><a href="global.html#getSessions">getSessions</a></li><li><a href="global.html#getShop">getShop</a></li><li><a href="global.html#getStarterDecks">getStarterDecks</a></li><li><a href="global.html#getTrade">getTrade</a></li><li><a href="global.html#getTrades">getTrades</a></li><li><a href="global.html#getTrials">getTrials</a></li><li><a href="global.html#getUser">getUser</a></li><li><a href="global.html#goToLogin">goToLogin</a></li><li><a href="global.html#howLongAgo">howLongAgo</a></li><li><a href="global.html#initials">initials</a></li><li><a href="global.html#isPasswordValid">isPasswordValid</a></li><li><a href="global.html#isPublicPath">isPublicPath</a></li><li><a href="global.html#listenToNotifications">listenToNotifications</a></li><li><a href="global.html#loadMatch">loadMatch</a></li><li><a href="global.html#localized">localized</a></li><li><a href="global.html#login">login</a></li><li><a href="global.html#makeError">makeError</a></li><li><a href="global.html#mySide">mySide</a></li><li><a href="global.html#normalizeCard">normalizeCard</a></li><li><a href="global.html#openPacks">openPacks</a></li><li><a href="global.html#outcomeText">outcomeText</a></li><li><a href="global.html#proposalFromBackend">proposalFromBackend</a></li><li><a href="global.html#readJson">readJson</a></li><li><a href="global.html#readToken">readToken</a></li><li><a href="global.html#readableDate">readableDate</a></li><li><a href="global.html#reducedMotion">reducedMotion</a></li><li><a href="global.html#refreshToken">refreshToken</a></li><li><a href="global.html#register">register</a></li><li><a href="global.html#rejectChallenge">rejectChallenge</a></li><li><a href="global.html#remember">remember</a></li><li><a href="global.html#removeFriend">removeFriend</a></li><li><a href="global.html#replayFromEngine">replayFromEngine</a></li><li><a href="global.html#request">request</a></li><li><a href="global.html#requestPasswordReset">requestPasswordReset</a></li><li><a href="global.html#resendVerification">resendVerification</a></li><li><a href="global.html#resetPassword">resetPassword</a></li><li><a href="global.html#saveDeck">saveDeck</a></li><li><a href="global.html#saveLanguage">saveLanguage</a></li><li><a href="global.html#saveToken">saveToken</a></li><li><a href="global.html#screenReaderText">screenReaderText</a></li><li><a href="global.html#secondsTo">secondsTo</a></li><li><a href="global.html#sendChallenge">sendChallenge</a></li><li><a href="global.html#sendProposal">sendProposal</a></li><li><a href="global.html#shrinkTexts">shrinkTexts</a></li><li><a href="global.html#siteLink">siteLink</a></li><li><a href="global.html#socketUrl">socketUrl</a></li><li><a href="global.html#startLanguage">startLanguage</a></li><li><a href="global.html#startRandomMatch">startRandomMatch</a></li><li><a href="global.html#summary">summary</a></li><li><a href="global.html#timeAgo">timeAgo</a></li><li><a href="global.html#timeLeft">timeLeft</a></li><li><a href="global.html#translate">translate</a></li><li><a href="global.html#translateValue">translateValue</a></li><li><a href="global.html#u">u</a></li><li><a href="global.html#unwrapEnvelope">unwrapEnvelope</a></li><li><a href="global.html#useAutoRefresh">useAutoRefresh</a></li><li><a href="global.html#useCountDown">useCountDown</a></li><li><a href="global.html#useIsMobile">useIsMobile</a></li><li><a href="global.html#useLanguage">useLanguage</a></li><li><a href="global.html#useNewRequests">useNewRequests</a></li><li><a href="global.html#useOnline">useOnline</a></li><li><a href="global.html#useRequestAction">useRequestAction</a></li><li><a href="global.html#useUser">useUser</a></li><li><a href="global.html#verifyEmail">verifyEmail</a></li><li><a href="global.html#zone">zone</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.4</a> on Wed Dec 09 2026 19:52:09 GMT+0000 (Coordinated Universal Time)
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
+</html>
