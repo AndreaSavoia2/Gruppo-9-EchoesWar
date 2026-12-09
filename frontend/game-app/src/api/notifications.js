@@ -101,6 +101,13 @@ export function listenToNotifications({ onNotification, onReconnect }) {
   return () => {
     stopped = true
     clearTimeout(timer)
-    socket?.close()
+    const current = socket
+    if (current?.readyState === WebSocket.CONNECTING) {
+      // Still connecting (e.g. React in development opens and closes every effect once more):
+      // closing now prints an error in the console, so it closes as soon as it is open
+      current.onopen = () => current.close()
+    } else {
+      current?.close()
+    }
   }
 }
