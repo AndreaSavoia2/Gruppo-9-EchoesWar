@@ -3,14 +3,11 @@ import { getPacks } from './packs'
 import { translate } from '../i18n/translate'
 import { localized } from '../utils/language'
 
-// STILL MISSING IN THE BACKEND: the price is not in the pack list.
-// In the database the "Pacchetto Base" (basic pack) costs 300 credits: we use it until the backend sends it.
-const TEMPORARY_PRICE = 300
-
 /**
  * The shop products, the packs to open and the progress towards the legendary.
  * CONNECTED:
- *   GET /private/packs                     → [{ id, code, nameIt, descriptionIt, ... }]
+ *   GET /private/packs                     → [{ id, code, nameIt, descriptionIt, priceCredits?, ... }]
+ *                                            (priceCredits not sent yet: the price is then not shown)
  *   GET /private/packs/purchases/unopened  → packs bought and not opened yet
  * @returns {Promise<object>}
  */
@@ -23,7 +20,8 @@ export async function getShop() {
       image: '/images/pack.webp',
       description: localized(p.descriptionIt, p.descriptionEn),
       detail: null,
-      price: p.priceCredits ?? TEMPORARY_PRICE,
+      // The price comes only from the backend (it can change): null = not sent, the Shop hides it
+      price: p.priceCredits ?? null,
     })),
     // Fixed text from the game rules (the backend does not send it)
     creditRules: translate('api.creditRules'),
