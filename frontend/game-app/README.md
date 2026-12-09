@@ -9,8 +9,8 @@
 | Parte | game-app |
 | Autore | Flavio Ricci, @just-flavio |
 | Repo / cartella | `frontend/game-app` |
-| Ultimo aggiornamento | 8 dicembre 2026 |
-| Stato | in corso (mancano screenshot e JSDoc in HTML, vedi sezioni 12 e 13) |
+| Ultimo aggiornamento | 9 dicembre 2026 |
+| Stato | in corso (manca solo il JSDoc in HTML, vedi sezione 13; screenshot completi nella sezione 12) |
 
 ---
 
@@ -206,7 +206,7 @@ Il percorso completo di una richiesta, dal clic al server, è spiegato in [`docs
 | Nome utente | massimo 20 caratteri | è il nome con cui gli amici ti cercano: deve stare intero nelle liste |
 | "Ricordami" | con la spunta il token resta nel browser (localStorage), senza solo nella scheda (sessionStorage) | chi usa un computer condiviso esce chiudendo la scheda |
 | Conferma email | dopo l'attivazione, login automatico dopo 10 secondi, con "Resta su questa pagina" | il tempo per leggere il messaggio, ma chi vuole restare può fermare il conto alla rovescia |
-| Controllo dello stato | ogni 2 secondi (ricerca avversario, sfida, partita) | il backend non ha notifiche in tempo reale: 2 secondi danno una risposta rapida senza troppe richieste |
+| Controllo dello stato | ogni 2 secondi (ricerca avversario, sfida, partita) | il WebSocket del backend avvisa solo delle nuove richieste, non dello stato di partite e sfide: 2 secondi danno una risposta rapida senza troppe richieste |
 | Mazzi | massimo 20 | stesso limite del backend |
 | Traduzioni | `t('chiave')` con due file, `it.js` e `en.js` | due lingue e testi semplici: una libreria (es. i18next) sarebbe stata più pesante del necessario |
 | Immagini | WebP, ridimensionate alla misura mostrata | da circa 20 MB di PNG a circa 1,4 MB, stessa qualità a schermo |
@@ -252,110 +252,81 @@ Lighthouse SEO su login e registrazione: **100**.
 
 ## 11. Performance
 
-Lighthouse 12, misurato il **7 dicembre 2026** sulla build di produzione (`npm run build` + `npm run preview`) con il backend in locale. Mobile = telefono simulato con 4G lento.
+Lighthouse 12, misurato il **9 dicembre 2026** con il metodo usato anche per il sito:
+- **build di produzione** (`npm run build` + `npm run preview`), con il backend in locale e nient'altro acceso sul computer;
+- **impostazioni di Lighthouse senza modifiche**: mobile = Moto G Power 412 × 823, 4G lento simulato e processore 4 volte più lento; desktop = configurazione ufficiale desktop (1350 × 940);
+- tutte le pagine, in italiano e in inglese, con lo script `genera-docs` (sezione 12);
+- le pagine con voti instabili sono state misurate **3 volte** e si tiene il voto in mezzo (mediana).
 
-**Le due misure di questa sezione**
-
-| | Misura standard (tabella qui sotto) | Miglior caso (più in basso) |
-|---|---|---|
-| Rete | mobile: 4G lento simulato · desktop: connessione via cavo simulata (40 ms, 10 Mbit/s) | nessun rallentamento |
-| Processore | mobile: rallentato 4 volte · desktop: velocità normale | velocità normale |
-| Cosa mostra | la pagina su un telefono lento: è il voto di serie di Lighthouse | se il limite è il codice delle pagine o l'attesa dei dati |
-| Data | 7 dicembre 2026 | 8 dicembre 2026 |
-
-**Come rifarle.** Lighthouse da terminale, con il backend acceso. Le pagine richiedono il login, quindi Lighthouse usa una finestra di Chrome in cui si è già entrati:
-
-1. Build di produzione: `npm run build`, poi `npx vite preview --port 5173 --strictPort` (porta 5173, la stessa permessa dal backend in `CORS_ALLOWED_ORIGINS`).
-2. Chrome con la porta di debug e un profilo separato (percorso di Windows; su macOS e Linux cambia):
-   `"C:\Program Files\Google\Chrome\Application\chrome.exe" --remote-debugging-port=9222 --user-data-dir="%TEMP%\lighthouse-profilo"`
-3. In quella finestra: login su `http://localhost:5173/login` con **Ricordami** spuntato. La finestra resta aperta.
-4. Lighthouse su una pagina (cambiare l'indirizzo per le altre):
+**Come rifarle**
 
 ```bash
-# Misura standard, mobile (per desktop aggiungere --preset=desktop)
-npx --yes lighthouse@12 http://localhost:5173/collection --port=9222 --disable-storage-reset --only-categories=performance,accessibility,best-practices --view
-
-# Miglior caso, mobile (per desktop aggiungere --preset=desktop)
-npx --yes lighthouse@12 http://localhost:5173/collection --port=9222 --disable-storage-reset --only-categories=performance,accessibility,best-practices --throttling-method=devtools --throttling.rttMs=0 --throttling.throughputKbps=0 --throttling.requestLatencyMs=0 --throttling.downloadThroughputKbps=0 --throttling.uploadThroughputKbps=0 --throttling.cpuSlowdownMultiplier=1 --view
+npm run build
 ```
 
-- `--port=9222`: usa la finestra di Chrome del passo 2.
-- `--disable-storage-reset`: non cancella il token prima della prova (altrimenti Lighthouse misura la pagina di login).
-- `--throttling...` con tutti `0` e `cpuSlowdownMultiplier=1`: nessun rallentamento di rete e di processore.
-- `--only-categories`: niente SEO, perché le pagine dopo il login sono bloccate da `robots.txt` apposta (sezione 10).
+```bash
+npm run preview
+```
 
-I voti cambiano un po' da un computer all'altro e tra una misura e l'altra.
+In un altro terminale (con il backend acceso):
 
-| Pagina | Mobile | Desktop | Accessibilità |
-|---|---|---|---|
-| Login | 100 | 100 | 100 |
-| Home | 89-90 | 99-100 | 100 |
-| Collezione | 89 | 85 | 100 |
-| Dettaglio carta | 73 | 95 | 100 |
-| Amici | 93 | 100 | 100 |
-| Crea mazzo (scelta carte) | 71 | 99 | 100 |
-| Buste | 93 | 100 | 100 |
+```bash
+npm run docs -- --url http://localhost:4173 --email <email> --password <password>
+```
 
-**Cosa è stato fatto:** immagini in WebP alla misura mostrata, pagine caricate quando si aprono, immagini delle carte in lazy (tranne quelle visibili subito), pagine del backend scaricate in parallelo.
+Per una pagina sola: `--pagine collezione`. Il backend deve permettere l'indirizzo `http://localhost:4173` in `CORS_ALLOWED_ORIGINS`. I voti cambiano un po' da un computer all'altro e tra una misura e l'altra.
+
+**Risultati (Performance, 9 dicembre 2026)**
+
+| Pagine | Mobile | Desktop |
+|---|---|---|
+| Tutte le altre 24 pagine | 100 | 100 |
+| Home, Mazzi | 99–100 | 100 |
+| Collezione | 98–99 | 93–100 |
+| Profilo, Risultato partita | 98 | 100 |
+| Modifica mazzo | **81–84** | 100 |
+| Dati account | **78–79** | **87–88** |
+
+| Altri voti | Risultato |
+|---|---|
+| Accessibilità | 100, tranne Lingua (95) e Richieste (98) |
+| Best practices | 100 su tutte le pagine |
+| SEO | 100 su Accesso e Registrazione; 66 sulle pagine dopo il login, voluto (`robots.txt`, sezione 10) |
+
+Rispetto alle misure del 7 dicembre (Home 89, Collezione 85 desktop, Dettaglio carta 73, Crea mazzo 71 su mobile) quasi tutte le pagine salgono a 98–100: la collezione tenuta in memoria, le immagini WebP alla misura giusta e le pagine caricate solo quando si aprono riducono l'attesa prima di vedere i contenuti.
 
 **Perché alcune pagine restano sotto 90**
 
-Il voto di performance dipende soprattutto dall'**LCP** (Largest Contentful Paint), cioè da quanto tempo passa prima che compaia l'elemento più grande della pagina. Nei report del 7 dicembre è l'LCP a togliere punti. Gli altri valori sono buoni su tutte le pagine:
-- il blocco del browser (TBT) resta sotto 150 ms;
-- gli spostamenti della pagina (CLS) sono quasi 0.
+| Pagina | Voto | Valore che toglie punti | Causa |
+|---|---|---|---|
+| Dati account (mobile e desktop) | 78–88 | **CLS** 0,23–0,47 (spostamento della pagina) | mentre i dati si caricano, al posto della scheda "Dati" c'è uno scheletro più basso. Quando arrivano i dati la scheda si allunga e spinge in basso la sezione "Dispositivi" |
+| Modifica mazzo (mobile) | 81–84 | **TBT** 0,75 s (browser bloccato) | la pagina disegna tutte le carte della collezione insieme: con il processore rallentato 4 volte il browser resta occupato circa 0,7 s |
 
-| Pagina | Voto | LCP | Elemento più grande | Perché compare tardi |
-|---|---|---|---|---|
-| Home (mobile) | 89-90 | 3,5 s | il saluto "Ciao, …" | viene scritto solo quando arrivano i dati dell'utente (`/auth/me`): 3 s su 3,5 sono attesa. È al limite e cambia di 1 punto tra una misura e l'altra |
-| Collezione (mobile) | 89 | 3,4 s | l'immagine in cima | compare solo dopo il codice della pagina (che si scarica quando la pagina si apre) e gli stili: circa 2,7 s su 3,4 sono attesa |
-| Collezione (desktop) | 85 | 2,8 s | una carta della griglia | la griglia compare solo dopo **tutte** le pagine della collezione (5 richieste da 10 carte). Poi si scarica la cornice: 750 × 1050 px per una carta mostrata a 239 × 334 |
-| Dettaglio carta (mobile) | 73 | 8,1 s | la carta grande | per mostrare **una** carta l'app scarica tutta la collezione, perché non c'è una chiamata per una carta sola: 6,2 s su 8,1 sono questa attesa. Poi si scarica la cornice leggendaria (401 KB) |
-| Crea mazzo (mobile) | 71 | 13 s | una carta della lista | come il Dettaglio carta (tutta la collezione), più 21 immagini del backend, circa 2,1 MB |
-
-Le cause vengono dal backend, non dal codice delle pagine:
-- **La collezione arriva a pagine da 10 e non c'è una chiamata per una carta sola.** L'app chiede la prima pagina per sapere quante sono, poi le altre insieme (`allPages` in `src/api/backend.js`). Sono comunque due giri di attesa prima di vedere le carte.
-- **Ogni chiamata al backend sono due richieste.** Il browser manda prima un controllo CORS (`OPTIONS`) e poi la richiesta vera, perché app e backend sono su porte diverse e la richiesta ha il token. Con il 4G lento simulato, ogni richiesta in più costa.
-- **Le immagini delle carte sono grandi.** Le cornici sono 750 × 1050 px e pesano da 237 a 401 KB, anche quando la carta è piccola. Il frontend non può chiedere una misura più piccola. Prova fatta: comprimere le cornici ha dato solo +4 punti al Dettaglio carta e +1 a Crea mazzo, quindi su mobile non sono la causa principale. Su Collezione desktop invece Lighthouse stima circa 1,4 s di LCP in meno con immagini della misura giusta.
-
-**Prova nel miglior caso (8 dicembre 2026)**
-
-Stessa build di produzione e stesse pagine, ma **senza rallentare rete e processore**, come su un computer veloce con una buona connessione. Serve a capire se il limite è il codice delle pagine o il percorso dei dati.
-
-| Pagina | Mobile | Desktop | LCP mobile | LCP desktop |
-|---|---|---|---|---|
-| Login | 100 | 100 | 0,1 s | 0,2 s |
-| Home | 100 | 100 | 0,3 s | 0,3 s |
-| Collezione | 100 | 100 | 0,2 s | 0,6 s |
-| Dettaglio carta | 100 | 100 | 0,4 s | 0,4 s |
-| Amici | 100 | 100 | 0,3 s | 0,3 s |
-| Crea mazzo (scelta carte) | 100 | 100 | 0,6 s | 0,3 s |
-| Buste | 100 | 100 | 0,3 s | 0,3 s |
-
-Accessibilità 100 su tutte le pagine. Best practices 100, tranne Collezione, Dettaglio carta e Crea mazzo su mobile (96): il testo dell'effetto dentro le carte piccole è di circa 8,6 px e Lighthouse chiede almeno 12 px.
-
-**Cosa dice la prova:** con una connessione veloce tutte le pagine sono a 100. Il codice delle pagine quindi non è lento: il voto scende solo quando ogni richiesta al backend costa tempo, come nel 4G lento simulato. Questo conferma le cause scritte sopra.
+| Accessibilità | Causa |
+|---|---|
+| Lingua (95) | la scritta piccola sotto ogni lingua ha poco contrasto (marrone `#91633e` su sabbia `#e5c98b`: 3,2 invece di 4,5) |
+| Richieste (98) | nelle schede delle richieste c'è un titolo `h3` senza un `h2` prima |
 
 **Miglioramenti possibili, non fatti per mancanza di tempo**
 
 | Chi | Cosa | Effetto atteso |
 |---|---|---|
-| Backend | Una chiamata per una carta sola | Dettaglio carta: 1 richiesta invece di tutta la collezione (il guadagno più grande su mobile) |
-| Backend | Pagine della collezione più grandi (oggi `@Max(10)`) o la collezione in una sola risposta | Collezione, Dettaglio carta e Crea mazzo: 1 richiesta invece di 5 |
-| Backend | Cornici delle carte anche in una misura piccola (per esempio larga 300 px) | Collezione desktop: Lighthouse stima circa 1,4 s di LCP in meno |
-| Team (messa online) | App e backend sullo stesso indirizzo | spariscono i controlli CORS: metà delle richieste |
-| Frontend | Collezione tenuta in memoria tra le pagine (proposta nel branch `fe-game/collezione-in-memoria`) | navigazione Collezione → Dettaglio carta → Crea mazzo senza riscaricare. Il voto Lighthouse non cambia, perché misura ogni pagina da zero |
-| Frontend | Quando il backend lo permette: alzare `PAGE_SIZE` in `src/api/backend.js` e usare la chiamata per una carta in `getCard()` (`src/api/collection.js`) | una o due righe per sfruttare i cambi del backend |
-| Frontend | Nascondere il testo dell'effetto sulle carte più piccole (resta nel Dettaglio carta e nella carta ingrandita) | Best practices mobile da 96 a 100 |
+| Frontend | Dati account: scheletro alto come la scheda vera | CLS quasi 0, voto verso 100 |
+| Frontend | Modifica mazzo: disegnare prima le carte visibili e le altre dopo | TBT più basso su mobile |
+| Frontend | Lingua: colore della scritta più scuro; Richieste: ordine dei titoli | Accessibilità 100 |
+| Backend | Una chiamata per una carta sola e pagine della collezione più grandi (oggi `@Max(10)`) | meno richieste al primo caricamento di Collezione, Dettaglio carta e Crea mazzo |
+| Backend | Cornici delle carte anche in una misura piccola (per esempio larga 300 px) | immagini più leggere su Collezione desktop |
+| Team (messa online) | App e backend sullo stesso indirizzo | spariscono i controlli CORS (`OPTIONS`): metà delle richieste |
+| Frontend | ~~Collezione tenuta in memoria tra le pagine~~ **fatto** (1 minuto, `src/api/collection.js`) | Collezione → Dettaglio carta → Crea mazzo senza riscaricare |
 
 Le modifiche del backend e della messa online sono da decidere col team.
 
-**Tutti i report Lighthouse (9 dicembre 2026)**
+**Tutti i report Lighthouse**
 
-I report di tutte le pagine sono in [`docs/lighthouse.zip`](docs/lighthouse.zip): 124 file HTML (31 pagine × italiano/inglese × desktop/mobile), fatti con lo script `genera-docs` (sezione 12) sulla build di produzione con il backend in locale. Nello ZIP c'è anche `RIEPILOGO.md`, con i 4 voti di ogni report.
+I report di tutte le pagine sono in [`docs/lighthouse.zip`](docs/lighthouse.zip): 124 file HTML (31 pagine × italiano/inglese × desktop/mobile), divisi nelle cartelle `desktop/` e `mobile/`. Nello ZIP c'è anche `RIEPILOGO.md`, con i voti, l'LCP, il TBT e il CLS di ogni report.
 
-- Quasi tutti i voti sono 100. Sotto 90 in Performance: Dati account su mobile (75–77) e Modifica mazzo su mobile (81).
-- SEO 66 su tutte le pagine dopo il login: è voluto, perché `robots.txt` chiede ai motori di ricerca di non indicizzarle (senza account vedrebbero solo la pagina di accesso). Accesso e Registrazione hanno SEO 100.
-- Mancano Sfida (scelta mazzo), Conferma scambio e Accetta sfida: nei dati di prova non c'era una sfida o uno scambio da aprire.
+- Per Dati account e Modifica mazzo su mobile, e Dati account su desktop, il report nello ZIP è quello con il voto in mezzo tra 3 misure.
+- Mancano Sfida (scelta mazzo), Conferma scambio e Accetta sfida (scelta mazzo): nei dati di prova non c'era una sfida o uno scambio da aprire.
 
 Per aprirli: estrarre lo ZIP e aprire un file `.html` con il browser.
 
@@ -370,7 +341,7 @@ Fatti l'8 dicembre 2026 sulla build di produzione, con il backend in locale, in 
 Lo script `scripts/genera-docs.mjs` (stesso script del sito, adattato alla game-app) apre tutte le pagine e salva:
 
 - screenshot **desktop** (1440 × 900) e **mobile** (375 × 812), in italiano e in inglese, in `docs/screenshots/desktop/` e `docs/screenshots/mobile/` (`<pagina>-<lingua>.png`);
-- report **Lighthouse** desktop e mobile in `docs/lighthouse/` (`<pagina>-<lingua>-<dispositivo>.html`).
+- report **Lighthouse** in `docs/lighthouse/desktop/` e `docs/lighthouse/mobile/` (`<pagina>-<lingua>-<dispositivo>.html`), con le impostazioni di Lighthouse senza modifiche: mobile = Moto G Power 412 × 823, 4G lento e processore 4 volte più lento; desktop = configurazione ufficiale desktop (1350 × 940).
 
 Per le pagine dopo il login fa l'accesso con un account di prova, poi usa la stessa sessione sia per gli screenshot sia per Lighthouse. Le pagine con un id (carta, mazzo, partita, scambio) prendono il primo elemento dalla pagina elenco: se non c'è (ad esempio nessuno scambio), la pagina viene saltata.
 
@@ -380,6 +351,16 @@ npx playwright install chromium
 npm run dev
 npm run docs -- --email nome@esempio.it --password la-tua-password
 ```
+
+Per i voti Lighthouse da mettere nel README si usa la **build di produzione**, con niente altro acceso sul PC (stesso metodo del sito):
+
+```bash
+npm run build
+npm run preview
+npm run docs -- --url http://localhost:4173 --email nome@esempio.it --password la-tua-password
+```
+
+`npm run preview` apre la app su `http://localhost:4173`: questo indirizzo deve essere tra quelli permessi dal backend (`CORS_ALLOWED_ORIGINS` nel `.env` del backend).
 
 Opzioni: `--pagine home,collezione` (solo alcune pagine), `--solo-screenshot` (salta Lighthouse), `--url` (altro indirizzo, ad esempio `npm run preview` su 4173), `--browser msedge` o `--browser chrome` (usa Edge o Chrome già installati sul PC, se il download di Chromium non riesce). Le cartelle create pesano circa 200 MB e sono in `.gitignore`: i report Lighthouse si consegnano compressi in `docs/lighthouse.zip`.
 

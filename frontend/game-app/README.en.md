@@ -9,8 +9,8 @@
 | Part | game-app |
 | Author | Flavio Ricci, @just-flavio |
 | Repo / folder | `frontend/game-app` |
-| Last update | 8 December 2026 |
-| Status | in progress (screenshots and HTML JSDoc are missing, see sections 12 and 13) |
+| Last update | 9 December 2026 |
+| Status | in progress (only the HTML JSDoc is missing, see section 13; all screenshots are in section 12) |
 
 ---
 
@@ -206,7 +206,7 @@ The full path of a request, from the click to the server, is explained in [`docs
 | Username | at most 20 characters | it is the name friends search for: it must fit whole in the lists |
 | "Remember me" | ticked, the token stays in the browser (localStorage); not ticked, only in the tab (sessionStorage) | on a shared computer, closing the tab logs you out |
 | Email confirmation | after the activation, log in page after 10 seconds, with "Stay on this page" | time to read the message, but whoever wants to stay can stop the countdown |
-| State check | every 2 seconds (opponent search, challenge, match) | the backend has no real-time notifications: 2 seconds give a quick answer without too many requests |
+| State check | every 2 seconds (opponent search, challenge, match) | the backend WebSocket only announces new requests, not the state of matches and challenges: 2 seconds give a quick answer without too many requests |
 | Decks | at most 20 | same limit as the backend |
 | Translations | `t('key')` with two files, `it.js` and `en.js` | two languages and simple texts: a library (e.g. i18next) would have been heavier than needed |
 | Images | WebP, resized to the size shown | from about 20 MB of PNG to about 1.4 MB, same quality on screen |
@@ -252,112 +252,83 @@ Lighthouse SEO on log in and sign up: **100**.
 
 ## 11. Performance
 
-Lighthouse 12, measured on **7 December 2026** on the production build (`npm run build` + `npm run preview`) with the backend running locally. Mobile = simulated phone with slow 4G.
+Lighthouse 12, measured on **9 December 2026** with the same method used for the website:
+- **production build** (`npm run build` + `npm run preview`), with the backend running locally and nothing else running on the computer;
+- **Lighthouse settings unchanged**: mobile = Moto G Power 412 × 823, simulated slow 4G and a 4x slower processor; desktop = official desktop configuration (1350 × 940);
+- every page, in Italian and in English, with the `genera-docs` script (section 12);
+- pages with unstable scores were measured **3 times** and the middle score (median) is kept.
 
-**The two measurements of this section**
-
-| | Standard measurement (table below) | Best case (further down) |
-|---|---|---|
-| Network | mobile: simulated slow 4G · desktop: simulated cable connection (40 ms, 10 Mbit/s) | no slowdown |
-| Processor | mobile: slowed down 4 times · desktop: normal speed | normal speed |
-| What it shows | the page on a slow phone: it is the default Lighthouse score | whether the limit is the page code or the wait for the data |
-| Date | 7 December 2026 | 8 December 2026 |
-
-**How to repeat them.** Lighthouse from the terminal, with the backend running. The pages need the log in, so Lighthouse uses a Chrome window where the user is already logged in:
-
-1. Production build: `npm run build`, then `npx vite preview --port 5173 --strictPort` (port 5173, the one allowed by the backend in `CORS_ALLOWED_ORIGINS`).
-2. Chrome with the debug port and a separate profile (Windows path; it changes on macOS and Linux):
-   `"C:\Program Files\Google\Chrome\Application\chrome.exe" --remote-debugging-port=9222 --user-data-dir="%TEMP%\lighthouse-profilo"`
-3. In that window: log in at `http://localhost:5173/login` with **Remember me** checked. Keep the window open.
-4. Lighthouse on one page (change the address for the others):
+**How to run them again**
 
 ```bash
-# Standard measurement, mobile (for desktop add --preset=desktop)
-npx --yes lighthouse@12 http://localhost:5173/collection --port=9222 --disable-storage-reset --only-categories=performance,accessibility,best-practices --view
-
-# Best case, mobile (for desktop add --preset=desktop)
-npx --yes lighthouse@12 http://localhost:5173/collection --port=9222 --disable-storage-reset --only-categories=performance,accessibility,best-practices --throttling-method=devtools --throttling.rttMs=0 --throttling.throughputKbps=0 --throttling.requestLatencyMs=0 --throttling.downloadThroughputKbps=0 --throttling.uploadThroughputKbps=0 --throttling.cpuSlowdownMultiplier=1 --view
+npm run build
 ```
 
-- `--port=9222`: uses the Chrome window of step 2.
-- `--disable-storage-reset`: does not delete the token before the test (otherwise Lighthouse measures the log in page).
-- `--throttling...` all set to `0` and `cpuSlowdownMultiplier=1`: no network and processor slowdown.
-- `--only-categories`: no SEO, because the pages after log in are blocked by `robots.txt` on purpose (section 10).
+```bash
+npm run preview
+```
 
-The scores change a little from one computer to another and between measurements.
+In another terminal (with the backend running):
 
-| Page | Mobile | Desktop | Accessibility |
+```bash
+npm run docs -- --url http://localhost:4173 --email <email> --password <password>
+```
+
+For one page only: `--pagine collezione`. The backend must allow `http://localhost:4173` in `CORS_ALLOWED_ORIGINS`. Scores change a little from one computer to another and between runs.
+
+**Results (Performance, 9 December 2026)**
+
+| Pages | Mobile | Desktop |
+|---|---|---|
+| All the other 24 pages | 100 | 100 |
+| Home, Decks | 99–100 | 100 |
+| Collection | 98–99 | 93–100 |
+| Profile, Match result | 98 | 100 |
+| Edit deck | **81–84** | 100 |
+| Account data | **78–79** | **87–88** |
+
+| Other scores | Result |
+|---|---|
+| Accessibility | 100, except Language (95) and Requests (98) |
+| Best practices | 100 on every page |
+| SEO | 100 on Login and Sign up; 66 on the pages after login, on purpose (`robots.txt`, section 10) |
+
+Compared with the 7 December runs (Home 89, Collection 85 on desktop, Card detail 73, Create deck 71 on mobile) almost every page goes up to 98–100: the collection kept in memory, WebP images at the right size and pages loaded only when opened reduce the wait before the content shows up.
+
+**Why some pages stay below 90**
+
+| Page | Score | Value that costs points | Cause |
 |---|---|---|---|
-| Log in | 100 | 100 | 100 |
-| Home | 89-90 | 99-100 | 100 |
-| Collection | 89 | 85 | 100 |
-| Card detail | 73 | 95 | 100 |
-| Friends | 93 | 100 | 100 |
-| Create deck (card choice) | 71 | 99 | 100 |
-| Packs | 93 | 100 | 100 |
+| Account data (mobile and desktop) | 78–88 | **CLS** 0.23–0.47 (page moving) | while the data loads, the "Data" card shows a shorter skeleton. When the data arrives the card grows and pushes the "Devices" section down |
+| Edit deck (mobile) | 81–84 | **TBT** 0.75 s (browser blocked) | the page draws every card of the collection at once: with a 4x slower processor the browser stays busy for about 0.7 s |
 
-**What was done:** WebP images at the size shown, pages loaded when they are opened, lazy card images (except the ones visible at once), backend pages downloaded in parallel.
-
-**Why some pages stay under 90**
-
-The performance score depends mostly on the **LCP** (Largest Contentful Paint), that is how long it takes for the biggest element of the page to appear. In the 7 December reports the LCP is what takes points away. The other values are good on every page:
-- the browser blocking time (TBT) stays under 150 ms;
-- the layout shifts (CLS) are almost 0.
-
-| Page | Score | LCP | Biggest element | Why it appears late |
-|---|---|---|---|---|
-| Home (mobile) | 89-90 | 3.5 s | the greeting "Hello, …" | it is written only when the user data arrive (`/auth/me`): 3 s out of 3.5 are waiting. It is on the edge and changes by 1 point between measurements |
-| Collection (mobile) | 89 | 3.4 s | the image at the top | it appears only after the page code (downloaded when the page is opened) and the styles: about 2.7 s out of 3.4 are waiting |
-| Collection (desktop) | 85 | 2.8 s | a card of the grid | the grid appears only after **all** the collection pages (5 requests of 10 cards). Then the frame is downloaded: 750 × 1050 px for a card shown at 239 × 334 |
-| Card detail (mobile) | 73 | 8.1 s | the big card | to show **one** card the app downloads the whole collection, because there is no call for a single card: 6.2 s out of 8.1 are this wait. Then the legendary frame is downloaded (401 KB) |
-| Create deck (mobile) | 71 | 13 s | a card of the list | like Card detail (the whole collection), plus 21 backend images, about 2.1 MB |
-
-The causes come from the backend, not from the page code:
-- **The collection arrives in pages of 10 and there is no call for a single card.** The app asks for the first page to know how many there are, then for the others together (`allPages` in `src/api/backend.js`). That is still two rounds of waiting before the cards are shown.
-- **Every backend call is two requests.** The browser first sends a CORS check (`OPTIONS`) and then the real request, because the app and the backend are on different ports and the request carries the token. With the simulated slow 4G, every extra request costs time.
-- **The card images are big.** The frames are 750 × 1050 px and weigh from 237 to 401 KB, even when the card is small. The frontend cannot ask for a smaller size. Test done: compressing the frames gave only +4 points to Card detail and +1 to Create deck, so on mobile they are not the main cause. On Collection desktop, instead, Lighthouse estimates about 1.4 s less LCP with images of the right size.
-
-**Best case test (8 December 2026)**
-
-Same production build and same pages, but **without slowing down the network and the processor**, like on a fast computer with a good connection. It shows whether the limit is the page code or the way the data arrive.
-
-| Page | Mobile | Desktop | LCP mobile | LCP desktop |
-|---|---|---|---|---|
-| Log in | 100 | 100 | 0.1 s | 0.2 s |
-| Home | 100 | 100 | 0.3 s | 0.3 s |
-| Collection | 100 | 100 | 0.2 s | 0.6 s |
-| Card detail | 100 | 100 | 0.4 s | 0.4 s |
-| Friends | 100 | 100 | 0.3 s | 0.3 s |
-| Create deck (card choice) | 100 | 100 | 0.6 s | 0.3 s |
-| Packs | 100 | 100 | 0.3 s | 0.3 s |
-
-Accessibility 100 on every page. Best practices 100, except Collection, Card detail and Create deck on mobile (96): the effect text inside the small cards is about 8.6 px and Lighthouse asks for at least 12 px.
-
-**What the test says:** with a fast connection every page scores 100. So the page code is not slow: the score drops only when every backend request costs time, as with the simulated slow 4G. This confirms the causes written above.
+| Accessibility | Cause |
+|---|---|
+| Language (95) | the small text under each language has low contrast (brown `#91633e` on sand `#e5c98b`: 3.2 instead of 4.5) |
+| Requests (98) | the request cards have an `h3` heading with no `h2` before it |
 
 **Possible improvements, not done for lack of time**
 
 | Who | What | Expected effect |
 |---|---|---|
-| Backend | A call for a single card | Card detail: 1 request instead of the whole collection (the biggest gain on mobile) |
-| Backend | Bigger collection pages (today `@Max(10)`) or the collection in a single answer | Collection, Card detail and Create deck: 1 request instead of 5 |
-| Backend | Card frames also in a small size (for example 300 px wide) | Collection desktop: Lighthouse estimates about 1.4 s less LCP |
-| Team (going online) | App and backend on the same address | the CORS checks disappear: half of the requests |
-| Frontend | Collection kept in memory between pages (proposed in the `fe-game/collezione-in-memoria` branch) | Collection → Card detail → Create deck without downloading again. The Lighthouse score does not change, because it measures every page from scratch |
-| Frontend | When the backend allows it: raise `PAGE_SIZE` in `src/api/backend.js` and use the single card call in `getCard()` (`src/api/collection.js`) | one or two lines to use the backend changes |
-| Frontend | Hide the effect text on the smallest cards (it stays in Card detail and in the enlarged card) | Best practices on mobile from 96 to 100 |
+| Frontend | Account data: skeleton as tall as the real card | CLS almost 0, score close to 100 |
+| Frontend | Edit deck: draw the visible cards first and the others later | lower TBT on mobile |
+| Frontend | Language: darker text colour; Requests: heading order | Accessibility 100 |
+| Backend | A call for a single card and bigger collection pages (today `@Max(10)`) | fewer requests on the first load of Collection, Card detail and Create deck |
+| Backend | Card frames also in a small size (for example 300 px wide) | lighter images on Collection desktop |
+| Team (deployment) | App and backend on the same address | no more CORS checks (`OPTIONS`): half the requests |
+| Frontend | ~~Collection kept in memory between pages~~ **done** (1 minute, `src/api/collection.js`) | Collection → Card detail → Create deck without downloading again |
 
-The backend and going-online changes are to be decided with the team.
+The backend and deployment changes are to be decided with the team.
 
-**All the Lighthouse reports (9 December 2026)**
+**All the Lighthouse reports**
 
-The reports of all the pages are in [`docs/lighthouse.zip`](docs/lighthouse.zip): 124 HTML files (31 pages × Italian/English × desktop/mobile), made with the `genera-docs` script (section 12) on the production build with the backend running locally. The ZIP also has `RIEPILOGO.md`, with the 4 scores of every report.
+The reports of every page are in [`docs/lighthouse.zip`](docs/lighthouse.zip): 124 HTML files (31 pages × Italian/English × desktop/mobile), split into the `desktop/` and `mobile/` folders. The ZIP also has `RIEPILOGO.md`, with the scores, LCP, TBT and CLS of every report.
 
-- Almost all the scores are 100. Below 90 in Performance: Account data on mobile (75–77) and Edit deck on mobile (81).
-- SEO 66 on all the pages after login: this is on purpose, because `robots.txt` asks search engines not to index them (without an account they would only see the log in page). Log in and Sign up have SEO 100.
-- Missing: Challenge (deck choice), Confirm trade and Accept challenge: the test data had no challenge or trade to open.
+- For Account data and Edit deck on mobile, and Account data on desktop, the report in the ZIP is the one with the middle score out of 3 runs.
+- Missing: Challenge (deck choice), Trade confirmation and Accept challenge (deck choice): the test data had no challenge or trade to open.
 
-To open them: extract the ZIP and open an `.html` file with the browser.
+To open them: extract the ZIP and open an `.html` file in the browser.
 
 ## 12. Screenshots
 
@@ -370,7 +341,7 @@ Taken on 8 December 2026 on the production build, with the backend running local
 The script `scripts/genera-docs.mjs` (the same script as the website, adapted to the game-app) opens all the pages and saves:
 
 - **desktop** (1440 × 900) and **mobile** (375 × 812) screenshots, in Italian and English, in `docs/screenshots/desktop/` and `docs/screenshots/mobile/` (`<page>-<language>.png`);
-- **Lighthouse** reports, desktop and mobile, in `docs/lighthouse/` (`<page>-<language>-<device>.html`).
+- **Lighthouse** reports in `docs/lighthouse/desktop/` and `docs/lighthouse/mobile/` (`<page>-<language>-<device>.html`), with Lighthouse's own settings, nothing changed: mobile = Moto G Power 412 × 823, slow 4G and a 4x slower processor; desktop = official desktop configuration (1350 × 940).
 
 For the pages after login it logs in with a test account, then uses the same session for both screenshots and Lighthouse. The pages with an id (card, deck, match, trade) take the first item from the list page: if there is none (for example no trade), the page is skipped.
 
@@ -380,6 +351,16 @@ npx playwright install chromium
 npm run dev
 npm run docs -- --email name@example.com --password your-password
 ```
+
+For the Lighthouse scores in the README use the **production build**, with nothing else running on the PC (same method as the website):
+
+```bash
+npm run build
+npm run preview
+npm run docs -- --url http://localhost:4173 --email name@example.com --password your-password
+```
+
+`npm run preview` opens the app on `http://localhost:4173`: this address must be among the ones allowed by the backend (`CORS_ALLOWED_ORIGINS` in the backend `.env`).
 
 Options: `--pagine home,collezione` (only some pages), `--solo-screenshot` (skips Lighthouse), `--url` (another address, for example `npm run preview` on 4173), `--browser msedge` or `--browser chrome` (uses Edge or Chrome already installed on the PC, if the Chromium download fails). The generated folders weigh about 200 MB and are in `.gitignore`: the Lighthouse reports are delivered compressed in `docs/lighthouse.zip`.
 
