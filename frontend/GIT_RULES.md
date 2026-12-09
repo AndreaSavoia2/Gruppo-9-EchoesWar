@@ -1,7 +1,5 @@
 # Regole GitHub – Frontend EchoesWars
 
-Nov 24, 2026 · @Alessia — aggiornato Nov 28, 2026
-
 ## 1. Dove lavora ognuno
 
 Tutto il codice frontend sta nella cartella `frontend/`, accanto alla cartella `backend/` del team backend. Ognuno lavora **solo nella propria cartella**.
