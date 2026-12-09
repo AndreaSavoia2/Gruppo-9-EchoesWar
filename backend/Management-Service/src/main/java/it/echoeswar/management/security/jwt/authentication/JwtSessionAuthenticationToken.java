@@ -3,6 +3,7 @@ package it.echoeswar.management.security.jwt.authentication;
 import it.echoeswar.management.security.userdetails.CustomUserDetails;
 import org.springframework.security.authentication.AbstractAuthenticationToken;
 
+import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -14,10 +15,12 @@ public final class JwtSessionAuthenticationToken
 
     private final CustomUserDetails principal;
     private final UUID sessionId;
+    private final Instant expiresAt;
 
     public JwtSessionAuthenticationToken(
             CustomUserDetails principal,
-            UUID sessionId
+            UUID sessionId,
+            Instant expiresAt
     ) {
         super(Objects.requireNonNull(
                 principal,
@@ -29,6 +32,7 @@ public final class JwtSessionAuthenticationToken
                 sessionId,
                 "sessionId must not be null"
         );
+        this.expiresAt = expiresAt;
 
         super.setAuthenticated(true);
     }
@@ -45,6 +49,10 @@ public final class JwtSessionAuthenticationToken
 
     public UUID getSessionId() {
         return sessionId;
+    }
+
+    public Instant getExpiresAt() {
+        return expiresAt;
     }
 
     @Override

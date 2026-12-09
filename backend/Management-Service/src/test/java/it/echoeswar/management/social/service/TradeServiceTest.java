@@ -14,6 +14,9 @@ import it.echoeswar.management.deck.enumerated.DeckStatus;
 import it.echoeswar.management.deck.enumerated.DeckType;
 import it.echoeswar.management.deck.repository.DeckCardRepository;
 import it.echoeswar.management.game.repository.MatchRepository;
+import it.echoeswar.management.mission.service.MissionService;
+import it.echoeswar.management.notification.RequestNotification;
+import it.echoeswar.management.notification.RequestNotificationEvent;
 import it.echoeswar.management.social.config.TradingProperties;
 import it.echoeswar.management.social.entity.Friendship;
 import it.echoeswar.management.social.entity.Trade;
@@ -35,6 +38,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.access.AccessDeniedException;
 
 import java.time.Clock;
@@ -58,6 +62,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.lenient;
 
@@ -93,6 +98,10 @@ class TradeServiceTest {
     private DeckCardRepository deckCardRepository;
     @Mock
     private MatchRepository matchRepository;
+    @Mock
+    private MissionService missionService;
+    @Mock
+    private ApplicationEventPublisher eventPublisher;
     @Captor
     private ArgumentCaptor<Trade> tradeCaptor;
 
@@ -120,7 +129,9 @@ class TradeServiceTest {
                 deckCardRepository,
                 matchRepository,
                 properties,
-                Clock.fixed(NOW, ZoneOffset.UTC)
+                Clock.fixed(NOW, ZoneOffset.UTC),
+                missionService,
+                eventPublisher
         );
         sender = user(SENDER_ID, "sender");
         recipient = user(RECIPIENT_ID, "recipient");
@@ -161,6 +172,10 @@ class TradeServiceTest {
         assertEquals(friendship, tradeCaptor.getValue().getFriendship());
         assertEquals(sender, tradeCaptor.getValue().getSenderUser());
         assertEquals(recipient, tradeCaptor.getValue().getRecipientUser());
+        verify(eventPublisher).publishEvent(new RequestNotificationEvent(
+                RECIPIENT_ID,
+                new RequestNotification(RequestNotification.Type.TRADE_REQUEST, TRADE_ID, SENDER_ID)
+        ));
     }
 
     @Test
@@ -175,6 +190,7 @@ class TradeServiceTest {
 
         assertTrue(exception.getMessage().contains("yourself"));
         verify(userRepository, never()).findByIdForUpdate(any());
+        verifyNoInteractions(eventPublisher);
     }
 
     @Test

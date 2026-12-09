@@ -1,13 +1,19 @@
 package it.echoeswar.management.game.service;
 
+import it.echoeswar.management.catalog.entity.Card;
+import it.echoeswar.management.catalog.entity.Faction;
+import it.echoeswar.management.catalog.entity.School;
 import it.echoeswar.management.common.exception.ResourceConflictException;
 import it.echoeswar.management.common.exception.ResourceNotFoundException;
 import it.echoeswar.management.deck.entity.Deck;
+import it.echoeswar.management.deck.entity.DeckCard;
 import it.echoeswar.management.deck.enumerated.DeckStatus;
 import it.echoeswar.management.deck.repository.DeckCardRepository;
 import it.echoeswar.management.deck.repository.DeckRepository;
 import it.echoeswar.management.game.config.MatchmakingProperties;
 import it.echoeswar.management.game.entity.Challenge;
+import it.echoeswar.management.game.entity.GameRuleVersion;
+import it.echoeswar.management.game.entity.PlayerRating;
 import it.echoeswar.management.game.enumerated.ChallengeStatus;
 import it.echoeswar.management.game.payload.request.CreateChallengeRequest;
 import it.echoeswar.management.game.payload.response.ChallengeResponse;
@@ -17,6 +23,10 @@ import it.echoeswar.management.game.repository.MatchmakingChallengeRepository;
 import it.echoeswar.management.game.repository.PlayerRatingRepository;
 import it.echoeswar.management.game.simulator.MatchExecutionService;
 import it.echoeswar.management.game.snapshot.MatchInputSnapshotFactory;
+import it.echoeswar.management.notification.RequestNotification;
+import it.echoeswar.management.notification.RequestNotificationEvent;
+import it.echoeswar.management.social.entity.Friendship;
+import it.echoeswar.management.social.enumerated.FriendshipStatus;
 import it.echoeswar.management.social.repository.FriendshipRepository;
 import it.echoeswar.management.user.entity.User;
 import it.echoeswar.management.user.enumerated.AccountStatus;
@@ -26,6 +36,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.access.AccessDeniedException;
 
 import java.time.LocalDateTime;
@@ -58,6 +69,7 @@ class ChallengeServiceTest {
     @Mock private UserRepository userRepository;
     @Mock private MatchInputSnapshotFactory snapshotFactory;
     @Mock private MatchExecutionService matchExecutionService;
+    @Mock private ApplicationEventPublisher eventPublisher;
 
     private ChallengeService challengeService;
     private MatchmakingProperties matchmakingProperties;
@@ -76,8 +88,47 @@ class ChallengeServiceTest {
                 userRepository,
                 matchmakingProperties,
                 snapshotFactory,
-                matchExecutionService
+                matchExecutionService,
+                eventPublisher
         );
+    }
+
+    @Test
+    void sendChallengePublishesTheSavedInvitationForTheChallengedUser() {
+        Challenge invitation = pendingChallenge();
+        User challenger = invitation.getChallengerUser();
+        User challenged = invitation.getChallengedUser();
+        Deck deck = invitation.getChallengerDeck();
+        Card card = Card.builder().faction(Faction.builder().build()).school(School.builder().build()).build();
+        DeckCard deckCard = DeckCard.builder().card(card).quantity(1).build();
+        when(userRepository.findByIdForUpdate(CHALLENGER_ID)).thenReturn(Optional.of(challenger));
+        when(userRepository.findById(CHALLENGED_ID)).thenReturn(Optional.of(challenged));
+        when(friendshipRepository.findByFirstUserIdAndSecondUserIdAndStatusForUpdate(
+                CHALLENGER_ID, CHALLENGED_ID, FriendshipStatus.ACCEPTED
+        )).thenReturn(Optional.of(Friendship.builder().status(FriendshipStatus.ACCEPTED).build()));
+        when(deckRepository.findById(deck.getId())).thenReturn(Optional.of(deck));
+        when(deckRepository.findPlayableByIdAndUserIdForUpdate(deck.getId(), CHALLENGER_ID, DeckStatus.READY))
+                .thenReturn(Optional.of(deck));
+        when(deckCardRepository.findAllByDeckIdWithCardDetails(deck.getId())).thenReturn(List.of(deckCard));
+        when(gameRuleVersionRepository.findFirstByActiveTrueOrderByIdDesc())
+                .thenReturn(Optional.of(GameRuleVersion.builder().id(1L).build()));
+        when(playerRatingRepository.findById(CHALLENGER_ID))
+                .thenReturn(Optional.of(PlayerRating.builder().user(challenger).build()));
+        when(challengeRepository.saveAndFlush(any(Challenge.class))).thenAnswer(invocation -> {
+            Challenge saved = invocation.getArgument(0);
+            saved.setId(invitation.getId());
+            return saved;
+        });
+
+        ChallengeResponse response = challengeService.sendChallenge(
+                CHALLENGER_ID, new CreateChallengeRequest(CHALLENGED_ID, deck.getId())
+        );
+
+        assertEquals(ChallengeStatus.PENDING, response.status());
+        verify(eventPublisher).publishEvent(new RequestNotificationEvent(
+                CHALLENGED_ID,
+                new RequestNotification(RequestNotification.Type.CHALLENGE_REQUEST, invitation.getId(), CHALLENGER_ID)
+        ));
     }
 
     @Test
@@ -88,7 +139,7 @@ class ChallengeServiceTest {
         );
 
         assertEquals("Friend and deck are required.", exception.getMessage());
-        verifyNoInteractions(userRepository);
+        verifyNoInteractions(userRepository, eventPublisher);
     }
 
     @Test

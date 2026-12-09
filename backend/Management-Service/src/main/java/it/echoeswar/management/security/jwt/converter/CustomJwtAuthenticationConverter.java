@@ -75,7 +75,8 @@ public class CustomJwtAuthenticationConverter
 
         return new JwtSessionAuthenticationToken(
                 userDetails,
-                sessionId
+                sessionId,
+                jwt.getExpiresAt()
         );
     }
 

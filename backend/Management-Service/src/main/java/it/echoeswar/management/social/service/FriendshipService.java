@@ -2,6 +2,8 @@ package it.echoeswar.management.social.service;
 
 import it.echoeswar.management.common.exception.ResourceConflictException;
 import it.echoeswar.management.common.exception.ResourceNotFoundException;
+import it.echoeswar.management.notification.RequestNotification;
+import it.echoeswar.management.notification.RequestNotificationEvent;
 import it.echoeswar.management.security.userdetails.CustomUserDetails;
 import it.echoeswar.management.social.entity.Friendship;
 import it.echoeswar.management.social.enumerated.FriendshipStatus;
@@ -15,6 +17,7 @@ import it.echoeswar.management.user.payload.response.UserSearchResponse;
 import it.echoeswar.management.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.hibernate.exception.ConstraintViolationException;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
@@ -40,6 +43,7 @@ public class FriendshipService {
     private final FriendshipRepository friendshipRepository;
     private final TradeRepository tradeRepository;
     private final UserRepository userRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
     /**
      * Creates a friendship request with {@link FriendshipStatus#PENDING} status.
@@ -120,29 +124,27 @@ public class FriendshipService {
                 .status(FriendshipStatus.PENDING)
                 .build();
 
+        Friendship savedFriendship;
         try {
             /*
              * Flushing assigns the identifier and requestedAt timestamp before the response is
              * created. The database's partial unique index on active relationships remains an
              * additional safeguard against concurrent or external writes.
              */
-            Friendship savedFriendship = friendshipRepository.saveAndFlush(friendship);
-
-            return new FriendshipRequestResponse(
-                    savedFriendship.getId(),
-                    requesterUserId,
-                    requester.getUsername(),
-                    recipientUserId,
-                    recipient.getUsername(),
-                    savedFriendship.getStatus(),
-                    savedFriendship.getRequestedAt()
-            );
+            savedFriendship = friendshipRepository.saveAndFlush(friendship);
         } catch (DataIntegrityViolationException exception) {
             if (isActiveFriendshipPairConstraintViolation(exception)) {
                 throw new ResourceConflictException("A pending request or accepted friendship already exists between these users.");
             }
             throw exception;
         }
+
+        FriendshipRequestResponse response = FriendshipRequestResponse.from(savedFriendship, recipient);
+        eventPublisher.publishEvent(new RequestNotificationEvent(
+                response.recipientUserId(),
+                new RequestNotification(RequestNotification.Type.FRIENDSHIP_REQUEST, response.id(), response.requesterUserId())
+        ));
+        return response;
     }
 
     private boolean isActiveFriendshipPairConstraintViolation(DataIntegrityViolationException exception) {

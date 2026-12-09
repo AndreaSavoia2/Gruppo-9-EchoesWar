@@ -14,6 +14,8 @@ import it.echoeswar.management.deck.enumerated.DeckType;
 import it.echoeswar.management.deck.repository.DeckCardRepository;
 import it.echoeswar.management.game.repository.MatchRepository;
 import it.echoeswar.management.mission.service.MissionService;
+import it.echoeswar.management.notification.RequestNotification;
+import it.echoeswar.management.notification.RequestNotificationEvent;
 import it.echoeswar.management.social.config.TradingProperties;
 import it.echoeswar.management.social.entity.Friendship;
 import it.echoeswar.management.social.entity.Trade;
@@ -29,8 +31,9 @@ import it.echoeswar.management.social.repository.TradeRepository;
 import it.echoeswar.management.user.entity.User;
 import it.echoeswar.management.user.enumerated.AccountStatus;
 import it.echoeswar.management.user.repository.UserRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.hibernate.exception.ConstraintViolationException;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -77,6 +80,7 @@ public class TradeService {
     private final TradingProperties tradingProperties;
     private final Clock clock;
     private final MissionService missionService;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Autowired
     public TradeService(
@@ -89,7 +93,8 @@ public class TradeService {
             MatchRepository matchRepository,
             TradingProperties tradingProperties,
             Clock clock,
-            MissionService missionService
+            MissionService missionService,
+            ApplicationEventPublisher eventPublisher
     ) {
         this.tradeRepository = tradeRepository;
         this.friendshipRepository = friendshipRepository;
@@ -101,6 +106,7 @@ public class TradeService {
         this.tradingProperties = tradingProperties;
         this.clock = clock;
         this.missionService = missionService;
+        this.eventPublisher = eventPublisher;
     }
 
     /** Backward-compatible constructor used by existing non-Spring callers. */
@@ -125,7 +131,8 @@ public class TradeService {
                 matchRepository,
                 tradingProperties,
                 clock,
-                null
+                null,
+                event -> { }
         );
     }
 
@@ -204,9 +211,9 @@ public class TradeService {
                 .expiresAt(now.plus(tradingProperties.getProposalExpiration()))
                 .build();
 
+        Trade savedTrade;
         try {
-            Trade savedTrade = tradeRepository.saveAndFlush(trade);
-            return TradeResponse.from(savedTrade);
+            savedTrade = tradeRepository.saveAndFlush(trade);
         } catch (DataIntegrityViolationException exception) {
             // The database partial index also protects against two requests created at the same instant.
             // An error unrelated to that index is propagated without obscuring its cause.
@@ -215,6 +222,13 @@ public class TradeService {
             }
             throw exception;
         }
+
+        TradeResponse response = TradeResponse.from(savedTrade);
+        eventPublisher.publishEvent(new RequestNotificationEvent(
+                response.recipientUserId(),
+                new RequestNotification(RequestNotification.Type.TRADE_REQUEST, response.id(), response.senderUserId())
+        ));
+        return response;
     }
 
     /** Returns the requested proposal only to one of its two participants. */
