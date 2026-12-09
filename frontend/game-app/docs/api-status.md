@@ -13,6 +13,7 @@ Everything below was tested against the real backend running locally (2 users, m
 | Page | Endpoint |
 | --- | --- |
 | Top bar (name, credits) | `GET /auth/me`, `GET /private/credits/balance` |
+| New requests in real time (menu dot, Requests, Friends, Trades, Home) | WebSocket `/private/notifications/ws` (protocols `echoeswars.notifications.v1` + `bearer.<token>`) |
 | Login, registration | `POST /auth/login`, `POST /auth/register` |
 | Email check (account activation) | `GET /auth/verify-email`, `POST /auth/resend-verification` |
 | Forgot password | `POST /auth/password-reset/request`, `POST /auth/password-reset/confirm` |
