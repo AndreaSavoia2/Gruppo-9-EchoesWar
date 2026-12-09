@@ -1,32 +1,50 @@
-# Gruppo-9-EchoesWars
-Laboratorio Integrato – Digital Strategist, Web e Software Developer.
+# Echoes' War
 
-## Avvio completo con Docker
+**English** · [Italiano](README.it.md)
 
-Dalla cartella principale del repository, con Docker Desktop e Docker Compose 2.20 o successivo disponibili:
+**Group 9 · "Laboratorio Integrato" final project**
+**Roles:** Digital Strategist, Web and Mobile Developer, Software Developer
+
+## Abstract
+
+Echoes' War is a digital collectible card game, built end-to-end from product strategy to code. The Digital Strategy work defined market research, positioning, lore, brand identity, the 48 cards, the economic model, and the communication and launch strategy. On this basis, the development team built a Spring Boot backend (account management, collections, decks, credits, packs, social interactions, missions) with a deterministic Java game engine that simulates matches between two players, and three frontend interfaces: a public static website, a React game platform for registered users, and a backoffice for managing the card catalog.
+
+This document is the entry point to the repository: it explains how to run the whole project and points to the detailed documentation of each area, which remains the authoritative source for its own scope.
+
+## Contents
+
+| Area | Covers | Documentation |
+|---|---|---|
+| Digital Strategist | Market research, lore, cards, brand, communication, economic model, launch | [`strategy/README.md`](strategy/README.md) |
+| Backend | Management-Service (Spring Boot) and Game Engine, REST API, database, security | [`backend/README.md`](backend/README.md) |
+| Frontend | Static website, game-app, backoffice, shared resources | [`frontend/README.md`](frontend/README.md) |
+
+## Full startup with Docker
+
+From the repository's root folder, with Docker Desktop and Docker Compose 2.20 or later available:
 
 ```powershell
 .\setup-docker.ps1
 docker compose up --build
 ```
 
-Su Ubuntu Server, con Docker Engine e il plugin Docker Compose installati, dalla stessa cartella:
+On Ubuntu Server, with Docker Engine and the Docker Compose plugin installed, from the same folder:
 
 ```bash
 bash ./setup-docker.sh
 docker compose up --build
 ```
 
-Lo script prepara `backend/.env` e `backend/garage/garage.toml` e conserva le credenziali già presenti. Il Compose principale include lo stack del backend e avvia anche le tre interfacce:
+The script prepares `backend/.env` and `backend/garage/garage.toml` and keeps any credentials already present. The main Compose file includes the backend stack and also starts the three interfaces:
 
-| Servizio | Indirizzo |
+| Service | Address |
 | --- | --- |
-| Sito | http://localhost:3000 |
-| Gioco | http://localhost:5173 |
+| Website | http://localhost:3000 |
+| Game | http://localhost:5173 |
 | Backoffice | http://localhost:5500 |
 | API | http://localhost:8080 |
 | Mailpit | http://localhost:8025 |
 
-Per fermare i container: `docker compose down`. I dati nei volumi restano disponibili al successivo avvio. Il progetto Compose usa il nome `backend`, come l'avvio precedente dalla cartella `backend`, così riutilizza i volumi esistenti. Le porte 3000, 5173, 5500 e 8080 devono essere libere.
+To stop the containers: `docker compose down`. Data in the volumes stays available on the next startup. The Compose project uses the name `backend`, same as the previous startup from the `backend` folder, so it reuses the existing volumes. Ports 3000, 5173, 5500 and 8080 must be free.
 
-L'avvio locale già documentato nelle cartelle `backend` e `frontend` resta disponibile. In particolare, da `backend` funzionano ancora `.\setup-docker.ps1` e `docker compose up --build` per avviare solo il backend.
+The local startup already documented in the `backend` and `frontend` folders is still available. In particular, from `backend`, `.\setup-docker.ps1` and `docker compose up --build` still work to start only the backend.
