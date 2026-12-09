@@ -4,6 +4,15 @@ import { CARD_ZONES, normalizeCard } from '../../data/cards'
 import { translate, translateValue } from '../../i18n/translate'
 import './GameCard.scss'
 
+// Text sizes in card points, as on the website card (frontend/website/src/_js/fit-text.js).
+// Starting sizes, then the minimum: below it the text would be too small to read.
+const NAME_START = 40
+const NAME_MIN = 27
+const BAND_START = 26
+const EFFECT_START = 25
+const DESCRIPTION_START = 29
+const TEXT_MIN = 22
+
 /**
  * A game card, built in LAYERS (all the images come from the backend):
  *
@@ -114,8 +123,9 @@ export default function GameCard({ card: rawCard, className = 'game-card--full-w
         <StatValue style={zone(56, 50, 136, 130)}>{card.cost}</StatValue>
 
         <div
+          data-name
           className="game-card__row"
-          style={{ ...zone(z.name[0] + 10, z.name[1], z.name[2] - 10, z.name[3]), fontSize: u(40) }}
+          style={{ ...zone(z.name[0] + 10, z.name[1], z.name[2] - 10, z.name[3]), fontSize: u(NAME_START) }}
         >
           {card.name}
         </div>
@@ -125,7 +135,7 @@ export default function GameCard({ card: rawCard, className = 'game-card--full-w
 
         {/* Parchment: effect (if any) or description in italics */}
         <div
-          data-fit={card.effect ? 25 : 29}
+          data-fit={card.effect ? EFFECT_START : DESCRIPTION_START}
           className="game-card__row-2"
           style={zone(z.text[0] + 26, z.text[1] + 16, z.text[2] - 26, z.text[3] - 64)}
         >
@@ -133,10 +143,10 @@ export default function GameCard({ card: rawCard, className = 'game-card--full-w
             {card.effect ? (
               <>
                 <b className="game-card__b">{t('gameCard.effect', { name: card.effect.name })}</b>
-                {card.effect.text && <p>{card.effect.text}</p>}
+                {card.effect.text && <p className="game-card__clamp">{card.effect.text}</p>}
               </>
             ) : (
-              <i className="game-card__i">{card.description}</i>
+              <i className="game-card__i game-card__clamp">{card.description}</i>
             )}
           </div>
         </div>
@@ -220,7 +230,7 @@ function Band({ style, children }) {
     <div
       data-band
       className="game-card__band"
-      style={{ ...style, fontSize: u(26) }}
+      style={{ ...style, fontSize: u(BAND_START) }}
     >
       {children}
     </div>
@@ -228,23 +238,38 @@ function Band({ style, children }) {
 }
 
 /**
- * Shrinks the text one point at a time until it no longer overflows its space
+ * Gives each text the largest size that fits, never below its minimum (same rules as the website card).
+ * The effect or description that still doesn't fit is cut with "…" after the last line that fits.
  *
  * @param {HTMLElement} card - the card element that contains the texts
  * @returns {void}
  */
 function shrinkTexts(card) {
   if (!card.clientWidth) return // card hidden: we will try again when it is visible
-  card.querySelectorAll('[data-fit]').forEach((el) => {
-    let size = Number(el.dataset.fit)
-    do {
-      el.style.fontSize = u(size--)
-    } while (el.firstChild.offsetHeight > el.clientHeight && size > 14)
+  // One-line texts: name and the "School · Echo" bands
+  const oneLine = [
+    ...[...card.querySelectorAll('[data-name]')].map((el) => [el, NAME_START, NAME_MIN]),
+    ...[...card.querySelectorAll('[data-band]')].map((el) => [el, BAND_START, TEXT_MIN]),
+  ]
+  oneLine.forEach(([el, start, min]) => {
+    let size = start
+    el.style.fontSize = u(size)
+    while (el.scrollWidth > el.clientWidth + 1 && size > min) el.style.fontSize = u(--size)
   })
-  card.querySelectorAll('[data-band]').forEach((el) => {
-    let size = 26
-    do {
-      el.style.fontSize = u(size--)
-    } while (el.scrollWidth > el.clientWidth && size > 14)
+  // Parchment: effect or description
+  card.querySelectorAll('[data-fit]').forEach((el) => {
+    const inner = el.firstChild
+    const text = inner.lastElementChild
+    el.classList.remove('game-card__row-2--clamped') // measure the full text, not a cut one
+    let size = Number(el.dataset.fit)
+    el.style.fontSize = u(size)
+    while (inner.offsetHeight > el.clientHeight + 1 && size > TEXT_MIN) el.style.fontSize = u(--size)
+    if (inner.offsetHeight > el.clientHeight + 1 && text) {
+      // Still too long at the minimum size: show only the lines that fit
+      const used = text.getBoundingClientRect().top - inner.getBoundingClientRect().top
+      const lineHeight = parseFloat(getComputedStyle(text).lineHeight)
+      text.style.setProperty('--lines', Math.max(1, Math.floor((el.clientHeight - used) / lineHeight)))
+      el.classList.add('game-card__row-2--clamped')
+    }
   })
 }
