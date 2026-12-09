@@ -10,6 +10,13 @@ Dalla cartella principale del repository, con Docker Desktop e Docker Compose 2.
 docker compose up --build
 ```
 
+Su Ubuntu Server, con Docker Engine e il plugin Docker Compose installati, dalla stessa cartella:
+
+```bash
+bash ./setup-docker.sh
+docker compose up --build
+```
+
 Lo script prepara `backend/.env` e `backend/garage/garage.toml` e conserva le credenziali già presenti. Il Compose principale include lo stack del backend e avvia anche le tre interfacce:
 
 | Servizio | Indirizzo |
