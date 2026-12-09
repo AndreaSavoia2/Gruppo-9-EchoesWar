@@ -11,6 +11,7 @@ import { useRequestAction } from '../hooks/useRequestAction'
 import { getRequests } from '../api/requests'
 import { useLanguage } from '../i18n/LanguageContext'
 import { useAutoRefresh } from '../hooks/useAutoRefresh'
+import { useNewRequests } from '../hooks/useNewRequests'
 import './Requests.scss'
 
 /**
@@ -43,7 +44,9 @@ export default function Requests() {
     load()
   }, [])
 
-  // Then again every 20 seconds while the page is open (new requests)
+  // A new friend request or challenge: the list updates straight away (WebSocket)
+  useNewRequests(load, ['FRIENDSHIP_REQUEST', 'CHALLENGE_REQUEST'])
+  // And again every 20 seconds while the page is open (e.g. a challenge cancelled by the friend)
   useAutoRefresh(load, 20)
 
   const { message, accept, decline } = useRequestAction(load)
@@ -90,7 +93,7 @@ export default function Requests() {
         {visibleItems.length > 0 && (
           <ul className="requests__list">
             {visibleItems.map((request) => (
-              <li key={request.id}>
+              <li key={`${request.kind}-${request.id}`}>
                 <RequestCard request={request} onAccept={() => accept(request)} onDecline={() => decline(request)} />
               </li>
             ))}

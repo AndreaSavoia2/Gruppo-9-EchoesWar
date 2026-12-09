@@ -3,8 +3,9 @@ import { useEffect, useRef } from 'react'
 /**
  * ⏱ "Almost real time": calls load() again every few seconds.
  *
- * The backend cannot tell the app "there is something new" (no WebSocket),
- * so the app asks again by itself (polling). To keep it light:
+ * The backend tells the app only about NEW requests (WebSocket, see useNewRequests).
+ * For everything else (credits, matches, a request accepted or cancelled)
+ * the app asks again by itself (polling). To keep it light:
  *   - it asks only while the browser tab is VISIBLE (no requests in the background);
  *   - when the user comes back to the tab, it asks straight away.
  *

@@ -1,8 +1,9 @@
-import { createContext, useContext, useEffect, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { getUser } from '../api/user'
 import { getRequests } from '../api/requests'
 import { countIncomingTrades } from '../api/trades'
 import { useAutoRefresh } from '../hooks/useAutoRefresh'
+import { listenToNotifications } from '../api/notifications'
 
 // The "context" is a shared box: the user data is downloaded ONCE
 // and any component can read it with useUser(), without passing it by hand
@@ -14,8 +15,10 @@ import { useAutoRefresh } from '../hooks/useAutoRefresh'
 //   welcomeSeen / markWelcomeSeen → remember that the user has just finished (or skipped)
 //                                   the welcome, so they do not go back to it
 //   notifications        → { requests, trades }: how many are waiting (purple dot in the menu),
-//                          checked again every 30 seconds
+//                          checked again as soon as the backend sends a notification
+//                          (WebSocket), and anyway every 30 seconds
 //   reloadNotifications  → checks them again now (e.g. after accepting a request)
+//   subscribe            → for the pages that want to know about a new request (see useNewRequests)
 const UserContext = createContext(null)
 
 /**
@@ -60,7 +63,32 @@ export function UserProvider({ children }) {
     reloadNotifications()
   }, [])
 
-  // Then every 30 seconds (only while the tab is visible): credits and notifications
+  // The pages listening to new requests (useNewRequests).
+  // useRef: the list is not "state", changing it must not draw the page again
+  const listeners = useRef(new Set())
+  // useCallback: always the same function, so the pages do not subscribe again at every render
+  const subscribe = useCallback((listener) => {
+    listeners.current.add(listener)
+    return () => listeners.current.delete(listener)
+  }, [])
+
+  // Real time: the backend sends a message as soon as a new request arrives.
+  // The return value closes the socket when the user logs out (UserProvider disappears).
+  useEffect(
+    () =>
+      listenToNotifications({
+        onNotification: (notification) => {
+          reloadNotifications()
+          listeners.current.forEach((listener) => listener(notification))
+        },
+        // After a break (network, token renewed) something may have arrived in the meantime
+        onReconnect: reloadNotifications,
+      }),
+    [],
+  )
+
+  // Then every 30 seconds (only while the tab is visible): credits, and notifications as a
+  // safety net (the socket only says "new request", not "accepted" or "cancelled")
   useAutoRefresh(() => {
     reload()
     reloadNotifications()
@@ -75,6 +103,7 @@ export function UserProvider({ children }) {
     markWelcomeSeen: () => setWelcomeSeen(true),
     notifications,
     reloadNotifications,
+    subscribe,
   }
   return <UserContext.Provider value={value}>{children}</UserContext.Provider>
 }
