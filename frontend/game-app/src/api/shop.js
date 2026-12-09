@@ -6,8 +6,8 @@ import { localized } from '../utils/language'
 /**
  * The shop products, the packs to open and the progress towards the legendary.
  * CONNECTED:
- *   GET /private/packs                     → [{ id, code, nameIt, descriptionIt, priceCredits?, ... }]
- *                                            (priceCredits not sent yet: the price is then not shown)
+ *   GET /private/packs                     → [{ id, code, nameIt, descriptionIt, price, ... }]
+ *                                            (price in credits; if it is missing the price is not shown)
  *   GET /private/packs/purchases/unopened  → packs bought and not opened yet
  * @returns {Promise<object>}
  */
@@ -21,7 +21,7 @@ export async function getShop() {
       description: localized(p.descriptionIt, p.descriptionEn),
       detail: null,
       // The price comes only from the backend (it can change): null = not sent, the Shop hides it
-      price: p.priceCredits ?? null,
+      price: typeof p.price === 'number' ? p.price : null,
     })),
     // Fixed text from the game rules (the backend does not send it)
     creditRules: translate('api.creditRules'),
