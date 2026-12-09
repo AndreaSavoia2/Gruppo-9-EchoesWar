@@ -13,8 +13,8 @@ import lombok.Builder;
  * @param code unique effect code
  * @param nameIt effect name in Italian
  * @param nameEn effect name in English
- * @param descriptionIt effect description in Italian, if available
- * @param descriptionEn effect description in English, if available
+ * @param descriptionIt effect description in Italian, up to 200 characters including spaces, when available
+ * @param descriptionEn effect description in English, up to 200 characters including spaces, when available
  */
 @Builder
 @Schema(name = "EffectResponse", description = "Public backoffice representation of an effect.")
@@ -35,12 +35,12 @@ public record EffectResponse(
                 accessMode = Schema.AccessMode.READ_ONLY, requiredMode = Schema.RequiredMode.REQUIRED)
         String nameEn,
 
-        @Schema(description = "Effect description in Italian, when available.", nullable = true,
-                accessMode = Schema.AccessMode.READ_ONLY)
+        @Schema(description = "Effect description in Italian, when available. Up to 200 characters including spaces.",
+                maxLength = 200, nullable = true, accessMode = Schema.AccessMode.READ_ONLY)
         String descriptionIt,
 
-        @Schema(description = "Effect description in English, when available.", nullable = true,
-                accessMode = Schema.AccessMode.READ_ONLY)
+        @Schema(description = "Effect description in English, when available. Up to 200 characters including spaces.",
+                maxLength = 200, nullable = true, accessMode = Schema.AccessMode.READ_ONLY)
         String descriptionEn
 ) {
     /**

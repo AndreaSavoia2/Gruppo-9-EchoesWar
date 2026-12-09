@@ -267,6 +267,8 @@ CREATE TABLE effects (
     created_at TIMESTAMP(6) WITHOUT TIME ZONE NOT NULL DEFAULT LOCALTIMESTAMP(6),
     updated_at TIMESTAMP(6) WITHOUT TIME ZONE NOT NULL DEFAULT LOCALTIMESTAMP(6),
 
+    CONSTRAINT effects_description_it_length CHECK (char_length(description_it) <= 200),
+    CONSTRAINT effects_description_en_length CHECK (char_length(description_en) <= 200),
     CONSTRAINT uq_effects_code UNIQUE (code),
     CONSTRAINT uq_effects_name_it UNIQUE (name_it),
     CONSTRAINT uq_effects_name_en UNIQUE (name_en)
@@ -292,6 +294,8 @@ CREATE TABLE cards (
     created_at TIMESTAMP(6) WITHOUT TIME ZONE NOT NULL DEFAULT LOCALTIMESTAMP(6),
     updated_at TIMESTAMP(6) WITHOUT TIME ZONE NOT NULL DEFAULT LOCALTIMESTAMP(6),
 
+    CONSTRAINT cards_description_it_length CHECK (char_length(description_it) <= 200),
+    CONSTRAINT cards_description_en_length CHECK (char_length(description_en) <= 200),
     CONSTRAINT uq_cards_code UNIQUE (code),
     CONSTRAINT fk_cards_faction
         FOREIGN KEY (faction_id) REFERENCES factions (id)
@@ -1099,15 +1103,15 @@ FROM (VALUES
     ('ASSAULT', $it$Dal secondo round in campo, all’inizio di ogni round ottiene +1 ATK, cumulabile fino a +3 ATK. Il bonus persiste finché la carta resta in campo.$it$, $en$From its second round on the field, at the start of each round it gains +1 ATK, stacking up to +3 ATK. The bonus lasts as long as the card remains on the field.$en$),
     ('FURY', $it$Dopo uno scontro in cui riceve danni alla DEF e sopravvive, ottiene +1 ATK, fino a un massimo di +2. Il bonus è utilizzabile dal round successivo.$it$, $en$After a clash in which it takes damage to its DEF and survives, it gains +1 ATK, up to a maximum of +2. The bonus can be used from the next round.$en$),
     ('PIERCING', $it$I suoi attacchi ignorano le riduzioni dirette ai danni, come Resistenza, ma non ignorano DEF o Protezione.$it$, $en$Its attacks ignore direct damage reductions such as Resistance, but do not ignore DEF or Protection.$en$),
-    ('BERSERKER', $it$Dal secondo round in campo, all’inizio del round perde 1 DEF residua per ottenere +2 ATK, fino a un massimo di +4 ATK. Non riduce la DEF sotto 1; se non può pagare la DEF, non ottiene il bonus.$it$, $en$From its second round on the field, at the start of the round it loses 1 current DEF to gain +2 ATK, up to a maximum of +4 ATK. It never reduces DEF below 1; if it cannot pay the DEF, it gains no bonus.$en$),
+    ('BERSERKER', $it$Dal secondo round in campo, all’inizio del round perde 1 DEF residua per ottenere +2 ATK, fino a un massimo di +4 ATK. Non riduce la DEF sotto 1; se non può pagare la DEF, non ottiene il bonus.$it$, $en$From its second round on the field, at the start of the round it loses 1 current DEF to gain +2 ATK, up to +4 ATK. It never reduces DEF below 1; if it cannot pay the DEF, it gains no bonus.$en$),
     ('RESISTANCE', $it$Per i primi due round in campo, riduce di 1 ogni danno subito da un attacco avversario (minimo 1). Non mitiga il danno di Riflesso né le riduzioni dirette di DEF di Maledizione.$it$, $en$For its first two rounds on the field, it reduces every damage taken from an enemy attack by 1 (minimum 1). It does not mitigate Reflect damage or the direct DEF reductions from Curse.$en$),
-    ('REFLECT', $it$Una volta per round, quando subisce danni da un attacco, infligge 1 danno speciale alla carta avversaria, anche se viene distrutta. Il danno è assorbito da Protezione e poi da DEF, non causa overflow e non attiva altri Riflessi.$it$, $en$Once per round, when it takes damage from an attack, it deals 1 special damage to the opposing card, even if it is destroyed. The damage is absorbed by Protection and then DEF, causes no overflow and does not trigger other Reflects.$en$),
+    ('REFLECT', $it$Una volta per round, se danneggiata da un attacco, anche se distrutta, infligge 1 danno speciale alla carta avversaria. Protezione e poi DEF lo assorbono; non causa overflow né attiva altri Riflessi.$it$, $en$Once per round, if damaged by an attack, it deals 1 special damage to the opposing card, even if the attack destroys it. Protection then DEF absorb the damage; no overflow; triggers no other Reflects.$en$),
     ('SACRIFICE', $it$Quando la carta viene distrutta per qualsiasi causa, il suo proprietario recupera 2 PV (massimo 20). Non può evitare la sconfitta se il giocatore è già a 0 PV.$it$, $en$When the card is destroyed for any reason, its owner recovers 2 HP (maximum 20). It cannot prevent defeat if the player has already reached 0 HP.$en$),
     ('GUARDIAN', $it$Durante il primo round in campo riceve 2 Protezione, separate dalla DEF, che assorbono i danni prima della DEF. I punti non utilizzati scadono alla fine del primo round.$it$, $en$During its first round on the field it gains 2 Protection, separate from DEF, which absorbs damage before DEF. Unused points expire at the end of the first round.$en$),
     ('HEALING', $it$Alla fine di ogni round in cui rimane in campo, il proprietario recupera 1 PV, fino a un massimo di 3 PV totali grazie a questa carta e senza superare i 20 PV.$it$, $en$At the end of each round in which it remains on the field, its owner recovers 1 HP, up to a maximum of 3 HP in total from this card and never above 20 HP.$en$),
     ('DRAIN', $it$Quando sconfigge una carta avversaria e sopravvive alla risoluzione completa, l’avversario scarta la carta in cima al proprio mazzo. Non si attiva se la carta è distrutta da Riflesso.$it$, $en$When it defeats an enemy card and survives the full resolution, the opponent discards the top card of their deck. It does not trigger if the card is destroyed by Reflect.$en$),
     ('SABOTAGE', $it$Quando entra in campo, l’avversario scarta la carta in cima al proprio mazzo.$it$, $en$When it enters the field, the opponent discards the top card of their deck.$en$),
-    ('CURSE', $it$Quando entra in campo, riduce di 2 la DEF residua della carta avversaria già in campo, fino a un minimo di 1. Non distrugge la carta né danneggia i PV; ignora la Protezione senza consumarla.$it$, $en$When it enters the field, it reduces the current DEF of the opposing card already on the field by 2, down to a minimum of 1. It does not destroy the card or damage HP; it ignores Protection without consuming it.$en$),
+    ('CURSE', $it$Quando entra in campo, riduce di 2 la DEF residua della carta avversaria già in campo, fino a un minimo di 1. Non distrugge la carta né danneggia i PV; ignora la Protezione senza consumarla.$it$, $en$On entering the field, it reduces the current DEF of the opposing card already on the field by 2 (minimum 1). It does not destroy the card or damage HP, and ignores Protection without consuming it.$en$),
     ('MEMORY', $it$All’ingresso ottiene +1 ATK per ogni 5 carte nei propri scarti, fino a +3. Si calcola una sola volta, sullo stato precedente agli effetti di ingresso simultanei.$it$, $en$On entering the field it gains +1 ATK for every 5 cards in its owner’s discard pile, up to +3. Calculated only once, using the state before any simultaneous enter effects.$en$),
     ('CONDEMNATION', $it$Quando la carta viene distrutta per qualsiasi causa, l’avversario scarta la prima carta del proprio mazzo, se disponibile. Si attiva anche nelle distruzioni simultanee, se la partita continua.$it$, $en$When the card is destroyed for any reason, the opponent discards the first card of their deck, if available. It also triggers on simultaneous destructions, if the game continues.$en$),
     ('DISCIPLINE', $it$All’ingresso ottiene +1 DEF permanente se l’ultima carta alleata effettivamente distrutta in campo apparteneva alla Scuola Guerrieri. Gli scarti diretti dal mazzo non contano.$it$, $en$On entering the field it gains a permanent +1 DEF if the last allied card actually destroyed on the field belonged to the Warrior class. Cards discarded directly from the deck do not count.$en$),
@@ -1115,7 +1119,7 @@ FROM (VALUES
     ('ARCANE_PREPARATION', $it$All’ingresso ottiene +1 ATK permanente se l’ultima carta alleata effettivamente distrutta in campo apparteneva alla Scuola Maghi. Gli scarti diretti dal mazzo non contano.$it$, $en$On entering the field it gains a permanent +1 ATK if the last allied card actually destroyed on the field belonged to the Mage class. Cards discarded directly from the deck do not count.$en$),
     ('ANALYSIS', $it$Contro un avversario con ATK base stampato maggiore del proprio, ottiene 1 punto di Protezione una sola volta per quell’avversario. La Protezione dura fino al consumo o alla fine dell’incontro.$it$, $en$Against an opponent with a higher printed base ATK, it gains 1 Protection point, only once per opponent. The Protection lasts until consumed or until the end of the encounter.$en$),
     ('AMBUSH', $it$Ottiene +2 ATK soltanto nel primo round trascorso in campo; dal round seguente il bonus scompare.$it$, $en$Gains +2 ATK only during its first round on the field; from the following round the bonus disappears.$en$),
-    ('OPPORTUNIST', $it$Ottiene +1 ATK fisso, non cumulabile, se la DEF residua avversaria è inferiore alla sua DEF massima effettiva. Verificato a inizio round dopo gli effetti di ingresso; la sola perdita di Protezione non basta.$it$, $en$Gains a fixed +1 ATK, non-stacking, if the opponent’s current DEF is lower than its maximum effective DEF. Checked at the start of the round after enter effects; merely losing Protection is not enough.$en$)
+    ('OPPORTUNIST', $it$Ottiene +1 ATK non cumulabile se la DEF residua avversaria è inferiore alla sua DEF massima effettiva. Verificato a inizio round dopo gli effetti di ingresso; la sola perdita di Protezione non basta.$it$, $en$Gains a fixed +1 ATK, non-stacking, if the opponent’s current DEF is lower than its maximum effective DEF. Checked at the start of the round after enter effects; losing Protection is not enough.$en$)
 ) AS v(code, description_it, description_en)
 WHERE e.code = v.code;
 
@@ -1230,7 +1234,7 @@ DROP TABLE simulation_jobs;
 -- Existing installations may not yet have a ruleset. Supply a deterministic default so every
 -- historical challenge can receive a non-null rules_version_id during this migration.
 INSERT INTO game_rule_versions (code, version, initial_life, max_rounds, is_active)
-SELECT 'BASE', 1, 20, 100, TRUE
+SELECT 'BASE', 1, 10, 100, TRUE
 WHERE NOT EXISTS (
     SELECT 1
     FROM game_rule_versions
@@ -2493,14 +2497,3 @@ CREATE UNIQUE INDEX ux_friendships_active_pair
 
 ALTER TABLE friendships
     DROP CONSTRAINT uq_friendships_pair;
-
-
--- V34__shorten_effect_descriptions
-UPDATE effects
-SET description_it = $it$Una volta per round, se danneggiata da un attacco, anche se distrutta, infligge 1 danno speciale alla carta avversaria. Protezione e poi DEF lo assorbono; non causa overflow né attiva altri Riflessi.$it$,
-    description_en = $en$Once per round, if damaged by an attack, it deals 1 special damage to the opposing card, even if the attack destroys it. Protection then DEF absorb the damage; no overflow; triggers no other Reflects.$en$
-WHERE code = 'REFLECT';
-
-UPDATE effects
-SET description_en = $en$On entering the field, it reduces the current DEF of the opposing card already on the field by 2 (minimum 1). It does not destroy the card or damage HP, and ignores Protection without consuming it.$en$
-WHERE code = 'CURSE';

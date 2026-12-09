@@ -43,10 +43,10 @@ public class Card extends AuditableEntity {
     @Column(name = "name_en", nullable = false, length = 150)
     private String nameEn;
 
-    @Column(name = "description_it", columnDefinition = "TEXT")
+    @Column(name = "description_it", length = 200)
     private String descriptionIt;
 
-    @Column(name = "description_en", columnDefinition = "TEXT")
+    @Column(name = "description_en", length = 200)
     private String descriptionEn;
 
     @Column(name = "attack", nullable = false)

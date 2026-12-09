@@ -16,17 +16,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Guards the Flyway starter-deck migrations from accidental composition regressions without
+ * Guards the starter decks in the consolidated Flyway migration from composition regressions without
  * copying the deck lists into production Java code.
  */
 class StarterDeckMigrationTest {
 
-    private static final Path INITIAL_SEED_MIGRATION = Path.of(
-            "src/main/resources/db/migration/V20__add_starter_decks.sql"
-    );
-
-    private static final Path VARKHUN_CORRECTION_MIGRATION = Path.of(
-            "src/main/resources/db/migration/V22__correct_varkhun_starter_composition.sql"
+    private static final Path MIGRATION = Path.of(
+            "src/main/resources/db/migration/V1__consolidated_schema.sql"
     );
 
     private static final Pattern CARD_ROW = Pattern.compile(
@@ -38,12 +34,11 @@ class StarterDeckMigrationTest {
     );
 
     @Test
-    void migrationsProduceTheThreeExactThirtyCardStarterCompositions() throws IOException {
-        String initialSeed = Files.readString(INITIAL_SEED_MIGRATION);
-        String varkhunCorrection = Files.readString(VARKHUN_CORRECTION_MIGRATION);
-        Map<StarterDeckCode, Map<String, Integer>> initial = parseCompositions(initialSeed);
+    void migrationProducesTheThreeExactThirtyCardStarterCompositions() throws IOException {
+        String migration = Files.readString(MIGRATION);
+        Map<StarterDeckCode, Map<String, Integer>> initial = parseCompositions(migration);
         Map<StarterDeckCode, Map<String, Integer>> actual = new EnumMap<>(StarterDeckCode.class);
-        actual.put(StarterDeckCode.VARKHUN, parseVarkhunCorrection(varkhunCorrection));
+        actual.put(StarterDeckCode.VARKHUN, parseVarkhunCorrection(migration));
         actual.put(StarterDeckCode.AETHYRA, initial.get(StarterDeckCode.AETHYRA));
         actual.put(StarterDeckCode.NYXARIS, initial.get(StarterDeckCode.NYXARIS));
 
@@ -56,9 +51,9 @@ class StarterDeckMigrationTest {
                 code + " must contain exactly 30 cards"
         ));
 
-        assertTrue(initialSeed.contains("ux_decks_one_starter_per_user"));
-        assertTrue(initialSeed.contains("WHERE deck_type = 'STARTER' AND user_id IS NOT NULL"));
-        assertTrue(varkhunCorrection.contains("deck.starter_code = 'VARKHUN'"));
+        assertTrue(migration.contains("ux_decks_one_starter_per_user"));
+        assertTrue(migration.contains("WHERE deck_type = 'STARTER' AND user_id IS NOT NULL"));
+        assertTrue(migration.contains("deck.starter_code = 'VARKHUN'"));
     }
 
     private Map<StarterDeckCode, Map<String, Integer>> parseCompositions(String migration) {

@@ -1,10 +1,12 @@
 package it.echoeswar.management.catalog.payload.response;
 
 import it.echoeswar.management.catalog.entity.Card;
+import it.echoeswar.management.catalog.entity.Effect;
 import it.echoeswar.management.catalog.entity.Faction;
 import it.echoeswar.management.catalog.entity.School;
 import it.echoeswar.management.catalog.entity.Tier;
 import it.echoeswar.management.catalog.enumerated.EchoesCode;
+import it.echoeswar.management.catalog.enumerated.EffectCode;
 import it.echoeswar.management.catalog.enumerated.SchoolCode;
 import it.echoeswar.management.catalog.enumerated.TierCode;
 import org.junit.jupiter.api.Test;
@@ -26,6 +28,7 @@ class CardResponseTest {
                 .defense((byte) 4)
                 .playCost((byte) 3)
                 .imageUrl("https://example.test/cards/dom01.png")
+                .effect(Effect.builder().code(EffectCode.REFLECT).descriptionEn("deals damage").build())
                 .faction(Faction.builder()
                         .id((byte) 1)
                         .code(EchoesCode.DOMINION)
@@ -69,5 +72,7 @@ class CardResponseTest {
         assertEquals("COMMON", response.tierCode());
         assertEquals("Comune", response.tierNameIt());
         assertEquals("Common", response.tierNameEn());
+        assertEquals("Protezione", response.descriptionIt());
+        assertEquals("Deals damage", response.effectDescriptionEn());
     }
 }

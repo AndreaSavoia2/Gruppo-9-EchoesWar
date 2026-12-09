@@ -22,8 +22,8 @@ import lombok.Builder;
  * @param code           unique code of the card
  * @param nameIt         card name in Italian
  * @param nameEn         card name in English
- * @param descriptionIt  card description in Italian
- * @param descriptionEn  card description in English
+ * @param descriptionIt  card description in Italian, up to 200 characters including spaces
+ * @param descriptionEn  card description in English, up to 200 characters including spaces
  * @param attack         attack value of the card
  * @param defense        defense value of the card
  * @param cost           cost required to play the card
@@ -50,8 +50,8 @@ import lombok.Builder;
  * @param effectCode     effect code, when the card has an effect
  * @param effectNameIt        effect name in Italian, when the card has an effect
  * @param effectNameEn        effect name in English, when the card has an effect
- * @param effectDescriptionIt effect description in Italian, when the card has an effect
- * @param effectDescriptionEn effect description in English, when the card has an effect
+ * @param effectDescriptionIt effect description in Italian, up to 200 characters including spaces, when available
+ * @param effectDescriptionEn effect description in English, up to 200 characters including spaces, when available
  */
 @Builder(toBuilder = true)
 @Schema(
@@ -93,16 +93,18 @@ public record CardResponse(
         String nameEn,
 
         @Schema(
-                description = "Card description in Italian, when available.",
+                description = "Card description in Italian, when available. Up to 200 characters including spaces.",
                 example = "Protegge gli alleati.",
+                maxLength = 200,
                 nullable = true,
                 accessMode = Schema.AccessMode.READ_ONLY
         )
         String descriptionIt,
 
         @Schema(
-                description = "Card description in English, when available.",
+                description = "Card description in English, when available. Up to 200 characters including spaces.",
                 example = "Protects allies.",
+                maxLength = 200,
                 nullable = true,
                 accessMode = Schema.AccessMode.READ_ONLY
         )
@@ -342,16 +344,18 @@ public record CardResponse(
         String effectNameEn,
 
         @Schema(
-                description = "Effect description in Italian, when the card has an effect.",
+                description = "Effect description in Italian, when available. Up to 200 characters including spaces.",
                 example = "Riduce di 2 il danno subito dagli alleati.",
+                maxLength = 200,
                 nullable = true,
                 accessMode = Schema.AccessMode.READ_ONLY
         )
         String effectDescriptionIt,
 
         @Schema(
-                description = "Effect description in English, when the card has an effect.",
+                description = "Effect description in English, when available. Up to 200 characters including spaces.",
                 example = "Reduces damage taken by allies by 2.",
+                maxLength = 200,
                 nullable = true,
                 accessMode = Schema.AccessMode.READ_ONLY
         )

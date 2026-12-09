@@ -49,7 +49,8 @@ public class CatalogController {
     @Operation(
             summary = "List catalog cards",
             description = "Returns a zero-based page of cards ordered by the requested card property. "
-                    + "The response data contains content, totalPages, totalElements, and currentPage."
+                    + "The response data contains content, totalPages, totalElements, and currentPage. "
+                    + "Each card or effect description, when present, contains up to 200 characters including spaces."
     )
     @ApiResponses({
             @ApiResponse(
