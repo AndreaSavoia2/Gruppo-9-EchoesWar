@@ -426,7 +426,6 @@ Esempio (Collezione, mobile e desktop):
 
 | Cosa | Perché è rimasto aperto |
 |---|---|
-| Prezzo delle buste nel Negozio | il backend non lo manda ancora nella lista (`priceCredits` in `GET /private/packs`): finché non arriva, il Negozio non mostra il prezzo e il controllo dei crediti lo fa il backend all'acquisto. Nessun prezzo è scritto nel codice, perché può cambiare |
 | Cronologia partite senza il nome dell'avversario | `/matches/completed` non lo manda: la lista mostra il mazzo usato |
 | Scambi: si può chiedere qualsiasi carta | non c'è una chiamata per la collezione dell'amico: se l'amico non ha la carta, il backend rifiuta la proposta |
 | Copie di una carta già nei mazzi (Dettaglio carta) | il backend non lo manda: la app mostra 0 |
