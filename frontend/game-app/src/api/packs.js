@@ -1,5 +1,6 @@
 import { apiGet, apiPost } from './client'
 import { RARITY_BY_LEVEL, cardFromBackend } from './backend'
+import { forgetCollection } from './collection'
 
 /**
  * Packs to open and progress towards the guaranteed legendary.
@@ -51,6 +52,7 @@ export async function openPacks(amount) {
       break
     }
   }
+  forgetCollection() // new cards in the collection
   const cardList = packs.flatMap((pack) => pack.cardList)
   return { packs, cardList, summary: summary(cardList), failed }
 }

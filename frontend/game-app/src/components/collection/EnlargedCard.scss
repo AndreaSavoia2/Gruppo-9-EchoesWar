@@ -45,6 +45,7 @@
   border-color: c.$color-text-primary;
   background-color: c.$color-bg-primary;
   font-weight: t.$font-weight-medium;
+  color: c.$color-text-primary; // explicit: on a light-text screen (pack opening) it would be invisible
 
   @media (min-width: bp.$bp-desktop) {
     width: 8.125rem; // 130px
