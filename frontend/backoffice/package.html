@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Echoes’ War · Crea pacchetto</title>
+<link rel="stylesheet" href="styles/main.scss">
+</head>
+<body>
+<div class="shell">
+<nav id="menu" class="menu" aria-label="Menu principale"></nav>
+<div class="main">
+<header id="header" class="header"></header>
+<main class="content">
+<h1>Crea pacchetto</h1>
+<p class="note">Il codice del pacchetto (es. PACK_01) viene generato dal server.</p>
+<div id="notice" class="notice" role="status" hidden></div>
+<form data-mode="create" class="card" novalidate>
+<fieldset><legend>Identificazione</legend>
+<div class="field-pair"><div class="field"><label for="nameIt">Nome (italiano)</label><input id="nameIt" name="nameIt" type="text"><p class="error" data-error="nameIt" hidden></p></div><div class="field"><label for="nameEn">Nome (inglese)</label><input id="nameEn" name="nameEn" type="text"><p class="error" data-error="nameEn" hidden></p></div></div>
+<div class="field-pair"><div class="field"><label for="descriptionIt">Descrizione (italiano)</label><textarea id="descriptionIt" name="descriptionIt" rows="3"></textarea><p class="error" data-error="descriptionIt" hidden></p></div><div class="field"><label for="descriptionEn">Descrizione (inglese)</label><textarea id="descriptionEn" name="descriptionEn" rows="3"></textarea><p class="error" data-error="descriptionEn" hidden></p></div></div>
+</fieldset>
+<fieldset><legend>Composizione</legend>
+<div class="field"><label for="cardCount">Numero di carte</label><input id="cardCount" name="cardCount" type="number" min="1"><p class="error" data-error="cardCount" hidden></p></div>
+<div class="field-pair"><div class="field"><label for="guaranteedCommons">Comuni garantite</label><input id="guaranteedCommons" name="guaranteedCommons" type="number" min="0"><p class="error" data-error="guaranteedCommons" hidden></p></div><div class="field"><label for="guaranteedRares">Rare garantite</label><input id="guaranteedRares" name="guaranteedRares" type="number" min="0"><p class="error" data-error="guaranteedRares" hidden></p></div></div>
+<div class="field"><label for="legendaryCycle">Ciclo per la leggendaria</label><input id="legendaryCycle" name="legendaryCycle" type="number" min="1"><p class="error" data-error="legendaryCycle" hidden></p></div>
+<div class="field"><label for="creditCost">Costo in crediti</label><input id="creditCost" name="creditCost" type="number" min="1"><p class="error" data-error="creditCost" hidden></p></div>
+</fieldset>
+<fieldset><legend>Percentuali di estrazione</legend>
+<p class="note">Sono soglie cumulative: la rara deve essere uguale o maggiore della comune e al massimo 100. La percentuale delle leggendarie la calcola il server.</p>
+<div class="field-pair"><div class="field"><label for="commonPercent">Carta comune (%)</label><input id="commonPercent" name="commonPercent" type="number" min="0" max="100" step="1"><p class="error" data-error="commonPercent" hidden></p></div><div class="field"><label for="rarePercent">Carta rara (%)</label><input id="rarePercent" name="rarePercent" type="number" min="0" max="100" step="1"><p class="error" data-error="rarePercent" hidden></p></div></div>
+<p class="note" id="summary" aria-live="polite"></p>
+</fieldset>
+<button type="submit" class="btn">Salva pacchetto</button>
+</form>
+</main>
+</div>
+</div>
+<script type="module" src="js/pages/package.js"></script>
+</body>
+</html>

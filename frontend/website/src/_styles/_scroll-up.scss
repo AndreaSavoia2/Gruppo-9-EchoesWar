@@ -1,0 +1,39 @@
+// Back-to-top button, created by main.js.
+
+@use "../../../shared/styles/colors" as c;
+@use "../../../shared/styles/spacing" as s;
+@use "../../../shared/styles/breakpoints" as bp;
+@use "../../../shared/styles/buttons" as b;
+
+$icon-up: url("/images/icons/icon-chevron-up-brown.svg");
+$scroll-up-size: 3rem;
+
+body > button.scroll-up {
+  position: fixed;
+  right: s.$space-sm;
+  bottom: s.$space-sm;
+  z-index: 5; // below the header and its open menu
+  width: $scroll-up-size;
+  height: $scroll-up-size;
+  padding: 0;
+  border: 2px solid c.$color-border;
+  border-radius: s.$radius-pill;
+  background:
+    $icon-up center / 1.5rem no-repeat,
+    c.$color-bg-primary;
+  box-shadow: b.$pill-shadow;
+  cursor: pointer;
+
+  &:hover {
+    filter: brightness(0.96);
+  }
+
+  &[hidden] {
+    display: none;
+  }
+
+  @media (min-width: bp.$bp-tablet) {
+    right: s.$space-md;
+    bottom: s.$space-md;
+  }
+}

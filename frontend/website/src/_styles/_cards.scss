@@ -1,0 +1,376 @@
+// Card component (built by card.js) and Cards page grid.
+// The whole card scales with the .card font-size; zone positions come from the React component.
+
+@use "sass:color";
+@use "../../../shared/styles/colors" as c;
+@use "../../../shared/styles/breakpoints" as bp;
+@use "../../../shared/styles/spacing" as s;
+@use "../../../shared/styles/buttons" as b;
+@use "../../../shared/styles/typography-vars" as t;
+@use "page-layout" as l;
+
+$ref-width: 750;
+$ref-height: 1050;
+
+$light-text: c.$color-bg-primary;
+
+$text-shadow-color: color.change(c.$color-oblivion, $alpha: 0.67);
+
+// ---------------------------------------------------------------
+// Function and mixins
+// ---------------------------------------------------------------
+
+@function ref-em($units) {
+  @return $units * 0.0625em;
+}
+
+// Places a zone from its corners on the reference card.
+@mixin place($left, $top, $right, $bottom) {
+  left: calc(#{$left} / #{$ref-width} * 100%);
+  top: calc(#{$top} / #{$ref-height} * 100%);
+  width: calc((#{$right} - #{$left}) / #{$ref-width} * 100%);
+  height: calc((#{$bottom} - #{$top}) / #{$ref-height} * 100%);
+}
+
+// Makes the card as wide as its container, which needs container-type: inline-size.
+@mixin fit-container {
+  font-size: calc(100cqw / #{$card-width-em});
+}
+
+// The caller sets size and hover.
+@mixin round-button {
+  padding: 0;
+  border: 1px solid c.$color-text-primary;
+  border-radius: s.$radius-pill;
+  background-color: c.$color-bg-primary;
+  color: c.$color-text-primary;
+  cursor: pointer;
+}
+
+// ---------------------------------------------------------------
+// Placeholders
+// ---------------------------------------------------------------
+
+// Layers stack in HTML order.
+%layer {
+  position: absolute;
+}
+
+%layer-full {
+  @extend %layer;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+%centered-text {
+  @extend %layer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  line-height: 1.05;
+}
+
+// Fixed size: fit-text.js never shrinks these.
+%big-number {
+  @extend %centered-text;
+  font-family: t.$font-card-number;
+  font-size: ref-em(88);
+  font-weight: t.$font-weight-black;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: $light-text;
+  text-shadow: 0 ref-em(3) ref-em(6) $text-shadow-color;
+}
+
+%strip-text {
+  @extend %layer;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  font-size: ref-em(26);
+  font-weight: t.$font-weight-bold;
+  line-height: 1;
+  white-space: nowrap;
+  color: $light-text;
+  text-shadow: 0 ref-em(2) ref-em(4) $text-shadow-color;
+}
+
+// ---------------------------------------------------------------
+// Card
+// ---------------------------------------------------------------
+
+.card {
+  position: relative;
+  isolation: isolate; // keeps the tint's multiply inside the card
+  width: ref-em($ref-width);
+  aspect-ratio: #{$ref-width} / #{$ref-height};
+  font-family: t.$font-card-text;
+  color: c.$color-text-primary;
+  user-select: none;
+
+  &--no-frame {
+    color: $light-text;
+  }
+
+  // Pure black would hide the frame texture under multiply; card.js skips --card-color here.
+  &--echo-oblivion {
+    --card-color: #{c.$color-oblivion-card};
+  }
+
+  // Only when the frame is missing
+  &__box {
+    @extend %layer-full;
+    border: ref-em(12) solid c.$color-border;
+    border-radius: 4%;
+    background-color: c.$color-text-primary;
+  }
+
+  &__illustration {
+    @extend %layer;
+    @include place(44, 112, 706, 636);
+    object-fit: cover;
+    object-position: 50% 30%;
+
+    &--empty {
+      display: grid;
+      place-items: center;
+      background-image: radial-gradient(
+        circle at 50% 35%,
+        c.$color-text-secondary,
+        c.$color-text-primary 80%
+      );
+      font-family: t.$font-card-name;
+      font-size: ref-em(26);
+      font-weight: t.$font-weight-bold;
+      letter-spacing: 0.2em;
+      color: color.change($light-text, $alpha: 0.4);
+    }
+  }
+
+  &__frame {
+    @extend %layer-full;
+    pointer-events: none;
+  }
+
+  // Echo color, masked by card.js; multiply keeps the frame texture and shadows.
+  &__tint {
+    @extend %layer-full;
+    background-color: var(--card-color);
+    mix-blend-mode: multiply;
+    mask-size: 100% 100%;
+    mask-repeat: no-repeat;
+    pointer-events: none;
+  }
+
+  &__icon {
+    @extend %layer;
+    object-fit: contain;
+
+    &--school {
+      @include place(118, 642, 174, 698);
+    }
+
+    &--echo {
+      @include place(440, 642, 496, 698);
+    }
+  }
+
+  &__cost {
+    @include place(56, 50, 136, 130);
+    @extend %big-number;
+  }
+
+  &__attack {
+    @include place(135, 891, 235, 981);
+    @extend %big-number;
+  }
+
+  &__defense {
+    @include place(515, 891, 615, 981);
+    @extend %big-number;
+  }
+
+  // fit-text.js shrinks long names; the ellipsis covers those still too long.
+  &__name {
+    @include place(190, 43, 640, 105);
+    @extend %centered-text;
+    font-family: t.$font-card-name;
+    font-size: ref-em(40);
+    font-weight: t.$font-weight-bold;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__school {
+    @include place(190, 645, 392, 695);
+    @extend %strip-text;
+  }
+
+  &__echo {
+    @include place(515, 645, 695, 695);
+    @extend %strip-text;
+  }
+
+  &__body {
+    @include place(80, 742, 672, 864);
+    @extend %layer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    font-size: ref-em(29);
+
+    &--effect {
+      font-size: ref-em(25);
+    }
+  }
+
+  &__body-inner {
+    width: 100%;
+    text-align: center;
+    line-height: 1.18;
+  }
+
+  // Set by fit-text.js, with --lines, when the text doesn't fit even at its minimum size.
+  &__body--clamped &__effect-text,
+  &__body--clamped &__description {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: var(--lines);
+    line-clamp: var(--lines);
+  }
+
+  &__description {
+    margin: 0;
+    font-style: italic;
+    font-weight: t.$font-weight-medium;
+  }
+
+  &__effect-name {
+    display: block;
+    margin-bottom: 0.25em;
+    font-weight: t.$font-weight-bold;
+  }
+
+  &__effect-text {
+    margin: 0;
+    font-weight: t.$font-weight-regular;
+  }
+}
+
+// ---------------------------------------------------------------
+// Error message. Don't style #cards-status here: the id would override its visually-hidden class.
+// ---------------------------------------------------------------
+#cards-error {
+  @include s.stack(md);
+  width: calc(100% - #{2 * s.$space-sm});
+  max-width: 40rem;
+  margin-inline: auto;
+  align-items: center;
+  text-align: center;
+
+  p {
+    margin: 0;
+  }
+}
+
+// Only with a message, so the empty live region shows no box.
+#cards-error:not(:empty) {
+  @include s.card-padding;
+  border: 1px solid c.$color-error;
+  border-radius: s.$radius-md;
+  background-color: c.$color-error-bg;
+  color: c.$color-text-primary;
+
+  button {
+    @include b.gold-button;
+    cursor: pointer;
+  }
+}
+
+// ---------------------------------------------------------------
+// Card list
+// ---------------------------------------------------------------
+// Wider and tighter than other panels, to make the cards (and their text) as large as possible.
+main > section:has(> #card-list) {
+  width: calc(100% - #{2 * s.$space-2xs});
+  padding: s.$space-2xs;
+
+  @media (min-width: bp.$bp-tablet) {
+    @include l.content-width;
+    @include s.card-padding;
+  }
+}
+
+$card-width-em: 46.875;
+
+#card-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: s.$space-xs;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @media (min-width: bp.$bp-tablet) {
+    @include s.grid-gap;
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  @media (min-width: bp.$bp-desktop) {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  > li {
+    container-type: inline-size;
+    position: relative;
+  }
+
+  // Loading skeleton: card-shaped placeholders that prevent layout shift.
+  > li[aria-hidden="true"] {
+    aspect-ratio: #{$ref-width} / #{$ref-height};
+    border-radius: 4%;
+    background-color: c.$color-bg-secondary;
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: card-skeleton-pulse 1.5s ease-in-out infinite alternate;
+    }
+  }
+
+  // Transparent button over the card, opens the detail view.
+  > li > button {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 4%;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .card {
+      transition: transform 0.15s;
+    }
+
+    > li:hover .card {
+      transform: translateY(-0.25rem);
+    }
+  }
+
+  .card {
+    @include fit-container;
+  }
+}
+
+@keyframes card-skeleton-pulse {
+  to {
+    opacity: 0.5;
+  }
+}

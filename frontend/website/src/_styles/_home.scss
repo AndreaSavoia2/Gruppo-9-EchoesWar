@@ -1,0 +1,334 @@
+// Home page, matched by main:has(> section > h1): on other pages the h1 is inside <header>.
+
+@use "sass:color";
+@use "../../../shared/styles/colors" as c;
+@use "../../../shared/styles/spacing" as s;
+@use "../../../shared/styles/breakpoints" as bp;
+@use "../../../shared/styles/typography-vars" as t;
+@use "page-layout" as l;
+@use "../../../shared/styles/buttons" as b;
+@use "page-sections";
+@use "page-header" as h;
+@use "echi-e-scuole" as e;
+
+// Keeps the dark text readable over the photo (AA contrast).
+$hero-veil: linear-gradient(
+  color.change(c.$color-bg-primary, $alpha: 0.55),
+  color.change(c.$color-bg-primary, $alpha: 0.7)
+);
+
+$hero-bottom-fade: linear-gradient(
+  to bottom,
+  black 65%,
+  rgba(0, 0, 0, 0.7) 78%,
+  rgba(0, 0, 0, 0.35) 90%,
+  transparent 100%
+);
+
+// First screen minus the navbar.
+$hero-min-height: calc(100svh - 5rem);
+
+$echo-badge-mobile: 4.5rem;
+
+$icon-scroll: url("/images/icons/icon-chevron-down-brown.svg");
+
+$scroll-size: 3rem;
+
+$background-mobile: url("/images/home/home-background-mobile.webp");
+$background-desktop: url("/images/home/home-background-desktop.webp");
+
+$background-veil: linear-gradient(
+  color.change(c.$color-bg-primary, $alpha: 0.5),
+  color.change(c.$color-bg-primary, $alpha: 0.5)
+);
+
+main:has(> section > h1) {
+  // Replaces the gradient and swirls of the other pages.
+  background:
+    $background-veil,
+    $background-mobile center top / 100% auto repeat-y,
+    c.$color-bg-primary;
+
+  @media (min-width: bp.$bp-tablet) {
+    background:
+      $background-veil,
+      $background-desktop center top / 100% auto repeat-y,
+      c.$color-bg-primary;
+  }
+
+  &::before,
+  &::after {
+    content: none;
+  }
+
+  gap: 0;
+  padding-bottom: s.$space-xl;
+
+  // ---------- Hero ----------
+  > section:first-child {
+    @include l.side-space;
+    display: flex;
+    flex-direction: column;
+    gap: s.$space-2xl;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    isolation: isolate;
+    width: 100%;
+    min-height: $hero-min-height;
+    margin-inline: 0;
+    padding-block: s.$space-xl;
+    border: 0;
+    border-radius: 0;
+    outline: 0;
+    background: none;
+    box-shadow: none;
+    text-align: center;
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background:
+        $hero-veil,
+        h.$photo-mobile center / cover no-repeat;
+      mask-image: $hero-bottom-fade;
+
+      @media (min-width: bp.$bp-tablet) {
+        background:
+          $hero-veil,
+          h.$photo-desktop center / cover no-repeat;
+      }
+    }
+
+    > a.scroll-down {
+      position: absolute;
+      inset-inline: 0;
+      bottom: s.$space-lg;
+      width: $scroll-size;
+      height: $scroll-size;
+      margin-inline: auto;
+      border: 2px solid c.$color-border;
+      border-radius: s.$radius-pill;
+      background:
+        $icon-scroll center / 1.5rem no-repeat,
+        c.$color-bg-primary;
+      box-shadow: b.$pill-shadow;
+      animation: scroll-hint 2s ease-in-out infinite;
+
+      &:hover {
+        filter: brightness(0.96);
+      }
+    }
+
+    > h1 {
+      max-width: l.$text-width;
+    }
+
+    > h1 > span {
+      font-weight: t.$font-weight-bold;
+    }
+
+    > p > a {
+      @include b.gold-button;
+    }
+  }
+
+  // ---------- Sections title ----------
+  // Styled like an h1, but kept as h2 for the heading order.
+  > h2 {
+    @include l.side-space;
+    margin-top: s.$space-xl;
+    color: c.$color-text-primary;
+    font-size: t.$font-size-h1-mobile;
+    text-align: center;
+
+    @media (min-width: bp.$bp-desktop) {
+      font-size: t.$font-size-h1-desktop;
+    }
+
+    &::after {
+      @include page-sections.title-line;
+      margin-inline: auto;
+    }
+  }
+
+  > h2 + section:not(:first-child) {
+    margin-top: s.$space-md;
+  }
+
+  // ---------- Content sections ----------
+  // Panel and paragraph styles come from _page-sections.scss.
+  > section:not(:first-child) {
+    margin-top: s.$space-xl;
+
+    // h3 styled like the chapter titles of the other pages.
+    > h3 {
+      color: c.$color-text-secondary;
+      font-size: t.$font-size-h2;
+      text-align: center;
+
+      &::after {
+        @include page-sections.ornament;
+      }
+    }
+
+    > p {
+      text-align: center;
+    }
+
+    > img {
+      @include page-sections.card-fan;
+    }
+
+    @media (min-width: bp.$bp-desktop) {
+      &:has(> img) {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        // The empty 1fr rows center the text against the image, which spans all rows.
+        grid-template-rows: 1fr auto auto auto 1fr;
+        column-gap: s.$space-xl;
+      }
+
+      &:has(> img) > h3 {
+        grid-area: 2 / 1;
+      }
+
+      &:has(> img) > p:first-of-type {
+        grid-area: 3 / 1;
+      }
+
+      &:has(> img) > p:last-child {
+        grid-area: 4 / 1;
+      }
+
+      &:has(> img) > img {
+        grid-area: 1 / 2 / -1;
+      }
+    }
+
+    > p:last-child > a {
+      @include b.gold-button;
+    }
+
+    // ---------- Echo cards ----------
+    > ul.echoes {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(8.75rem, 1fr));
+      @include s.grid-gap;
+      padding: 0;
+      list-style: none;
+
+      @media (min-width: bp.$bp-tablet) {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      @media (min-width: bp.$bp-desktop) {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    > ul.echoes > li {
+      @extend %info-card;
+      @include s.stack(sm);
+      @include e.badge-card($echo-badge-mobile);
+      align-items: center;
+      padding-inline: s.$space-xs;
+      font-family: t.$font-title;
+      font-size: t.$font-size-h3;
+      font-weight: t.$font-weight-black;
+      text-align: center;
+
+      @media (min-width: bp.$bp-tablet) {
+        margin-top: e.$badge-size * 0.5;
+        padding-inline: s.$space-md;
+      }
+    }
+
+    > ul.echoes > li > h4 {
+      font: inherit;
+    }
+
+    > ul.echoes > li > p {
+      color: c.$color-text-primary;
+      font-family: t.$font-body;
+      font-size: t.$font-size-body;
+      font-weight: t.$font-weight-regular;
+    }
+
+    > ul.echoes > li > img {
+      @include e.badge($echo-badge-mobile);
+      padding: s.$space-xs;
+
+      @media (min-width: bp.$bp-tablet) {
+        width: e.$badge-size;
+        margin-top: e.$badge-size * -0.5;
+        padding: s.$space-md;
+      }
+    }
+
+    // Colors are assigned by position: the HTML list must follow the order of e.$echo-colors.
+    $position: 1;
+
+    @each $id, $color in e.$echo-colors {
+      > ul.echoes > li:nth-child(#{$position}) {
+        border-color: $color;
+      }
+
+      > ul.echoes > li:nth-child(#{$position}) > img {
+        @include e.badge-color($color);
+      }
+
+      $position: $position + 1;
+    }
+  }
+
+  // ---------- Rules: three steps ----------
+  > section:has(> ol.steps) {
+    > ol.steps {
+      @include s.stack(lg);
+      padding: 0;
+      list-style: none;
+
+      @media (min-width: bp.$bp-desktop) {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        column-gap: s.$space-lg;
+      }
+    }
+
+    > ol.steps > li {
+      @include s.stack(sm);
+      align-items: center;
+      text-align: center;
+    }
+
+    > ol.steps > li > h4 {
+      font-family: t.$font-title;
+      font-size: t.$font-size-h3;
+      font-weight: t.$font-weight-regular;
+
+      &::after {
+        content: "";
+        display: block;
+        width: e.$star-size;
+        height: e.$star-size;
+        margin: s.$space-xs auto 0;
+        background: e.$icon-star center / contain no-repeat;
+      }
+    }
+  }
+}
+
+// The shared reset stops it under prefers-reduced-motion.
+@keyframes scroll-hint {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(0.5rem);
+  }
+}

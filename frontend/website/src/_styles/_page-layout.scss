@@ -1,0 +1,47 @@
+// Shared layout variables and mixins (emits no CSS).
+// Not s.page-container: it caps and centers the element, so backgrounds couldn't reach the screen edges.
+
+@use "../../../shared/styles/colors" as c;
+@use "../../../shared/styles/spacing" as s;
+@use "../../../shared/styles/breakpoints" as bp;
+
+$column-width: 62rem;
+
+$text-width: 44rem;
+
+// For legal and 404 pages: flat background, without the <main> side spirals (::before, ::after).
+@mixin plain-page {
+  background: c.$color-bg-primary;
+
+  &::before,
+  &::after {
+    content: none;
+  }
+}
+
+// Side padding for full-width blocks: grows to keep the content within its maximum width.
+@mixin side-space {
+  padding-inline: max(1.25rem, calc((100% - #{s.$content-max-width}) / 2));
+
+  @media (min-width: bp.$bp-tablet) {
+    padding-inline: max(#{s.$space-lg}, calc((100% - #{s.$content-max-width}) / 2));
+  }
+
+  @media (min-width: bp.$bp-desktop) {
+    padding-inline: max(#{s.$space-xl}, calc((100% - #{s.$content-max-width}) / 2));
+  }
+}
+
+// Centered box with the same side margins as side-space, for blocks without a full-width background.
+@mixin content-width($max: s.$content-max-width) {
+  width: min(calc(100% - 2.5rem), #{$max});
+  margin-inline: auto;
+
+  @media (min-width: bp.$bp-tablet) {
+    width: min(calc(100% - #{s.$space-lg * 2}), #{$max});
+  }
+
+  @media (min-width: bp.$bp-desktop) {
+    width: min(calc(100% - #{s.$space-xl * 2}), #{$max});
+  }
+}

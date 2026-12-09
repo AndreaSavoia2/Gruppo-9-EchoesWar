@@ -1,0 +1,52 @@
+// Gold button shared by website and app. Emits no CSS on its own:
+//   @use "../../../shared/styles/buttons" as b;
+//   .my-button { @include b.gold-button; }
+// Vite rewrites the diamond icon path, as it does for the fonts.
+
+@use "sass:color";
+@use "colors" as c;
+@use "spacing" as s;
+@use "typography-vars" as t;
+
+// Lighter gold for the top of the gradient
+$button-light: color.mix(c.$color-bg-decorative, c.$color-bg-primary, 45%);
+
+$pill-shadow: 0 6px 8px rgba(0, 0, 0, 0.15);
+
+$icon-diamonds: url("../assets/icons/icon-diamonds.svg");
+
+@mixin gold-button {
+  @include s.touch-target;
+  @include s.inline-gap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: s.$space-xs;
+  border: 1px solid c.$color-border;
+  border-radius: s.$radius-sm;
+  background: linear-gradient(to bottom, $button-light, c.$color-bg-decorative);
+  box-shadow: $pill-shadow;
+  color: c.$color-text-primary;
+  font-family: t.$font-title;
+  font-size: 1.25rem;
+  font-weight: t.$font-weight-bold;
+  text-decoration: none;
+
+  // Decorative diamonds: the trailing one is mirrored
+  &::before,
+  &::after {
+    content: "";
+    flex-shrink: 0;
+    width: 1rem;
+    height: 0.5rem;
+    background: $icon-diamonds center / contain no-repeat;
+  }
+
+  &::after {
+    transform: scaleX(-1);
+  }
+
+  &:hover {
+    filter: brightness(1.08);
+  }
+}

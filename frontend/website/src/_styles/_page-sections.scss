@@ -1,0 +1,348 @@
+// Shared parts of the inner pages: background, panels, page index, useful links and status messages.
+
+@use "sass:color";
+@use "../../../shared/styles/colors" as c;
+@use "../../../shared/styles/spacing" as s;
+@use "../../../shared/styles/breakpoints" as bp;
+@use "../../../shared/styles/typography-vars" as t;
+@use "../../../shared/styles/buttons" as b;
+@use "page-layout" as l;
+
+$icon-info: url("/images/icons/icon-info.svg");
+$icon-info-size: 1.25rem;
+
+// Team-chosen gradient colors: move them to _colors.scss if needed elsewhere.
+$gradient-yellow-1: #fff3ce;
+$gradient-blue-1: #d0e9f7;
+$gradient-yellow-2: #fef6dd;
+$gradient-blue-2: #c8e6fc;
+$gradient-yellow-3: #fcecb4;
+$gradient-blue-3: #e0edf2;
+$page-gradient: linear-gradient(
+  170deg,
+  $gradient-yellow-1 0%,
+  $gradient-blue-1 22%,
+  $gradient-yellow-2 42%,
+  $gradient-blue-2 62%,
+  $gradient-yellow-3 82%,
+  $gradient-blue-3 100%
+);
+
+$panel-bg: color.change(c.$color-bg-primary, $alpha: 0.88);
+$panel-shadow: 0 8px 24px color.change(c.$color-text-secondary, $alpha: 0.18);
+
+// The inset outline draws a second gold frame line.
+@mixin panel {
+  border: 1px solid c.$color-border;
+  border-radius: s.$radius-lg;
+  outline: 1px solid c.$color-border;
+  outline-offset: -0.5rem;
+  background-color: $panel-bg;
+  box-shadow: $panel-shadow;
+}
+
+%info-card {
+  @include s.card-padding;
+  border: 1px solid c.$color-border;
+  border-radius: s.$radius-lg;
+  background-color: c.$color-bg-primary;
+}
+
+$ornament-width: 10rem;
+$ornament-height: 0.5rem;
+$ornament-line: linear-gradient(c.$color-border, c.$color-border);
+
+$title-line-width: 4rem;
+$title-line-height: 2px;
+
+// For a ::after; the caller sets the alignment with margin-inline.
+@mixin title-line {
+  content: "";
+  display: block;
+  width: $title-line-width;
+  height: $title-line-height;
+  margin-top: s.$space-xs;
+  background: c.$color-border;
+}
+
+$card-fan-width: 18rem;
+
+@mixin card-fan {
+  display: block;
+  width: min(100%, #{$card-fan-width});
+  height: auto;
+  margin-inline: auto;
+}
+
+// Plain button without the diamonds of b.gold-button.
+@mixin button-base {
+  @include s.touch-target;
+  padding-inline: s.$space-md;
+  border-radius: s.$radius-sm;
+  font-weight: t.$font-weight-medium;
+  cursor: pointer;
+}
+
+@mixin button-gold {
+  border: 1px solid c.$color-border;
+  background: linear-gradient(to bottom, b.$button-light, c.$color-bg-decorative);
+  box-shadow: b.$pill-shadow;
+  color: c.$color-text-primary;
+
+  &:hover {
+    filter: brightness(1.08);
+  }
+}
+
+// Gold lines with diamonds under a title, for a ::after.
+@mixin ornament {
+  content: "";
+  display: block;
+  width: $ornament-width;
+  height: $ornament-height;
+  margin: s.$space-xs auto 0;
+  background:
+    b.$icon-diamonds center / 1rem $ornament-height no-repeat,
+    $ornament-line left center / calc(50% - 1.25rem) 1px no-repeat,
+    $ornament-line right center / calc(50% - 1.25rem) 1px no-repeat;
+}
+
+// Side swirls in the Echo colors, as <main> backgrounds. The two rotated ones use
+// ::before and ::after instead, because a background can't be rotated.
+// $kind: desktop or mobile file; $edge: how far they extend past the screen edge.
+@function swirls($kind, $size, $edge) {
+  $path: "/images/decorations/decoration-";
+  @return
+    url("#{$path}red-#{$kind}.webp") no-repeat left (-$edge) top 6% #{"/"} #{$size} auto,
+    url("#{$path}blue-#{$kind}.webp") no-repeat right (-$edge) top 24% #{"/"} #{$size} auto,
+    url("#{$path}black-#{$kind}.webp") no-repeat left (-$edge) top 44% #{"/"} #{$size} auto;
+}
+
+// ---------------------------------------------------------------
+// Main content
+// ---------------------------------------------------------------
+main {
+  display: flex;
+  flex-direction: column;
+  gap: s.$space-md;
+  // Keep the decorations behind the content, without widening the page.
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  padding-bottom: s.$space-xl;
+  background:
+    swirls(mobile, 6rem, 1.5rem),
+    $page-gradient;
+
+  @media (min-width: bp.$bp-tablet) {
+    gap: s.$space-lg;
+  }
+
+  @media (min-width: bp.$bp-desktop) {
+    background:
+      swirls(desktop, 22rem, 4rem),
+      $page-gradient;
+  }
+
+  // Rotated swirls
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    width: 6rem;
+    aspect-ratio: 1;
+    background: center / contain no-repeat;
+    transform: rotate(180deg);
+
+    @media (min-width: bp.$bp-desktop) {
+      width: 22rem;
+    }
+  }
+
+  &::before {
+    top: 64%;
+    right: -1 * s.$space-md;
+    background-image: url("/images/decorations/decoration-green-mobile.webp");
+
+    @media (min-width: bp.$bp-desktop) {
+      right: -1 * s.$space-2xl;
+      background-image: url("/images/decorations/decoration-green-desktop.webp");
+    }
+  }
+
+  &::after {
+    top: 84%;
+    left: -1 * s.$space-md;
+    background-image: url("/images/decorations/decoration-red-blue-mobile.webp");
+
+    @media (min-width: bp.$bp-desktop) {
+      left: -1 * s.$space-2xl;
+      background-image: url("/images/decorations/decoration-red-blue-desktop.webp");
+    }
+  }
+}
+
+main > section > h2 {
+  text-align: center;
+
+  &::after {
+    @include ornament;
+  }
+}
+
+// ---------------------------------------------------------------
+// Page index
+// ---------------------------------------------------------------
+main > .page-index {
+  @include l.content-width(l.$column-width);
+  @include s.card-padding;
+  border: 1px solid c.$color-border;
+  border-radius: s.$radius-lg;
+  background-color: c.$color-bg-primary;
+
+  > h2 {
+    margin-bottom: s.$space-xs;
+    font-size: t.$font-size-h3;
+  }
+
+  > ol {
+    display: grid;
+    // Stops rows stretching when a list is shorter than the one beside it.
+    align-content: start;
+    padding: 0;
+    list-style: none;
+    counter-reset: index;
+  }
+
+  // Two columns only for a single list: pages with two lists lay them out themselves.
+  @media (min-width: bp.$bp-desktop) {
+    > ol:only-of-type {
+      grid-template-columns: repeat(2, 1fr);
+      column-gap: s.$space-xl;
+    }
+  }
+
+  li {
+    border-bottom: 1px solid c.$color-border;
+    counter-increment: index;
+  }
+
+  a {
+    @include s.touch-target;
+    display: flex;
+    align-items: center;
+    gap: s.$space-sm;
+    padding-block: s.$space-2xs;
+    color: inherit;
+    text-decoration: none;
+
+    &::before {
+      content: counter(index);
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+      justify-content: center;
+      width: s.$space-lg;
+      height: s.$space-lg;
+      border-radius: s.$radius-pill;
+      background-color: c.$color-bg-decorative;
+      font-weight: t.$font-weight-semibold;
+    }
+
+    &:hover {
+      background-color: c.$color-bg-secondary;
+    }
+  }
+}
+
+// ---------------------------------------------------------------
+// Chapters
+// ---------------------------------------------------------------
+main > section {
+  @include l.content-width(l.$column-width);
+  @include s.card-padding;
+  @include s.stack(md);
+  @include panel;
+
+  > h2 {
+    color: c.$color-text-secondary;
+  }
+
+  > p {
+    width: 100%;
+    max-width: l.$text-width;
+    margin-inline: auto;
+  }
+
+  strong {
+    font-weight: t.$font-weight-semibold;
+  }
+
+  // ---------- Example box ----------
+  > aside {
+    @include s.card-padding;
+    @include s.stack(sm);
+    border-left: 4px solid c.$color-border;
+    border-radius: s.$radius-lg;
+    background-color: c.$color-bg-decorative;
+
+    p > strong:first-child {
+      display: block;
+    }
+  }
+}
+
+// ---------------------------------------------------------------
+// Useful links at the end of the page.
+// Matched by position, not by aria-label, which differs between IT and EN.
+// ---------------------------------------------------------------
+main > nav:last-child {
+  @include l.content-width(l.$column-width);
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: s.$space-xs;
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    @include b.gold-button;
+  }
+}
+
+// ---------------------------------------------------------------
+// Live regions stay in the page, even empty, so screen readers announce changes.
+// Never display: none: empty ones only leave the flow, to avoid adding a flex gap.
+// ---------------------------------------------------------------
+[role="status"]:empty,
+[role="alert"]:empty,
+[role="status"]:has(> .no-results[hidden]) {
+  position: absolute;
+}
+
+// ---------------------------------------------------------------
+// No results message
+// :not([hidden]) keeps display: flex from overriding the hidden attribute.
+// ---------------------------------------------------------------
+.no-results:not([hidden]) {
+  @include l.content-width(l.$column-width);
+  @include s.inline-gap;
+  display: flex;
+  align-items: center;
+  padding: s.$space-xs;
+  border-left: 4px solid c.$color-info;
+  border-radius: s.$radius-md;
+  background-color: c.$color-info-bg;
+
+  &::before {
+    content: "";
+    flex-shrink: 0;
+    width: $icon-info-size;
+    height: $icon-info-size;
+    background: $icon-info center / contain no-repeat;
+  }
+}

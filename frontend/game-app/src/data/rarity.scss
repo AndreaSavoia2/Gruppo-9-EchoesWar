@@ -1,0 +1,32 @@
+// Styles of rarity.js
+@use "../../../shared/styles/colors" as c;
+@use "../styles/variables" as v;
+
+.rarity-text--common {
+  color: v.$color-neutral;
+}
+
+.rarity-text--rare {
+  color: c.$color-info;
+}
+
+// Legendary text: the darker gold (text-secondary). The gold of the border on the cream
+// background has a contrast of 2.97, too low for a text (it needs at least 4.5)
+.rarity-text--legendary {
+  color: c.$color-text-secondary;
+}
+
+.rarity-badge--common {
+  border-color: v.$color-neutral;
+  color: v.$color-neutral;
+}
+
+.rarity-badge--rare {
+  border-color: c.$color-info;
+  color: c.$color-info;
+}
+
+.rarity-badge--legendary {
+  border-color: c.$color-border;
+  color: c.$color-text-secondary; // see .rarity-text--legendary
+}

@@ -1,0 +1,231 @@
+// Echoes and Schools page. Targets section and card ids that exist only here.
+
+@use "sass:color";
+@use "../../../shared/styles/colors" as c;
+@use "../../../shared/styles/spacing" as s;
+@use "../../../shared/styles/breakpoints" as bp;
+@use "../../../shared/styles/typography-vars" as t;
+@use "../../../shared/styles/buttons" as b;
+@use "page-sections";
+
+$badge-size: 8rem;
+$badge-center: color.mix(c.$color-bg-decorative, c.$color-bg-primary, 60%);
+
+// Keys are card ids. Order matters: _home.scss assigns these colors by position.
+$echo-colors: (
+  dominion: c.$color-dominion,
+  knowledge: c.$color-wisdom,
+  deception: c.$color-deception,
+  oblivion: c.$color-oblivion
+);
+
+// Icon circle overlapping the card's top edge; the caller sets the padding.
+@mixin badge($size) {
+  width: $size;
+  height: auto;
+  margin-top: $size * -0.5;
+  border: 2px solid c.$color-border;
+  border-radius: s.$radius-pill;
+  background: radial-gradient(circle at 50% 40%, $badge-center, c.$color-bg-decorative);
+}
+
+// Card under a badge: no top border, and a top margin that makes room for the circle.
+@mixin badge-card($size) {
+  margin-top: $size * 0.5;
+  padding-top: 0;
+  border-width: 2px;
+  border-top-width: 0;
+  background-image: linear-gradient(to bottom, transparent, b.$button-light);
+}
+
+@mixin badge-color($color) {
+  background: radial-gradient(
+    circle at 50% 40%,
+    color.mix(c.$color-bg-primary, $color, 12%),
+    $color 55%,
+    color.scale($color, $lightness: -40%)
+  );
+}
+
+$star-size: 1.25rem;
+$icon-star: url("/images/decorations/decoration-star.webp");
+$ornament-height: page-sections.$ornament-height;
+$ornament-line: page-sections.$ornament-line;
+
+// ---------------------------------------------------------------
+// Page index: two lists, side by side on desktop
+// ---------------------------------------------------------------
+main > .page-index:has(> #index-echoes) {
+  // List label
+  > p {
+    margin-top: s.$space-xs;
+    color: c.$color-text-secondary;
+    font-family: t.$font-title;
+    font-size: t.$font-size-h3;
+  }
+
+  @media (min-width: bp.$bp-desktop) {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    column-gap: s.$space-lg;
+
+    > h2 {
+      grid-column: 1 / -1;
+    }
+
+    > p {
+      grid-row: 2;
+      margin-top: 0;
+    }
+
+    > ol {
+      grid-row: 3;
+    }
+
+    > #index-echoes,
+    > ol[aria-labelledby="index-echoes"] {
+      grid-column: 1;
+    }
+
+    > #index-schools,
+    > ol[aria-labelledby="index-schools"] {
+      grid-column: 2;
+    }
+  }
+}
+
+// ---------------------------------------------------------------
+// Echoes section
+// ---------------------------------------------------------------
+#echoes {
+  > h2 + p {
+    text-align: center;
+  }
+
+  @media (min-width: bp.$bp-tablet) {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    @include s.grid-gap;
+
+    > :not(article) {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+// ---------------------------------------------------------------
+// Schools section
+// ---------------------------------------------------------------
+#schools {
+  @media (min-width: bp.$bp-desktop) {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    @include s.grid-gap;
+
+    > h2 {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+// ---------------------------------------------------------------
+// Echo and School cards
+// ---------------------------------------------------------------
+#echoes > article,
+#schools > article {
+  @extend %info-card;
+  @include s.stack(sm);
+  @include badge-card($badge-size);
+
+  > img {
+    @include badge($badge-size);
+    align-self: center;
+    padding: s.$space-md;
+  }
+
+  > h3 {
+    font-weight: t.$font-weight-black;
+    text-align: center;
+  }
+}
+
+#schools > article {
+  border-color: c.$color-border;
+
+  > p {
+    text-align: center;
+  }
+}
+
+// ---------------------------------------------------------------
+// Echo card details
+// ---------------------------------------------------------------
+#echoes > article {
+  > h3 + p {
+    font-size: t.$font-size-subtitle-mobile;
+    text-align: center;
+  }
+
+  // "In battle" subtitle, with an ornament on both sides
+  > p:has(+ ul) {
+    @include s.inline-gap;
+    display: flex;
+    align-items: center;
+    margin-top: s.$space-xs;
+    color: c.$color-text-secondary;
+    font-family: t.$font-title;
+    font-size: t.$font-size-subtitle-mobile;
+
+    &::before,
+    &::after {
+      content: "";
+      flex: 1;
+      height: $ornament-height;
+      background:
+        b.$icon-diamonds right center / 1rem $ornament-height no-repeat,
+        $ornament-line left center / calc(100% - 1.25rem) 1px no-repeat;
+    }
+
+    // Mirrors the left side
+    &::after {
+      transform: scaleX(-1);
+    }
+  }
+
+  > ul {
+    padding: 0;
+    list-style: none;
+  }
+
+  > ul > li {
+    @include s.inline-gap;
+    display: flex;
+    align-items: flex-start;
+    padding-block: s.$space-2xs;
+    border-bottom: 1px solid c.$color-border;
+
+    &:last-child {
+      border-bottom: 0;
+    }
+
+    &::before {
+      content: "";
+      flex-shrink: 0;
+      width: $star-size;
+      height: $star-size;
+      margin-top: 0.125rem; // aligns the star with the first text line
+      background: $icon-star center / contain no-repeat;
+    }
+  }
+}
+
+@each $id, $color in $echo-colors {
+  // "#echoes >" outweighs the generic card rules.
+  #echoes > ##{$id} {
+    border-color: $color;
+
+    > img {
+      @include badge-color($color);
+    }
+  }
+}
