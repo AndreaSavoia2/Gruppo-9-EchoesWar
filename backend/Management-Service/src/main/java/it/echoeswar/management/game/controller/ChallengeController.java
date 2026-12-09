@@ -46,6 +46,9 @@ import java.util.List;
         name = "Friend challenges",
         description = "Invite a friend to a match and accept the invitation with a selected deck."
 )
+/**
+ * ChallengeController component.
+ */
 public class ChallengeController {
 
     private final ChallengeService challengeService;

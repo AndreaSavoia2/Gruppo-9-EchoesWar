@@ -9,6 +9,9 @@ import org.springframework.data.repository.query.Param;
 
 import java.util.Optional;
 
+/**
+ * Repository for querying and persisting factions.
+ */
 public interface FactionRepository extends JpaRepository<Faction, Byte> {
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)

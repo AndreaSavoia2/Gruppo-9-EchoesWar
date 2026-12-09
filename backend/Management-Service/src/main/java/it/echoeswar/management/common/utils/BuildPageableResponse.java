@@ -11,7 +11,7 @@ import java.util.Map;
  * Converts Spring {@link Page} metadata and content into the map structure
  * returned by controllers that expose paginated resources.
  */
-public class BuildPageableResponse{
+public class BuildPageableResponse {
 
     /**
      * Builds a map containing page content and pagination metadata.

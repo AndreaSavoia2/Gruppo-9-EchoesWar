@@ -16,6 +16,9 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+/**
+ * Repository for querying and persisting decks.
+ */
 public interface DeckRepository extends JpaRepository<Deck, Long> {
 
     /**

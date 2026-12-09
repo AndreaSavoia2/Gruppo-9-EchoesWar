@@ -18,6 +18,9 @@ import org.hibernate.type.SqlTypes;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+/**
+ * Persistence entity representing a faction in the Echoes'War catalog.
+ */
 public class Faction extends AuditableEntity {
 
     @Id

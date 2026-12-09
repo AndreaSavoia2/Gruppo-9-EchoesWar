@@ -60,7 +60,12 @@ public record TradeResponse(
         Instant updatedAt
 ) {
 
-        public static TradeResponse from(Trade trade) {
+    /**
+     * Creates a public response from the persisted entity.
+     *
+     * @return mapped public response
+     */
+    public static TradeResponse from(Trade trade) {
                 Card requestedCard = trade.getRequestedCard();
 
                 return TradeResponse.builder()

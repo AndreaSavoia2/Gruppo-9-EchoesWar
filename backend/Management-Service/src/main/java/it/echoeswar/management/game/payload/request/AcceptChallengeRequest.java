@@ -9,6 +9,9 @@ import jakarta.validation.constraints.Positive;
         name = "AcceptChallengeRequest",
         description = "READY deck selected by the invited player when accepting a challenge."
 )
+/**
+ * AcceptChallengeRequest component.
+ */
 public record AcceptChallengeRequest(
 
         @Schema(

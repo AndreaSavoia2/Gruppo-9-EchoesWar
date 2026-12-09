@@ -12,6 +12,9 @@ import org.springframework.stereotype.Component;
 @Component
 @RequiredArgsConstructor
 @Slf4j
+/**
+ * MatchmakingScheduler component.
+ */
 public class MatchmakingScheduler {
 
     private final MatchmakingService matchmakingService;

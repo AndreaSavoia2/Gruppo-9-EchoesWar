@@ -48,6 +48,9 @@ import java.util.List;
         name = "Matchmaking and matches",
         description = "Automatic matchmaking, match polling, match history, and match details."
 )
+/**
+ * MatchmakingController component.
+ */
 public class MatchmakingController {
 
     private final MatchmakingService matchmakingService;

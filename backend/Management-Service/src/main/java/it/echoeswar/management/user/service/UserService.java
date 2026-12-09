@@ -87,7 +87,6 @@ public class UserService {
                 .build();
         try {
             User savedUser = userRepository.saveAndFlush(user);
-            // TODO: Handle wallet persistence errors separately to avoid ambiguous account conflicts.
             creditWalletRepository.saveAndFlush(CreditWallet.builder()
                     .user(savedUser)
                     .build());

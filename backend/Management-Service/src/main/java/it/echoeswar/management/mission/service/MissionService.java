@@ -69,7 +69,14 @@ public class MissionService {
     private final CreditTransactionRepository creditTransactionRepository;
     private final Clock clock;
 
-    /** Returns the twelve active missions with progress for one authenticated account. */
+    /**
+     * Retrieves the active mission catalog and personal progress.
+     *
+     * @param userId authenticated account identifier
+     * @return active missions with the user's progress
+     * @throws IllegalArgumentException if {@code userId} is null
+     * @throws ResourceNotFoundException if the user does not exist
+     */
     @Transactional(readOnly = true)
     public List<MissionResponse> getMissions(UUID userId) {
         requireUserId(userId);
@@ -90,7 +97,11 @@ public class MissionService {
                 .toList();
     }
 
-    /** Recalculates every match-related mission after a match has been completed. */
+    /**
+     * Recalculates every match-related mission after a match is completed.
+     *
+     * @param match completed match used to update both participants
+     */
     @Transactional
     public void recordCompletedMatch(Match match) {
         validateCompletedMatch(match);
@@ -183,7 +194,11 @@ public class MissionService {
         }
     }
 
-    /** Recalculates the mission that counts distinct valid custom-deck combinations. */
+    /**
+     * Recalculates the mission that counts distinct valid custom-deck combinations.
+     *
+     * @param userId account whose deck combinations changed
+     */
     @Transactional
     public void recordValidCustomDeckCreated(UUID userId) {
         requireUserId(userId);
@@ -203,7 +218,11 @@ public class MissionService {
         );
     }
 
-    /** Recalculates collection ownership after cards are added or transferred. */
+    /**
+     * Recalculates collection ownership after cards are added or transferred.
+     *
+     * @param userId account whose collection changed
+     */
     @Transactional
     public void recordCollectionChanged(UUID userId) {
         requireUserId(userId);
@@ -220,7 +239,12 @@ public class MissionService {
         );
     }
 
-    /** Advances the pact and collection missions for both sides of a completed trade. */
+    /**
+     * Advances mission progress for both sides of a completed trade.
+     *
+     * @param senderId trade sender identifier
+     * @param recipientId trade recipient identifier
+     */
     @Transactional
     public void recordCompletedTrade(UUID senderId, UUID recipientId) {
         requireUserId(senderId);

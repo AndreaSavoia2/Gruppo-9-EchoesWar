@@ -27,6 +27,9 @@ import java.util.Map;
  */
 @Component
 @RequiredArgsConstructor
+/**
+ * MatchInputSnapshotFactory component.
+ */
 public class MatchInputSnapshotFactory {
 
     private static final SecureRandom RANDOM = new SecureRandom();

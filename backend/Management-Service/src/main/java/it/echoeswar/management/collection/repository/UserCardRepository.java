@@ -17,6 +17,9 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+/**
+ * Repository for querying and atomically updating user-owned card quantities.
+ */
 public interface UserCardRepository extends JpaRepository<UserCard, UserCardId> {
 
     @EntityGraph(

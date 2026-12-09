@@ -20,7 +20,9 @@ import lombok.Builder;
         description = "Catalog representation of an available game package."
 )
 public record GamePackageResponse(
+        @Schema(description = "Unique package identifier.", example = "1", accessMode = Schema.AccessMode.READ_ONLY)
         long id,
+        @Schema(description = "Unique package code.", example = "PACK_01", accessMode = Schema.AccessMode.READ_ONLY)
         String code,
         String nameIt,
         String nameEn,

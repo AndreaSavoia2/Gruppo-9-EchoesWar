@@ -23,9 +23,12 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * REST controller exposing public read-only operations for the card catalogue.
+ */
 @RequiredArgsConstructor
 @RestController
-@RequestMapping("api")
+@RequestMapping("/api")
 @Tag(
         name = "Catalog",
         description = "Operations for browsing the public card catalogue"
@@ -34,6 +37,15 @@ public class CatalogController {
 
     private final CardService cardService;
 
+    /**
+     * Retrieves a paginated and sorted page of cards.
+     *
+     * @param pageNumber zero-based page index
+     * @param pageSize number of cards per page
+     * @param sortBy card property used for sorting
+     * @param direction sort direction, ASC or DESC
+     * @return the requested catalogue page
+     */
     @Operation(
             summary = "List catalog cards",
             description = "Returns a zero-based page of cards ordered by the requested card property. "
@@ -62,24 +74,28 @@ public class CatalogController {
             @Parameter(
                     in = ParameterIn.QUERY,
                     description = "Zero-based index of the page to retrieve.",
+                    required = true,
                     example = "0"
             )
-            @RequestParam(defaultValue = "0") int pageNumber,
+            @RequestParam(defaultValue = "0") @Min(0) int pageNumber,
             @Parameter(
                     in = ParameterIn.QUERY,
                     description = "Number of cards to include in each page.",
+                    required = true,
                     example = "6"
             )
-            @RequestParam(defaultValue = "6") @Min(1) @Max(10) int pageSize,
+            @RequestParam(defaultValue = "6") @Min(1) @Max(100) int pageSize,
             @Parameter(
                     in = ParameterIn.QUERY,
                     description = "Card property used to sort the result.",
+                    required = true,
                     example = "nameIt"
             )
             @RequestParam(defaultValue = "id") String sortBy,
             @Parameter(
                     in = ParameterIn.QUERY,
                     description = "Sorting direction. Accepted values are ASC and DESC.",
+                    required = true,
                     example = "DESC"
             )
             @RequestParam(defaultValue = "DESC") String direction

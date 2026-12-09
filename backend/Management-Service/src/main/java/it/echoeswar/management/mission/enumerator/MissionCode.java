@@ -1,5 +1,6 @@
 package it.echoeswar.management.mission.enumerator;
 
+/** Stable identifiers for the missions managed by {@code MissionService}. */
 public enum MissionCode {
 
     FIRST_DUEL,

@@ -19,7 +19,7 @@ import java.util.List;
  */
 @SecurityScheme(
         name = "bearerAuth",
-        description = "JWT access token issued by the authentication endpoints.",
+        description = "JWT access token issued by the authentication endpoints. Send it in the Authorization header as 'Bearer <token>'.",
         scheme = "bearer",
         type = SecuritySchemeType.HTTP,
         bearerFormat = "JWT",

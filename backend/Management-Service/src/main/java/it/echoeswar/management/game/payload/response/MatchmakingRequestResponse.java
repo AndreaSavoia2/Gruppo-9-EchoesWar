@@ -14,6 +14,9 @@ import java.time.LocalDateTime;
         name = "MatchmakingRequestResponse",
         description = "Opponent search and its persisted status."
 )
+/**
+ * MatchmakingRequestResponse component.
+ */
 public record MatchmakingRequestResponse(
 
         @Schema(description = "Request identifier.", example = "15")

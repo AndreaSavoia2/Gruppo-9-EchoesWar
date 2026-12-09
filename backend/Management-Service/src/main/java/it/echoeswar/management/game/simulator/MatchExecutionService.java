@@ -35,6 +35,9 @@ import java.util.UUID;
 @Service
 @RequiredArgsConstructor
 @Slf4j
+/**
+ * MatchExecutionService component.
+ */
 public class MatchExecutionService {
 
     private final MatchRepository matchRepository;

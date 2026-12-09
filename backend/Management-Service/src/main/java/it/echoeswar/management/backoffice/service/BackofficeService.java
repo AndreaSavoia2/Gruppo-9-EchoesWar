@@ -53,7 +53,7 @@ public class BackofficeService {
     private final TierRepository tierRepository;
     private final GamePackageRepository gamePackageRepository;
 
-    /** Method use to validate the rule of packages creates*/
+    /** Utility used to validate package pull rules. */
     private final ValidatePackUtils validatePackUtils;
 
     private final PackagePullRuleRepository packagePullRuleRepository;
@@ -129,15 +129,15 @@ public class BackofficeService {
     /**
      * Creates a new pack in the catalog.
      *
-     * <p>The method first verifies that no pack with the same code exists
-     * (case-insensitive), then builds a {@link GamePackage} from the request
-     * and persists it. String fields are normalized through
+     * <p>The method generates the pack code, builds a {@link GamePackage} and
+     * its initial version and pull rule from the request, validates the pull rule,
+     * and persists the entities. String fields are normalized through
      * {@link FormatterString#normalizeLowerCase(String)} (String) before being saved.</p>
      *
      * @param request the payload containing the pack code, names and
      *                optional descriptions
      * @return the {@link PackResponse} representing the newly created pack
-     * @throws ResourceConflictException if a pack with the same code already exists
+     * @throws IllegalArgumentException if the initial pull-rule configuration is invalid
      */
     @Transactional
     public PackResponse createPack(PackRequest request){
@@ -204,7 +204,7 @@ public class BackofficeService {
                 .publishedAt(LocalDateTime.now())
                 .build();
 
-        newPackageVersion = packageVersionRepository.save(newPackageVersion);   // <-- AGGIUNGI QUESTA RIGA
+        newPackageVersion = packageVersionRepository.save(newPackageVersion);
 
 
         PackagePullRule newPackagePullRule = PackagePullRule.builder()

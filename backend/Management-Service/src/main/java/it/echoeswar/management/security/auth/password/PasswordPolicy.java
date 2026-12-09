@@ -6,6 +6,9 @@ import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.regex.Pattern;
 
+/**
+ * Validates passwords according to account registration and password-change rules.
+ */
 @Component
 public class PasswordPolicy {
 

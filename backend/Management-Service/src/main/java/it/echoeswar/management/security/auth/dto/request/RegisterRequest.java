@@ -5,6 +5,13 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
+/**
+ * Request payload for registering a new EchoesWar account.
+ *
+ * @param username unique username
+ * @param email account email address
+ * @param password account password
+ */
 @Schema(
         name = "RegisterRequest",
         description = "Data required to create a new user account."
@@ -20,7 +27,6 @@ public record RegisterRequest(
         )
         @NotBlank(message = "Username must not be blank.")
         @Size(max = 20, message = "Username must not exceed 20 characters.")
-        // TODO: implement a regular expression to validate the username.
         String username,
 
         @Schema(

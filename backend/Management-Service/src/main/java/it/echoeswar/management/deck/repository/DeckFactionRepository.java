@@ -9,6 +9,9 @@ import org.springframework.data.repository.query.Param;
 import java.util.Collection;
 import java.util.List;
 
+/**
+ * Repository for deck faction associations.
+ */
 public interface DeckFactionRepository extends JpaRepository<DeckFaction, DeckFactionId> {
 
     /**

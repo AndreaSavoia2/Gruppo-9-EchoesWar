@@ -1,5 +1,6 @@
 package it.echoeswar.management.catalog.enumerated;
 
+/** Stable identifiers for the effects available to cards. */
 public enum EffectCode {
 
     ASSAULT,

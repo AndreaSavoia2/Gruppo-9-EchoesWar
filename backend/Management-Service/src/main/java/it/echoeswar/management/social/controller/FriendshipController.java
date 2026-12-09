@@ -52,6 +52,13 @@ public class FriendshipController {
      * @param recipientUsername username of the request recipient
      * @return a created friendship-request response
      */
+    /**
+     * Sends a friendship request.
+     *
+     * @param customUserDetails authenticated requester
+     * @param recipientUsername username of the recipient
+     * @return created friendship request
+     */
     @Operation(
             summary = "Send a friendship request",
             description = "Creates a request for the specified user. The requester is derived exclusively "
@@ -140,6 +147,12 @@ public class FriendshipController {
      * @param customUserDetails authenticated recipient details
      * @return the pending received requests, possibly empty
      */
+    /**
+     * Retrieves received pending friendship requests.
+     *
+     * @param customUserDetails authenticated recipient
+     * @return received requests
+     */
     @Operation(
             summary = "List received friendship requests",
             description = "Returns the pending friendship requests sent to the authenticated user, ordered "
@@ -196,6 +209,12 @@ public class FriendshipController {
      * @param customUserDetails authenticated friendship participant
      * @return the user's friends, possibly empty
      */
+    /**
+     * Retrieves accepted friends.
+     *
+     * @param customUserDetails authenticated user
+     * @return accepted friendships
+     */
     @Operation(
             summary = "List friends",
             description = "Returns the users with whom the authenticated user has an accepted friendship, "
@@ -247,6 +266,13 @@ public class FriendshipController {
      * @param customUserDetails authenticated recipient details
      * @param friendshipId friendship-request identifier
      * @return the accepted friendship-request response
+     */
+    /**
+     * Accepts a received friendship request.
+     *
+     * @param customUserDetails authenticated recipient
+     * @param friendshipId friendship identifier
+     * @return accepted friendship
      */
     @Operation(
             summary = "Accept a friendship request",
@@ -334,6 +360,13 @@ public class FriendshipController {
      * @param friendshipId friendship-request identifier
      * @return the rejected friendship-request response
      */
+    /**
+     * Rejects a received friendship request.
+     *
+     * @param customUserDetails authenticated recipient
+     * @param friendshipId friendship identifier
+     * @return rejected friendship
+     */
     @Operation(
             summary = "Reject a friendship request",
             description = "Rejects a pending friendship request. Only the authenticated recipient can reject it."
@@ -420,6 +453,13 @@ public class FriendshipController {
      * @param friendshipId friendship-request identifier
      * @return the cancelled friendship-request response
      */
+    /**
+     * Cancels a sent pending friendship request.
+     *
+     * @param customUserDetails authenticated requester
+     * @param friendshipId friendship identifier
+     * @return cancelled friendship
+     */
     @Operation(
             summary = "Cancel a sent friendship request",
             description = "Cancels a pending friendship request. Only the authenticated requester can cancel it."
@@ -505,6 +545,13 @@ public class FriendshipController {
      * @param customUserDetails authenticated friendship participant
      * @param friendshipId identifier of the friendship to remove
      * @return the logically removed friendship
+     */
+    /**
+     * Removes an accepted friendship.
+     *
+     * @param customUserDetails authenticated participant
+     * @param friendshipId friendship identifier
+     * @return removed friendship
      */
     @Operation(
             summary = "Remove an accepted friendship",

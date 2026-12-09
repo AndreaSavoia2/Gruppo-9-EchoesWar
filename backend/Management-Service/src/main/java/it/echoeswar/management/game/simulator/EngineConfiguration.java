@@ -14,6 +14,9 @@ import java.util.concurrent.Executor;
  */
 @Configuration
 @EnableAsync
+/**
+ * EngineConfiguration component.
+ */
 public class EngineConfiguration {
 
     /**
