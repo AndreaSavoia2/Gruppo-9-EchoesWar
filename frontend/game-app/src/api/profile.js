@@ -87,7 +87,7 @@ export async function getAccount() {
  * The devices where the user is logged in.
  * CONNECTED: GET /auth/sessions
  *   → [{ sessionId, createdAt, lastUsedAt, expiresAt, ipAddress, userAgent, currentSession }]
- * @returns {Promise<{ id: string, device: string, lastUsedAt: string, current: boolean }[]>}
+ * @returns {Promise.<Array.<{ id: string, device: string, lastUsedAt: string, current: boolean }>>}
  */
 export async function getSessions() {
   const sessions = (await apiGet('/auth/sessions')) ?? []

@@ -129,7 +129,7 @@ export default function ChangePassword() {
 
 /**
  * Turns the backend error into an understandable message (in the chosen language).
- * @param {Error & { status?: number }} error
+ * @param {Error} error
  * @returns {string}
  */
 function errorMessage(error) {

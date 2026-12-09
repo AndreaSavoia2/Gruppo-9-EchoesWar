@@ -9,7 +9,7 @@ import { cardFromBackend } from './backend'
  * The 3 starter decks you can choose.
  * CONNECTED: GET /private/starter-decks
  *   → [{ code: "AETHYRA", name, totalCards, totalCost, factions: [{ nameIt }], cards: [CardResponse] }]
- * @returns {Promise<{ code: string, name: string, echoes: string[], points: number, cards: object[] }[]>}
+ * @returns {Promise.<Array.<{ code: string, name: string, echoes: Array.<string>, points: number, cards: Array.<object> }>>}
  */
 export async function getStarterDecks() {
   const decks = (await apiGet('/private/starter-decks')) ?? []

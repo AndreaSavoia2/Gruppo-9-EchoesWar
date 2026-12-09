@@ -31,7 +31,7 @@ export async function getPacks() {
  * their cards are returned (with failed: true) so the player can still see them.
  * CONNECTED: POST /private/packs/purchases/{purchaseId}/open → { cards: [CardResponse], ... }
  * @param {number} amount - how many packs to open
- * @returns {Promise<{ packs: { cardList: object[], summary: string }[], cardList: object[], summary: string, failed: boolean }>}
+ * @returns {Promise.<{ packs: Array.<{ cardList: Array.<object>, summary: string }>, cardList: Array.<object>, summary: string, failed: boolean }>}
  *   packs = the cards of each pack; cardList and summary = all the cards together;
  *   failed = true if the opening stopped before the last pack
  * @throws the error of the backend if not even the first pack could be opened
