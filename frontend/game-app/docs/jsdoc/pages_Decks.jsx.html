@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Source: pages/Decks.jsx</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Source: pages/Decks.jsx</h1>
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>import { useEffect, useState } from 'react'
+import AppLayout from '../components/AppLayout'
+import PageHeader from '../components/PageHeader'
+import { LinkButton } from '../components/Button'
+import Skeleton from '../components/Skeleton'
+import ErrorMessage from '../components/ErrorMessage'
+import MatchDeck from '../components/MatchDeck'
+import CollectionTabs from '../components/collection/CollectionTabs'
+import Filter from '../components/collection/Filter'
+import { useLanguage } from '../i18n/LanguageContext'
+import { getDeckFilters, getDecks } from '../api/decks'
+import './Decks.scss'
+
+const FILTERS = [
+  { key: 'school', label: 'filters.school' },
+  { key: 'echo', label: 'filters.echo' },
+  { key: 'sort', label: 'filters.sortShort', title: 'filters.sort', single: true },
+]
+const NO_FILTERS = { school: [], echo: [], sort: [] }
+
+/**
+ * /collection/decks — your decks
+ *
+ * @returns {JSX.Element}
+ */
+export default function Decks() {
+  const { t } = useLanguage()
+  const [filters, setFilters] = useState(NO_FILTERS)
+  const [openFilter, setOpenFilter] = useState(null)
+
+  const [data, setData] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+
+  /** Downloads the decks that match the filters */
+  async function loadDecks() {
+    try {
+      setData(await getDecks(filters))
+      setError(null)
+    } catch (err) {
+      setError(err)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  // [filters] = again every time the filters change
+  useEffect(() => {
+    loadDecks()
+  }, [filters])
+
+  // The possible values of every filter (they never change, so only once)
+  const [options, setOptions] = useState(null)
+  useEffect(() => {
+    getDeckFilters().then(setOptions).catch(() => setOptions(null))
+  }, [])
+
+  // Esc key = close the menu of the open filter
+  useEffect(() => {
+    if (!openFilter) return
+    const onKey = (event) => event.key === 'Escape' &amp;&amp; setOpenFilter(null)
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [openFilter])
+
+  const isFull = data &amp;&amp; data.total >= data.maximum
+  const noDeck = data?.total === 0
+
+  return (
+    &lt;AppLayout activePage="collection" mobileBackground="/images/deck-background.webp" desktopBackground="/images/deck-background-desktop.webp">
+      &lt;div className="decks__column">
+        &lt;PageHeader title={t('decks.collection')} subtitle={t('decks.editOrCreateYour')} />
+
+        &lt;div className="decks__column-2">
+          &lt;CollectionTabs active="decks" />
+
+          {/* Mobile: the counter sits between the tabs and the filters */}
+          {data &amp;&amp; (
+            &lt;p className="decks__text">
+              {t('decks.ofDecks', { total: data.total, maximum: data.maximum })}&lt;/p>
+          )}
+
+          {!noDeck &amp;&amp; (
+            &lt;div className={`decks__row ${openFilter ? 'decks__row--open' : ''}`}>
+              {FILTERS.map(({ key, label, title, single }) => (
+                &lt;Filter
+                  key={key}
+                  label={t(label)}
+                  title={title &amp;&amp; t(title)}
+                  single={single}
+                  options={options?.[key]}
+                  chosen={filters[key]}
+                  isOpen={openFilter === key}
+                  onOpen={() => setOpenFilter(key)}
+                  onClose={() => setOpenFilter(null)}
+                  onApply={(values) => {
+                    setFilters({ ...filters, [key]: values })
+                    setOpenFilter(null)
+                  }}
+                />
+              ))}
+            &lt;/div>
+          )}
+
+          {!noDeck &amp;&amp; (
+            &lt;LinkButton
+              to="/collection/decks/new"
+              aria-disabled={isFull}
+              onClick={(event) => isFull &amp;&amp; event.preventDefault()}
+              className={`decks__button ${isFull ? 'decks__button--is-full' : ''}`}
+            >{t('decks.createDeck')}&lt;/LinkButton>
+          )}
+        &lt;/div>
+
+        {openFilter &amp;&amp; (
+          &lt;button
+            type="button"
+            aria-label={t('decks.closeTheMenu')}
+            onClick={() => setOpenFilter(null)}
+            className="decks__button-2"
+          />
+        )}
+
+        {/* Desktop: counter above the grid */}
+        {data &amp;&amp; !noDeck &amp;&amp; (
+          &lt;p className="decks__text-2">
+            {t('decks.ofDecks', { total: data.total, maximum: data.maximum })}
+            {!isFull &amp;&amp; t('decks.canCreateMore', { count: data.maximum - data.total })}
+          &lt;/p>
+        )}
+
+        {loading &amp;&amp; (
+          &lt;div className="decks__grid">
+            {[1, 2, 3].map((n) => (
+              &lt;Skeleton key={n} className="decks__skeleton" />
+            ))}
+          &lt;/div>
+        )}
+        {error &amp;&amp; &lt;ErrorMessage />}
+
+        {data?.decks.length > 0 &amp;&amp; (
+          &lt;ul className="decks__list">
+            {data.decks.map((deck) => (
+              &lt;li key={deck.id}>
+                &lt;MatchDeck deck={deck} path={`/collection/decks/${deck.id}`} />
+              &lt;/li>
+            ))}
+          &lt;/ul>
+        )}
+
+        {/* There are decks, but none matches the filters */}
+        {data &amp;&amp; !noDeck &amp;&amp; data.decks.length === 0 &amp;&amp; &lt;p>{t('decks.noDeckMatchesThe')}&lt;/p>}
+
+        {noDeck &amp;&amp; &lt;NoDeck />}
+
+        {data &amp;&amp; !noDeck &amp;&amp; (
+          &lt;p className="decks__caption">{t('decks.youCanHaveUp', { maximum: data.maximum })}&lt;/p>
+        )}
+      &lt;/div>
+    &lt;/AppLayout>
+  )
+}
+
+/**
+ * You have no deck yet
+ *
+ * @returns {JSX.Element}
+ */
+function NoDeck() {
+  const { t } = useLanguage()
+  return (
+    &lt;div className="decks__no-deck">
+      &lt;span aria-hidden="true" className="decks__no-deck-title">
+        🂠
+      &lt;/span>
+      &lt;h2 className="decks__no-deck-heading">{t('decks.youHaveNoDeck')}&lt;/h2>
+      &lt;p>{t('decks.aDeckHas30')}&lt;/p>
+      &lt;LinkButton to="/collection/decks/new" className="decks__no-deck-button">{t('decks.createYourFirstDeck')}&lt;/LinkButton>
+    &lt;/div>
+  )
+}
+</code></pre>
+        </article>
+    </section>
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Global</h3><ul><li><a href="global.html#Avatar">Avatar</a></li><li><a href="global.html#Band">Band</a></li><li><a href="global.html#Bar">Bar</a></li><li><a href="global.html#CardGrid">CardGrid</a></li><li><a href="global.html#ChallengeAccepted">ChallengeAccepted</a></li><li><a href="global.html#ChallengeEnded">ChallengeEnded</a></li><li><a href="global.html#ChooseStarter">ChooseStarter</a></li><li><a href="global.html#Clash">Clash</a></li><li><a href="global.html#Content">Content</a></li><li><a href="global.html#Counters">Counters</a></li><li><a href="global.html#CreditInfo">CreditInfo</a></li><li><a href="global.html#Damage">Damage</a></li><li><a href="global.html#DataColumn">DataColumn</a></li><li><a href="global.html#DeckCard">DeckCard</a></li><li><a href="global.html#DeckStatus">DeckStatus</a></li><li><a href="global.html#ECHO_IDS">ECHO_IDS</a></li><li><a href="global.html#ECHO_NAMES">ECHO_NAMES</a></li><li><a href="global.html#Editor">Editor</a></li><li><a href="global.html#FriendStep">FriendStep</a></li><li><a href="global.html#LANGUAGES">LANGUAGES</a></li><li><a href="global.html#LanguageProvider">LanguageProvider</a></li><li><a href="global.html#LinkButton">LinkButton</a></li><li><a href="global.html#LoadingColumn">LoadingColumn</a></li><li><a href="global.html#LoggedApp">LoggedApp</a></li><li><a href="global.html#MarketLocked">MarketLocked</a></li><li><a href="global.html#MyCardStep">MyCardStep</a></li><li><a href="global.html#NoDeck">NoDeck</a></li><li><a href="global.html#NoResults">NoResults</a></li><li><a href="global.html#Notice">Notice</a></li><li><a href="global.html#PAGE_SIZE">PAGE_SIZE</a></li><li><a href="global.html#PASSWORD_RULES">PASSWORD_RULES</a></li><li><a href="global.html#PROTOCOL">PROTOCOL</a></li><li><a href="global.html#PastProposal">PastProposal</a></li><li><a href="global.html#Pile">Pile</a></li><li><a href="global.html#Player">Player</a></li><li><a href="global.html#PointsNotice">PointsNotice</a></li><li><a href="global.html#Progress">Progress</a></li><li><a href="global.html#RARITY_BY_LEVEL">RARITY_BY_LEVEL</a></li><li><a href="global.html#ReceivedProposal">ReceivedProposal</a></li><li><a href="global.html#SecondsLeft">SecondsLeft</a></li><li><a href="global.html#SentProposal">SentProposal</a></li><li><a href="global.html#Sparkles">Sparkles</a></li><li><a href="global.html#StarterDeck">StarterDeck</a></li><li><a href="global.html#StatValue">StatValue</a></li><li><a href="global.html#Stats">Stats</a></li><li><a href="global.html#Tag">Tag</a></li><li><a href="global.html#TheirCardStep">TheirCardStep</a></li><li><a href="global.html#Tray">Tray</a></li><li><a href="global.html#UserProvider">UserProvider</a></li><li><a href="global.html#acceptChallenge">acceptChallenge</a></li><li><a href="global.html#acceptFriendRequest">acceptFriendRequest</a></li><li><a href="global.html#acceptTrade">acceptTrade</a></li><li><a href="global.html#addFriend">addFriend</a></li><li><a href="global.html#apiDelete">apiDelete</a></li><li><a href="global.html#apiGet">apiGet</a></li><li><a href="global.html#apiPost">apiPost</a></li><li><a href="global.html#apiPut">apiPut</a></li><li><a href="global.html#applyLanguage">applyLanguage</a></li><li><a href="global.html#authErrorText">authErrorText</a></li><li><a href="global.html#backendReason">backendReason</a></li><li><a href="global.html#buy">buy</a></li><li><a href="global.html#bytes">bytes</a></li><li><a href="global.html#cancelChallenge">cancelChallenge</a></li><li><a href="global.html#cancelProposal">cancelProposal</a></li><li><a href="global.html#cancelSearch">cancelSearch</a></li><li><a href="global.html#capitalize">capitalize</a></li><li><a href="global.html#cardFromBackend">cardFromBackend</a></li><li><a href="global.html#changePassword">changePassword</a></li><li><a href="global.html#characters">characters</a></li><li><a href="global.html#chooseStarterDeck">chooseStarterDeck</a></li><li><a href="global.html#chosenLanguage">chosenLanguage</a></li><li><a href="global.html#clearToken">clearToken</a></li><li><a href="global.html#collectionData">collectionData</a></li><li><a href="global.html#convertCopies">convertCopies</a></li><li><a href="global.html#countFilters">countFilters</a></li><li><a href="global.html#countIncomingTrades">countIncomingTrades</a></li><li><a href="global.html#currentLocale">currentLocale</a></li><li><a href="global.html#deckFromBackend">deckFromBackend</a></li><li><a href="global.html#declineFriendRequest">declineFriendRequest</a></li><li><a href="global.html#declineTrade">declineTrade</a></li><li><a href="global.html#deleteDeck">deleteDeck</a></li><li><a href="global.html#deviceName">deviceName</a></li><li><a href="global.html#errorMessage">errorMessage</a></li><li><a href="global.html#exit">exit</a></li><li><a href="global.html#exitEverywhere">exitEverywhere</a></li><li><a href="global.html#expiresSoon">expiresSoon</a></li><li><a href="global.html#filterCards">filterCards</a></li><li><a href="global.html#find">find</a></li><li><a href="global.html#findEcho">findEcho</a></li><li><a href="global.html#forgetCollection">forgetCollection</a></li><li><a href="global.html#getAccount">getAccount</a></li><li><a href="global.html#getAllCards">getAllCards</a></li><li><a href="global.html#getAvailableCards">getAvailableCards</a></li><li><a href="global.html#getCard">getCard</a></li><li><a href="global.html#getCardsToAsk">getCardsToAsk</a></li><li><a href="global.html#getCatalog">getCatalog</a></li><li><a href="global.html#getChallenge">getChallenge</a></li><li><a href="global.html#getCollection">getCollection</a></li><li><a href="global.html#getCollectionFilters">getCollectionFilters</a></li><li><a href="global.html#getCurrentSearch">getCurrentSearch</a></li><li><a href="global.html#getDashboard">getDashboard</a></li><li><a href="global.html#getDeck">getDeck</a></li><li><a href="global.html#getDeckFilters">getDeckFilters</a></li><li><a href="global.html#getDecks">getDecks</a></li><li><a href="global.html#getDetail">getDetail</a></li><li><a href="global.html#getFriendList">getFriendList</a></li><li><a href="global.html#getMatch">getMatch</a></li><li><a href="global.html#getMatchHistory">getMatchHistory</a></li><li><a href="global.html#getMyTradeCards">getMyTradeCards</a></li><li><a href="global.html#getPacks">getPacks</a></li><li><a href="global.html#getProfile">getProfile</a></li><li><a href="global.html#getReceivedChallenges">getReceivedChallenges</a></li><li><a href="global.html#getReplay">getReplay</a></li><li><a href="global.html#getRequests">getRequests</a></li><li><a href="global.html#getSearch">getSearch</a></li><li><a href="global.html#getSessions">getSessions</a></li><li><a href="global.html#getShop">getShop</a></li><li><a href="global.html#getStarterDecks">getStarterDecks</a></li><li><a href="global.html#getTrade">getTrade</a></li><li><a href="global.html#getTrades">getTrades</a></li><li><a href="global.html#getTrials">getTrials</a></li><li><a href="global.html#getUser">getUser</a></li><li><a href="global.html#goToLogin">goToLogin</a></li><li><a href="global.html#howLongAgo">howLongAgo</a></li><li><a href="global.html#initials">initials</a></li><li><a href="global.html#isPasswordValid">isPasswordValid</a></li><li><a href="global.html#isPublicPath">isPublicPath</a></li><li><a href="global.html#listenToNotifications">listenToNotifications</a></li><li><a href="global.html#loadMatch">loadMatch</a></li><li><a href="global.html#localized">localized</a></li><li><a href="global.html#login">login</a></li><li><a href="global.html#makeError">makeError</a></li><li><a href="global.html#mySide">mySide</a></li><li><a href="global.html#normalizeCard">normalizeCard</a></li><li><a href="global.html#openPacks">openPacks</a></li><li><a href="global.html#outcomeText">outcomeText</a></li><li><a href="global.html#proposalFromBackend">proposalFromBackend</a></li><li><a href="global.html#readJson">readJson</a></li><li><a href="global.html#readToken">readToken</a></li><li><a href="global.html#readableDate">readableDate</a></li><li><a href="global.html#reducedMotion">reducedMotion</a></li><li><a href="global.html#refreshToken">refreshToken</a></li><li><a href="global.html#register">register</a></li><li><a href="global.html#rejectChallenge">rejectChallenge</a></li><li><a href="global.html#remember">remember</a></li><li><a href="global.html#removeFriend">removeFriend</a></li><li><a href="global.html#replayFromEngine">replayFromEngine</a></li><li><a href="global.html#request">request</a></li><li><a href="global.html#requestPasswordReset">requestPasswordReset</a></li><li><a href="global.html#resendVerification">resendVerification</a></li><li><a href="global.html#resetPassword">resetPassword</a></li><li><a href="global.html#saveDeck">saveDeck</a></li><li><a href="global.html#saveLanguage">saveLanguage</a></li><li><a href="global.html#saveToken">saveToken</a></li><li><a href="global.html#screenReaderText">screenReaderText</a></li><li><a href="global.html#secondsTo">secondsTo</a></li><li><a href="global.html#sendChallenge">sendChallenge</a></li><li><a href="global.html#sendProposal">sendProposal</a></li><li><a href="global.html#shrinkTexts">shrinkTexts</a></li><li><a href="global.html#siteLink">siteLink</a></li><li><a href="global.html#socketUrl">socketUrl</a></li><li><a href="global.html#startLanguage">startLanguage</a></li><li><a href="global.html#startRandomMatch">startRandomMatch</a></li><li><a href="global.html#summary">summary</a></li><li><a href="global.html#timeAgo">timeAgo</a></li><li><a href="global.html#timeLeft">timeLeft</a></li><li><a href="global.html#translate">translate</a></li><li><a href="global.html#translateValue">translateValue</a></li><li><a href="global.html#u">u</a></li><li><a href="global.html#unwrapEnvelope">unwrapEnvelope</a></li><li><a href="global.html#useAutoRefresh">useAutoRefresh</a></li><li><a href="global.html#useCountDown">useCountDown</a></li><li><a href="global.html#useIsMobile">useIsMobile</a></li><li><a href="global.html#useLanguage">useLanguage</a></li><li><a href="global.html#useNewRequests">useNewRequests</a></li><li><a href="global.html#useOnline">useOnline</a></li><li><a href="global.html#useRequestAction">useRequestAction</a></li><li><a href="global.html#useUser">useUser</a></li><li><a href="global.html#verifyEmail">verifyEmail</a></li><li><a href="global.html#zone">zone</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.4</a> on Wed Dec 09 2026 19:52:09 GMT+0000 (Coordinated Universal Time)
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
+</html>

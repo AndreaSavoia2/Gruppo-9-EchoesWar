@@ -48,7 +48,7 @@ function deckFromBackend(d) {
  * The player's decks, with filters and sorting (applied here in the browser).
  * CONNECTED: GET /private/decks?status=READY + the detail of every deck
  *   (the backend list has no cards and points, the detail does)
- * @param {{ school?: string[], echo?: string[], sort?: string[] }} [filters]
+ * @param {{ school: (Array.<string>|undefined), echo: (Array.<string>|undefined), sort: (Array.<string>|undefined)}} [filters]
  * @returns {Promise<{ total: number, maximum: number, decks: object[] }>}
  */
 export async function getDecks(filters = {}) {
@@ -85,7 +85,7 @@ export async function getDeckFilters() {
  * CONNECTED: GET /private/decks/{id}
  * @param {string|number} id
  * starter = true for the starter deck chosen at the first login: the backend does not allow to edit or delete it.
- * @returns {Promise<{ id: number, name: string, starter: boolean, echoes: string[], cardList: { cardId: number, copies: number, card: object }[] }>}
+ * @returns {Promise.<{ id: number, name: string, starter: boolean, echoes: Array.<string>, cardList: Array.<{ cardId: number, copies: number, card: object }> }>}
  */
 export async function getDeck(id) {
   const d = await getDetail(id)
@@ -114,7 +114,7 @@ export async function getAvailableCards(echoes) {
  * CONNECTED:
  *   POST /private/decks      { name, factionIds: [1, 3], cards: [{ cardId, quantity }] }
  *   PUT  /private/decks/{id} { name, cards: [{ cardId, quantity }] }
- * @param {{ name: string, echoes: string[], cardList: { cardId: number, copies: number }[] }} deck
+ * @param {{ name: string, echoes: Array.<string>, cardList: Array.<{ cardId: number, copies: number }> }} deck
  * @param {string|number} [id] - if present, edits that deck
  * @returns {Promise<{ id: number }>}
  */

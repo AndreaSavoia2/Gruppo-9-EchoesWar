@@ -40,7 +40,7 @@ const OUTCOMES = { WIN: 'victory', LOSS: 'defeat', DRAW: 'draw' }
  * Match history (newest first).
  * CONNECTED: GET /matches/completed → [{ id, endedAt, result, outcome: "WIN" | "LOSS" | "DRAW", deckName }]
  * @param {'victory'|'defeat'|'draw'|null} [outcome] - only the matches with this outcome (null = all)
- * @returns {Promise<{ id: number, outcome: string, opponent: string, detail: string }[]>}
+ * @returns {Promise.<Array.<{ id: number, outcome: string, opponent: string, detail: string }>>}
  */
 export async function getMatchHistory(outcome = null) {
   const matches = (await apiGet('/matches/completed')) ?? []

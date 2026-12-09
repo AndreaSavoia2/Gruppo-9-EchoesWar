@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Source: components/packs/PackOpening.jsx</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Source: components/packs/PackOpening.jsx</h1>
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>import { useEffect, useRef, useState } from 'react'
+import { useLanguage } from '../../i18n/LanguageContext'
+import CardImage from '../card/CardImage'
+import EnlargedCard from '../collection/EnlargedCard'
+import './pack-opening.scss'
+import './PackOpening.scss'
+
+// How long the opening phases last (milliseconds)
+const SHAKE_MS = 420 // the pack shakes
+const TEAR_MS = 600 // the strip at the top flies away
+
+// Below the tablet breakpoint (48em) the cards are shown one at a time, big
+const MOBILE_QUERY = '(max-width: 47.99em)'
+
+/**
+ * true if the user asked the system to reduce animations
+ * @returns {boolean}
+ */
+const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
+
+/**
+ * true on a phone screen; it updates when the screen changes size (e.g. rotation)
+ * @returns {boolean}
+ */
+function useIsMobile() {
+  const [mobile, setMobile] = useState(() => window.matchMedia?.(MOBILE_QUERY).matches ?? false)
+  useEffect(() => {
+    const query = window.matchMedia?.(MOBILE_QUERY)
+    if (!query) return
+    const update = () => setMobile(query.matches)
+    query.addEventListener('change', update)
+    return () => query.removeEventListener('change', update)
+  }, [])
+  return mobile
+}
+
+/**
+ * Pack opening, full screen.
+ *   1. closed pack on the magic circle → it opens with a CLICK (or Enter),
+ *      or by dragging along the top edge to tear it
+ *   2. the pack shakes, the strip flies away, rays of light come out
+ *   3. the cards come out in a fan, face down: the back glows if it is Rare (blue) or Legendary (gold)
+ *   4. one card is flipped at a time (or "Gira tutte"); the legendary one has sparkles and an announcement
+ *      On mobile: ONE big card at a time, with "Carta successiva" after flipping it
+ *   5. when they are all flipped: "Vedi il resoconto" opens the summary page with all the cards found,
+ *      "Vedi le carte" and "Torna alle buste". A card of the summary opens big (EnlargedCard)
+ * With more packs ("Busta 1 di 3") steps 1-4 are repeated for every pack:
+ * the player tears every pack open, then "Busta successiva" brings the next closed pack.
+ * After the last pack comes the summary page with ALL the cards found.
+ * The style is in pack-opening.scss ("opening-" classes).
+ *
+ * @param {object} props - the component props
+ * @param {Array.&lt;{ cardList: Array.&lt;object>, summary: string }>} props.packs - one item for every pack opened:
+ *   its cards (rarity: "Comune" | "Rara" | "Leggendaria"; isNew: true if you did not have it)
+ *   and its sentence like "3 comuni, 1 rara e 1 leggendaria."
+ * @param {string} props.summary - the same sentence for all the packs together
+ * @param {string} [props.notice] - warning when not all the packs could be opened
+ *   (shown at the start, and again at the end next to the cards found)
+ * @param {Function} props.onDone - called by the "Vedi le carte" button
+ * @param {Function} props.onBack - called by the "Torna alle buste" button
+ * @returns {JSX.Element}
+ */
+export default function PackOpening({ packs, summary, notice = '', onDone, onBack }) {
+  const { t, label } = useLanguage()
+  const [phase, setPhase] = useState('closed') // 'closed' → 'opening' → 'cards' → 'summary'
+  const [open, setOpen] = useState(false) // the strip at the top is flying away
+  const [flippedSet, setFlippedSet] = useState(() => new Set())
+  // The same cards as flippedSet, but always up to date: the timers of "Gira tutte"
+  // read it, while flippedSet would still be the one of when the timer started
+  const flippedRef = useRef(new Set())
+  const [announcement, setAnnouncement] = useState('')
+  const [shaking, setShaking] = useState(false) // true for a moment: the stage shakes
+  const [tear, setTear] = useState(0) // 0…1 how much it is torn
+  const [hint, setHint] = useState('packOpening.hintStart')
+  const dragRef = useRef(null)
+  const packRef = useRef(null)
+  const handRef = useRef(null)
+  const controlsRef = useRef(null) // the buttons at the bottom
+  const timersRef = useRef([]) // ids of the timers still running
+  const [flippingAll, setFlippingAll] = useState(false) // "Gira tutte" already pressed
+  const [enlarged, setEnlarged] = useState(null) // summary: the card shown big (null = none)
+
+  /**
+   * setTimeout that is cancelled when the opening closes:
+   * a timer must never change the state of a component that is no longer on screen.
+   * @param {Function} action
+   * @param {number} ms
+   * @returns {void}
+   */
+  function later(action, ms) {
+    timersRef.current.push(setTimeout(action, ms))
+  }
+  // Cleanup: when the component leaves the screen, all the timers still running are cancelled
+  useEffect(() => () => timersRef.current.forEach(clearTimeout), [])
+
+  const mobile = useIsMobile()
+  const [current, setCurrent] = useState(0) // mobile: the card shown
+  const [packIndex, setPackIndex] = useState(0) // the pack being opened
+  const { cardList, summary: packSummary } = packs[packIndex]
+  const allCards = packs.flatMap((pack) => pack.cardList) // for the final summary
+  const manyPacks = packs.length > 1
+  const lastPack = packIndex === packs.length - 1
+  const allFlipped = flippedSet.size === cardList.length
+  const fan = cardList.length &lt;= 5
+
+  // While the opening is on screen the page underneath does not scroll
+  useEffect(() => {
+    const before = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => { document.body.style.overflow = before }
+  }, [])
+
+  // At the start the keyboard focus goes on the pack; when the cards come out, on the first card
+  // (on mobile also when the next card arrives; in the summary, on the first button)
+  useEffect(() => {
+    if (phase === 'closed') packRef.current?.focus()
+    if (phase === 'cards' || phase === 'summary') handRef.current?.querySelector('button')?.focus()
+  }, [phase, current, packIndex])
+
+  // Desktop: after "Gira tutte" its button disappears and the focus would leave the window;
+  // when all the cards are flipped, it goes on the first button at the bottom
+  useEffect(() => {
+    if (phase === 'cards' &amp;&amp; allFlipped &amp;&amp; flippingAll) controlsRef.current?.querySelector('button')?.focus()
+  }, [phase, allFlipped, flippingAll])
+
+  /** Opens the pack: shake → strip flying away + light → cards. */
+  function openPack() {
+    if (phase !== 'closed') return
+    setPhase('opening')
+    setHint('')
+    const reduced = reducedMotion()
+    later(() => setOpen(true), reduced ? 0 : SHAKE_MS)
+    later(() => setPhase('cards'), reduced ? 150 : SHAKE_MS + TEAR_MS)
+  }
+
+  // ---- Tearing with the finger or the mouse ----
+  // A click (moves less than 6 px) opens straight away; a drag along the top edge tears it.
+  /** Pointer pressed on the pack: remembers where the drag started. */
+  function onDown(event) {
+    if (phase !== 'closed') return
+    const r = event.currentTarget.getBoundingClientRect()
+    dragRef.current = {
+      x0: event.clientX,
+      y0: event.clientY,
+      width: r.width,
+      atTop: event.clientY - r.top &lt; r.height * 0.35,
+      moved: false,
+    }
+    event.currentTarget.setPointerCapture(event.pointerId)
+  }
+  /** Pointer moving: along the top edge it tears the pack. */
+  function onMove(event) {
+    const t = dragRef.current
+    if (!t) return
+    if (Math.abs(event.clientX - t.x0) + Math.abs(event.clientY - t.y0) > 6) t.moved = true
+    if (!t.atTop || !t.moved) return
+    const p = Math.min(Math.max((event.clientX - t.x0) / (t.width * 0.8), 0), 1)
+    setTear(p)
+    if (p >= 1) {
+      dragRef.current = null
+      openPack()
+    }
+  }
+  /** Pointer released: a click opens the pack, a short drag shows a hint. */
+  function onUp() {
+    const t = dragRef.current
+    if (!t) return
+    dragRef.current = null
+    if (!t.moved) return openPack() // it was a click
+    setTear(0)
+    setHint('packOpening.hintAlmost')
+  }
+
+  /**
+   * Changes the flipped cards (in the ref and in the state together).
+   * @param {Set&lt;number>} flipped - positions of the flipped cards
+   * @returns {void}
+   */
+  function setFlipped(flipped) {
+    flippedRef.current = flipped
+    setFlippedSet(flipped)
+  }
+
+  /**
+   * Flips a card. If it is legendary: announcement, sparkles and shaking.
+   * It reads flippedRef: a card flipped by hand while "Gira tutte" is running is not flipped twice.
+   * @param {number} i - position of the card
+   * @returns {void}
+   */
+  function flip(i) {
+    if (flippedRef.current.has(i)) return
+    setFlipped(new Set(flippedRef.current).add(i))
+    if (cardList[i].rarity === 'Leggendaria') {
+      setAnnouncement(t('packOpening.legendary'))
+      setShaking(true)
+      later(() => setShaking(false), 400)
+    }
+  }
+
+  /** Flips the remaining cards, one after the other. Only once: the button is then disabled. */
+  function flipAll() {
+    if (flippingAll) return
+    setFlippingAll(true)
+    cardList.forEach((_, i) => {
+      if (!flippedRef.current.has(i)) later(() => flip(i), i * 220)
+    })
+  }
+
+  /** Brings the next pack, closed: the player has to tear it open too. */
+  function nextPack() {
+    // The timers of the previous pack (e.g. "Gira tutte") must not flip the cards of the new one
+    timersRef.current.forEach(clearTimeout)
+    timersRef.current = []
+    setFlippingAll(false)
+    setPackIndex(packIndex + 1)
+    setPhase('closed')
+    setOpen(false)
+    setFlipped(new Set())
+    setAnnouncement('')
+    setTear(0)
+    setHint('packOpening.hintStart')
+    setCurrent(0)
+  }
+
+  /** After the cards of a pack: the next pack, or the summary after the last one. */
+  function afterPack() {
+    setAnnouncement('')
+    if (lastPack) setPhase('summary')
+    else nextPack()
+  }
+
+  /** Mobile: from the current card to the next one; after the last card, the next pack or the summary. */
+  function next() {
+    setAnnouncement('')
+    if (current &lt; cardList.length - 1) setCurrent(current + 1)
+    else afterPack()
+  }
+
+  /** Mobile: skips the remaining cards of this pack (the next pack still has to be torn open). */
+  function skipPack() {
+    setFlipped(new Set(cardList.map((_, i) => i)))
+    afterPack()
+  }
+
+  // Text of the button after the last card of a pack
+  const afterPackLabel = lastPack ? t('packOpening.seeSummary') : t('packOpening.nextPack')
+
+  /**
+   * One card of the opening (face down, it turns when tapped).
+   * @param {object} card
+   * @param {number} i - position of the card
+   * @param {boolean} [single=false] - mobile: the big card alone
+   * @returns {JSX.Element}
+   */
+  function renderCard(card, i, single = false) {
+    const pos = i - (cardList.length - 1) / 2 // -2 … 2 with 5 cards
+    const flipped = flippedSet.has(i)
+    const rarity = card.rarity === 'Rara' ? 'opening-rare' : card.rarity === 'Leggendaria' ? 'opening-legendary' : ''
+    return (
+      &lt;li key={`${card.id ?? 'c'}-${i}`} className="pack-opening__item">
+        &lt;button
+          type="button"
+          onClick={() => flip(i)}
+          aria-label={flipped ? t(card.isNew ? 'packOpening.cardNew' : 'packOpening.card', { name: card.name, rarity: label(card.rarity) }) : t('packOpening.cardFaceDownFlip', { value: i + 1 })}
+          className={`opening-card ${rarity} ${flipped ? 'opening-flipped' : ''} ${single ? 'opening-single' : ''}`}
+          style={{ '--opening-i': single ? 0 : i, '--opening-pos': pos, '--opening-y': `${Math.abs(pos) * 10}px` }}
+        >
+          &lt;span className="opening-faces">
+            {/* Back of the card: the same image as the first card of the deck piles (MatchDeck) */}
+            &lt;span className="opening-face opening-back">
+              &lt;img src="/images/deck/front.webp" alt="" />
+            &lt;/span>
+            &lt;span className="opening-face opening-front">
+              &lt;CardImage card={card} className="pack-opening__card-image" />
+              {card.isNew &amp;&amp; &lt;span className="opening-new">{t('packOpening.new')}&lt;/span>}
+              {flipped &amp;&amp; card.rarity === 'Leggendaria' &amp;&amp; &lt;Sparkles />}
+            &lt;/span>
+          &lt;/span>
+        &lt;/button>
+      &lt;/li>
+    )
+  }
+
+  // Buttons at the end of the opening, in the summary
+  const endButtons = (
+    &lt;>
+      &lt;button type="button" className="opening-button opening-primary" onClick={onDone}>{t('packOpening.seeTheCards')}&lt;/button>
+      &lt;button type="button" className="opening-button" onClick={onBack}>{t('packOpening.backToPacks')}&lt;/button>
+    &lt;/>
+  )
+
+  // Summary: all the cards found, with the sentence and the buttons. A card opens big when clicked
+  if (phase === 'summary') {
+    return (
+      &lt;div className="opening-screen" role="dialog" aria-modal="true" aria-label={t('packOpening.packOpening')}>
+        &lt;div className="opening-stage opening-summary">
+          &lt;h2 className="opening-summary-title">{t('packOpening.summaryTitle', { count: allCards.length })}&lt;/h2>
+          {summary &amp;&amp; &lt;p className="opening-pill">{summary}&lt;/p>}
+          {notice &amp;&amp; &lt;p className="opening-pill" role="alert">{notice}&lt;/p>}
+          &lt;p className="opening-pill">{t('packOpening.tapToEnlarge')}&lt;/p>
+          &lt;ul className="opening-summary-grid" aria-label={t('packOpening.cardsFound')}>
+            {allCards.map((card, i) => (
+              &lt;li key={`${card.id ?? 'c'}-${i}`} className="opening-summary-card">
+                &lt;button
+                  type="button"
+                  onClick={() => setEnlarged(card)}
+                  aria-label={t('packOpening.enlargeCard', { name: card.name })}
+                  className="opening-summary-button"
+                >
+                  &lt;CardImage card={card} className="pack-opening__card-image" />
+                &lt;/button>
+                {card.isNew &amp;&amp; &lt;span className="opening-new">{t('packOpening.new')}&lt;/span>}
+              &lt;/li>
+            ))}
+          &lt;/ul>
+          &lt;div ref={handRef} className="opening-controls">{endButtons}&lt;/div>
+        &lt;/div>
+        {enlarged &amp;&amp; &lt;EnlargedCard card={enlarged} onClose={() => setEnlarged(null)} />}
+      &lt;/div>
+    )
+  }
+
+  return (
+    &lt;div className="opening-screen" role="dialog" aria-modal="true" aria-label={t('packOpening.packOpening')}>
+      &lt;div className={`opening-stage ${shaking ? 'opening-tremble' : ''} ${phase === 'cards' &amp;&amp; mobile ? 'opening-fit' : ''}`}>
+        &lt;div className={`opening-rays ${open ? 'opening-lit' : ''}`} />
+
+        {/* Not all the packs could be opened: the warning before the first pack, and at the end with one pack only */}
+        {notice &amp;&amp; ((phase === 'closed' &amp;&amp; packIndex === 0) || (!manyPacks &amp;&amp; allFlipped)) &amp;&amp; (
+          &lt;p className="opening-pill" role="alert">{notice}&lt;/p>
+        )}
+
+        {/* More packs: which one is being opened */}
+        {manyPacks &amp;&amp; (
+          &lt;p className="opening-pill" aria-live="polite">{t('packOpening.packOf', { value: packIndex + 1, total: packs.length })}&lt;/p>
+        )}
+
+        &lt;p className="opening-announcement" aria-live="polite">
+          {announcement &amp;&amp; &lt;span className="opening-pill">{announcement}&lt;/span>}
+        &lt;/p>
+
+        {phase !== 'cards' ? (
+          &lt;button
+            key={packIndex}
+            ref={packRef}
+            type="button"
+            aria-label={t('packOpening.openThePack')}
+            className={`opening-pack ${tear > 0 ? 'opening-pulling' : ''} ${phase === 'opening' &amp;&amp; !open ? 'opening-shake' : ''} ${open ? 'opening-opened' : ''}`}
+            style={tear > 0 &amp;&amp; phase === 'closed' ? { transform: `rotate(${tear * 2}deg)` } : undefined}
+            onPointerDown={onDown}
+            onPointerMove={onMove}
+            onPointerUp={onUp}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault()
+                openPack()
+              }
+            }}
+          >
+            &lt;img className="opening-pack-bottom" src="/images/pack.webp" alt="" />
+            &lt;img className="opening-pack-top" src="/images/pack.webp" alt="" />
+            {phase === 'closed' &amp;&amp; (
+              &lt;span className="opening-tear" aria-hidden="true">
+                &lt;i style={{ width: `${tear * 100}%` }} />
+              &lt;/span>
+            )}
+          &lt;/button>
+        ) : (
+          mobile ? (
+            &lt;>
+              {/* Mobile: one big card at a time. key = the card: every card comes in with its animation */}
+              &lt;p className="opening-pill" aria-live="polite">{t('packOpening.cardOf', { value: current + 1, total: cardList.length })}&lt;/p>
+              &lt;ul ref={handRef} key={current} className="opening-hand opening-hand-single" aria-label={t('packOpening.cardsFound')}>
+                {renderCard(cardList[current], current, true)}
+              &lt;/ul>
+            &lt;/>
+          ) : (
+            &lt;ul ref={handRef} className={`opening-hand ${fan ? 'opening-fan' : ''}`} aria-label={t('packOpening.cardsFound')}>
+              {cardList.map((card, i) => renderCard(card, i))}
+            &lt;/ul>
+          )
+        )}
+
+        {/* Messages for the screen reader: only the hint of the closed pack (it changes after a short drag)
+            and the sentence of the pack when all its cards are flipped. Not on the whole controls box:
+            on mobile it would read all its texts again at every card. */}
+        &lt;p className="visually-hidden" aria-live="polite">
+          {phase === 'closed' &amp;&amp; hint ? t(hint) : ''}
+          {phase === 'cards' &amp;&amp; allFlipped ? packSummary : ''}
+        &lt;/p>
+
+        {/* Hints and controls at the bottom */}
+        &lt;div ref={controlsRef} className="opening-controls">
+          {phase === 'closed' &amp;&amp; hint &amp;&amp; &lt;p className="opening-pill">{t(hint)}&lt;/p>}
+          {/* Mobile: flip the card, then the next one; "Salta" goes straight to the summary */}
+          {phase === 'cards' &amp;&amp; mobile &amp;&amp; !flippedSet.has(current) &amp;&amp; (
+            &lt;>
+              &lt;p className="opening-pill">{t('packOpening.tapTheCard')}&lt;/p>
+              &lt;button type="button" className="opening-button" onClick={skipPack}>
+                {lastPack ? t('packOpening.skip') : t('packOpening.skipPack')}
+              &lt;/button>
+            &lt;/>
+          )}
+          {phase === 'cards' &amp;&amp; mobile &amp;&amp; flippedSet.has(current) &amp;&amp; (
+            &lt;button type="button" className="opening-button opening-primary" onClick={next}>
+              {current &lt; cardList.length - 1 ? t('packOpening.nextCard') : afterPackLabel}
+            &lt;/button>
+          )}
+          {/* Desktop: all the cards together */}
+          {phase === 'cards' &amp;&amp; !mobile &amp;&amp; !allFlipped &amp;&amp; (
+            &lt;>
+              &lt;p className="opening-pill">{t('packOpening.tapACardTo')}&lt;/p>
+              &lt;button type="button" className="opening-button" onClick={flipAll} disabled={flippingAll}>{t('packOpening.flipAll')}&lt;/button>
+            &lt;/>
+          )}
+          {/* Desktop: the next pack, or after the last one the summary page, where the cards can be seen big */}
+          {phase === 'cards' &amp;&amp; !mobile &amp;&amp; allFlipped &amp;&amp; (
+            &lt;>
+              {packSummary &amp;&amp; &lt;p className="opening-pill">{packSummary}&lt;/p>}
+              &lt;button type="button" className="opening-button opening-primary" onClick={afterPack}>
+                {afterPackLabel}
+              &lt;/button>
+            &lt;/>
+          )}
+        &lt;/div>
+      &lt;/div>
+    &lt;/div>
+  )
+}
+
+/**
+ * Golden sparkles flying away from the legendary card (18, in a circle).
+ * @returns {JSX.Element}
+ */
+function Sparkles() {
+  return (
+    &lt;span aria-hidden="true">
+      {Array.from({ length: 18 }, (_, k) => {
+        const angle = (k / 18) * Math.PI * 2
+        const distance = 70 + (k % 3) * 25
+        return (
+          &lt;span
+            key={k}
+            className="opening-sparkle"
+            style={{ '--opening-dx': `${Math.cos(angle) * distance}px`, '--opening-dy': `${Math.sin(angle) * distance}px` }}
+          />
+        )
+      })}
+    &lt;/span>
+  )
+}
+</code></pre>
+        </article>
+    </section>
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Global</h3><ul><li><a href="global.html#Avatar">Avatar</a></li><li><a href="global.html#Band">Band</a></li><li><a href="global.html#Bar">Bar</a></li><li><a href="global.html#CardGrid">CardGrid</a></li><li><a href="global.html#ChallengeAccepted">ChallengeAccepted</a></li><li><a href="global.html#ChallengeEnded">ChallengeEnded</a></li><li><a href="global.html#ChooseStarter">ChooseStarter</a></li><li><a href="global.html#Clash">Clash</a></li><li><a href="global.html#Content">Content</a></li><li><a href="global.html#Counters">Counters</a></li><li><a href="global.html#CreditInfo">CreditInfo</a></li><li><a href="global.html#Damage">Damage</a></li><li><a href="global.html#DataColumn">DataColumn</a></li><li><a href="global.html#DeckCard">DeckCard</a></li><li><a href="global.html#DeckStatus">DeckStatus</a></li><li><a href="global.html#ECHO_IDS">ECHO_IDS</a></li><li><a href="global.html#ECHO_NAMES">ECHO_NAMES</a></li><li><a href="global.html#Editor">Editor</a></li><li><a href="global.html#FriendStep">FriendStep</a></li><li><a href="global.html#LANGUAGES">LANGUAGES</a></li><li><a href="global.html#LanguageProvider">LanguageProvider</a></li><li><a href="global.html#LinkButton">LinkButton</a></li><li><a href="global.html#LoadingColumn">LoadingColumn</a></li><li><a href="global.html#LoggedApp">LoggedApp</a></li><li><a href="global.html#MarketLocked">MarketLocked</a></li><li><a href="global.html#MyCardStep">MyCardStep</a></li><li><a href="global.html#NoDeck">NoDeck</a></li><li><a href="global.html#NoResults">NoResults</a></li><li><a href="global.html#Notice">Notice</a></li><li><a href="global.html#PAGE_SIZE">PAGE_SIZE</a></li><li><a href="global.html#PASSWORD_RULES">PASSWORD_RULES</a></li><li><a href="global.html#PROTOCOL">PROTOCOL</a></li><li><a href="global.html#PastProposal">PastProposal</a></li><li><a href="global.html#Pile">Pile</a></li><li><a href="global.html#Player">Player</a></li><li><a href="global.html#PointsNotice">PointsNotice</a></li><li><a href="global.html#Progress">Progress</a></li><li><a href="global.html#RARITY_BY_LEVEL">RARITY_BY_LEVEL</a></li><li><a href="global.html#ReceivedProposal">ReceivedProposal</a></li><li><a href="global.html#SecondsLeft">SecondsLeft</a></li><li><a href="global.html#SentProposal">SentProposal</a></li><li><a href="global.html#Sparkles">Sparkles</a></li><li><a href="global.html#StarterDeck">StarterDeck</a></li><li><a href="global.html#StatValue">StatValue</a></li><li><a href="global.html#Stats">Stats</a></li><li><a href="global.html#Tag">Tag</a></li><li><a href="global.html#TheirCardStep">TheirCardStep</a></li><li><a href="global.html#Tray">Tray</a></li><li><a href="global.html#UserProvider">UserProvider</a></li><li><a href="global.html#acceptChallenge">acceptChallenge</a></li><li><a href="global.html#acceptFriendRequest">acceptFriendRequest</a></li><li><a href="global.html#acceptTrade">acceptTrade</a></li><li><a href="global.html#addFriend">addFriend</a></li><li><a href="global.html#apiDelete">apiDelete</a></li><li><a href="global.html#apiGet">apiGet</a></li><li><a href="global.html#apiPost">apiPost</a></li><li><a href="global.html#apiPut">apiPut</a></li><li><a href="global.html#applyLanguage">applyLanguage</a></li><li><a href="global.html#authErrorText">authErrorText</a></li><li><a href="global.html#backendReason">backendReason</a></li><li><a href="global.html#buy">buy</a></li><li><a href="global.html#bytes">bytes</a></li><li><a href="global.html#cancelChallenge">cancelChallenge</a></li><li><a href="global.html#cancelProposal">cancelProposal</a></li><li><a href="global.html#cancelSearch">cancelSearch</a></li><li><a href="global.html#capitalize">capitalize</a></li><li><a href="global.html#cardFromBackend">cardFromBackend</a></li><li><a href="global.html#changePassword">changePassword</a></li><li><a href="global.html#characters">characters</a></li><li><a href="global.html#chooseStarterDeck">chooseStarterDeck</a></li><li><a href="global.html#chosenLanguage">chosenLanguage</a></li><li><a href="global.html#clearToken">clearToken</a></li><li><a href="global.html#collectionData">collectionData</a></li><li><a href="global.html#convertCopies">convertCopies</a></li><li><a href="global.html#countFilters">countFilters</a></li><li><a href="global.html#countIncomingTrades">countIncomingTrades</a></li><li><a href="global.html#currentLocale">currentLocale</a></li><li><a href="global.html#deckFromBackend">deckFromBackend</a></li><li><a href="global.html#declineFriendRequest">declineFriendRequest</a></li><li><a href="global.html#declineTrade">declineTrade</a></li><li><a href="global.html#deleteDeck">deleteDeck</a></li><li><a href="global.html#deviceName">deviceName</a></li><li><a href="global.html#errorMessage">errorMessage</a></li><li><a href="global.html#exit">exit</a></li><li><a href="global.html#exitEverywhere">exitEverywhere</a></li><li><a href="global.html#expiresSoon">expiresSoon</a></li><li><a href="global.html#filterCards">filterCards</a></li><li><a href="global.html#find">find</a></li><li><a href="global.html#findEcho">findEcho</a></li><li><a href="global.html#forgetCollection">forgetCollection</a></li><li><a href="global.html#getAccount">getAccount</a></li><li><a href="global.html#getAllCards">getAllCards</a></li><li><a href="global.html#getAvailableCards">getAvailableCards</a></li><li><a href="global.html#getCard">getCard</a></li><li><a href="global.html#getCardsToAsk">getCardsToAsk</a></li><li><a href="global.html#getCatalog">getCatalog</a></li><li><a href="global.html#getChallenge">getChallenge</a></li><li><a href="global.html#getCollection">getCollection</a></li><li><a href="global.html#getCollectionFilters">getCollectionFilters</a></li><li><a href="global.html#getCurrentSearch">getCurrentSearch</a></li><li><a href="global.html#getDashboard">getDashboard</a></li><li><a href="global.html#getDeck">getDeck</a></li><li><a href="global.html#getDeckFilters">getDeckFilters</a></li><li><a href="global.html#getDecks">getDecks</a></li><li><a href="global.html#getDetail">getDetail</a></li><li><a href="global.html#getFriendList">getFriendList</a></li><li><a href="global.html#getMatch">getMatch</a></li><li><a href="global.html#getMatchHistory">getMatchHistory</a></li><li><a href="global.html#getMyTradeCards">getMyTradeCards</a></li><li><a href="global.html#getPacks">getPacks</a></li><li><a href="global.html#getProfile">getProfile</a></li><li><a href="global.html#getReceivedChallenges">getReceivedChallenges</a></li><li><a href="global.html#getReplay">getReplay</a></li><li><a href="global.html#getRequests">getRequests</a></li><li><a href="global.html#getSearch">getSearch</a></li><li><a href="global.html#getSessions">getSessions</a></li><li><a href="global.html#getShop">getShop</a></li><li><a href="global.html#getStarterDecks">getStarterDecks</a></li><li><a href="global.html#getTrade">getTrade</a></li><li><a href="global.html#getTrades">getTrades</a></li><li><a href="global.html#getTrials">getTrials</a></li><li><a href="global.html#getUser">getUser</a></li><li><a href="global.html#goToLogin">goToLogin</a></li><li><a href="global.html#howLongAgo">howLongAgo</a></li><li><a href="global.html#initials">initials</a></li><li><a href="global.html#isPasswordValid">isPasswordValid</a></li><li><a href="global.html#isPublicPath">isPublicPath</a></li><li><a href="global.html#listenToNotifications">listenToNotifications</a></li><li><a href="global.html#loadMatch">loadMatch</a></li><li><a href="global.html#localized">localized</a></li><li><a href="global.html#login">login</a></li><li><a href="global.html#makeError">makeError</a></li><li><a href="global.html#mySide">mySide</a></li><li><a href="global.html#normalizeCard">normalizeCard</a></li><li><a href="global.html#openPacks">openPacks</a></li><li><a href="global.html#outcomeText">outcomeText</a></li><li><a href="global.html#proposalFromBackend">proposalFromBackend</a></li><li><a href="global.html#readJson">readJson</a></li><li><a href="global.html#readToken">readToken</a></li><li><a href="global.html#readableDate">readableDate</a></li><li><a href="global.html#reducedMotion">reducedMotion</a></li><li><a href="global.html#refreshToken">refreshToken</a></li><li><a href="global.html#register">register</a></li><li><a href="global.html#rejectChallenge">rejectChallenge</a></li><li><a href="global.html#remember">remember</a></li><li><a href="global.html#removeFriend">removeFriend</a></li><li><a href="global.html#replayFromEngine">replayFromEngine</a></li><li><a href="global.html#request">request</a></li><li><a href="global.html#requestPasswordReset">requestPasswordReset</a></li><li><a href="global.html#resendVerification">resendVerification</a></li><li><a href="global.html#resetPassword">resetPassword</a></li><li><a href="global.html#saveDeck">saveDeck</a></li><li><a href="global.html#saveLanguage">saveLanguage</a></li><li><a href="global.html#saveToken">saveToken</a></li><li><a href="global.html#screenReaderText">screenReaderText</a></li><li><a href="global.html#secondsTo">secondsTo</a></li><li><a href="global.html#sendChallenge">sendChallenge</a></li><li><a href="global.html#sendProposal">sendProposal</a></li><li><a href="global.html#shrinkTexts">shrinkTexts</a></li><li><a href="global.html#siteLink">siteLink</a></li><li><a href="global.html#socketUrl">socketUrl</a></li><li><a href="global.html#startLanguage">startLanguage</a></li><li><a href="global.html#startRandomMatch">startRandomMatch</a></li><li><a href="global.html#summary">summary</a></li><li><a href="global.html#timeAgo">timeAgo</a></li><li><a href="global.html#timeLeft">timeLeft</a></li><li><a href="global.html#translate">translate</a></li><li><a href="global.html#translateValue">translateValue</a></li><li><a href="global.html#u">u</a></li><li><a href="global.html#unwrapEnvelope">unwrapEnvelope</a></li><li><a href="global.html#useAutoRefresh">useAutoRefresh</a></li><li><a href="global.html#useCountDown">useCountDown</a></li><li><a href="global.html#useIsMobile">useIsMobile</a></li><li><a href="global.html#useLanguage">useLanguage</a></li><li><a href="global.html#useNewRequests">useNewRequests</a></li><li><a href="global.html#useOnline">useOnline</a></li><li><a href="global.html#useRequestAction">useRequestAction</a></li><li><a href="global.html#useUser">useUser</a></li><li><a href="global.html#verifyEmail">verifyEmail</a></li><li><a href="global.html#zone">zone</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.4</a> on Wed Dec 09 2026 19:52:09 GMT+0000 (Coordinated Universal Time)
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
+</html>

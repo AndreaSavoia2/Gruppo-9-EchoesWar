@@ -72,7 +72,7 @@ export default function DeckEditor() {
  * The backend does not allow to edit or delete it, so there are no buttons.
  *
  * @param {object} props - the component props
- * @param {{ name: string, echoes: string[], cardList: { cardId: number, copies: number, card: object }[] }} props.deck
+ * @param {{ name: string, echoes: Array.<string>, cardList: Array.<{ cardId: number, copies: number, card: object }> }} props.deck
  * @returns {JSX.Element}
  */
 function StarterDeck({ deck }) {
@@ -117,7 +117,7 @@ function StarterDeck({ deck }) {
  * @param {string|number} [props.id] - id of the deck to edit (none = new deck)
  * @param {string[]} props.echoes
  * @param {string} [props.initialName='']
- * @param {{ cardId: number, copies: number }[]} [props.initialCards=[]]
+ * @param {Array.<{ cardId: number, copies: number }>} [props.initialCards=[]]
  * @returns {JSX.Element}
  */
 function Editor({ id, echoes, initialName = '', initialCards = [] }) {

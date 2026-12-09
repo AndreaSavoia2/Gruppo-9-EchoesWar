@@ -6,7 +6,7 @@ import './Tabs.scss'
  * tabs: [{ id, label, path }] · active: id of the selected tab
  *
  * @param {object} props - the component props
- * @param {{ id: string, label: string, path: string }[]} props.tabs
+ * @param {Array.<{ id: string, label: string, path: string }>} props.tabs
  * @param {string} props.active
  * @param {string} props.label - accessible name of the tab list
  * @param {string} [props.className='tabs--default-width']

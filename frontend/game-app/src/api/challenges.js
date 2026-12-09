@@ -66,7 +66,7 @@ export function cancelChallenge(id) {
 /**
  * The challenges you received and still have to answer, in the format of the Requests page.
  * CONNECTED: GET /challenges/received
- * @returns {Promise<{ id: number, kind: 'challenge', from: { name: string }, receivedOn: string }[]>}
+ * @returns {Promise.<Array.<{ id: number, kind: 'challenge', from: { name: string }, receivedOn: string }>>}
  */
 export async function getReceivedChallenges() {
   const received = (await apiGet('/challenges/received')) ?? []

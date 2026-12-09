@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Source: api/decks.js</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Source: api/decks.js</h1>
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>import { apiDelete, apiGet, apiPost, apiPut } from './client'
+import { ECHO_IDS, ECHO_NAMES, SCHOOL_NAMES, cardFromBackend } from './backend'
+import { getAllCards } from './collection'
+import { DECK_RULES } from '../data/rules'
+import { translate } from '../i18n/translate'
+
+// TO BE CONFIRMED with the backend: the maximum number of decks you can have
+const MAX_DECKS = 20
+
+/**
+ * The detail of a deck, exactly as it comes from the backend.
+ * CONNECTED: GET /private/decks/{id}
+ *   → { id, name, status, totalCards, totalCost, factions: [{ id, nameIt }], cards: [CardResponse] }
+ *   (in "cards", quantity = copies of that card IN THE DECK)
+ * @param {string|number} id
+ * @returns {Promise&lt;object>}
+ */
+function getDetail(id) {
+  return apiGet(`/private/decks/${id}`)
+}
+
+/**
+ * Turns the detail of a deck into the deck list format.
+ * A deck is "valid" if it has exactly 30 cards and at most 98 points.
+ * @param {object} d - deck detail from the backend
+ * @returns {object}
+ */
+function deckFromBackend(d) {
+  const reasons = []
+  if (d.totalCards !== DECK_RULES.cards) reasons.push(translate('api.deckCards', { count: d.totalCards, total: DECK_RULES.cards }))
+  if (d.totalCost > DECK_RULES.points) reasons.push(translate('api.deckPoints', { count: d.totalCost, total: DECK_RULES.points }))
+  return {
+    id: d.id,
+    name: d.name,
+    starter: d.deckType === 'STARTER',
+    valid: reasons.length === 0,
+    reason: reasons[0] ?? null,
+    cardCount: d.totalCards,
+    maxCards: DECK_RULES.cards,
+    points: d.totalCost,
+    maxPoints: DECK_RULES.points,
+    schools: (d.factions ?? []).map((f) => f.nameIt), // the 2 Echoes of the deck
+    cardSchools: [...new Set((d.cards ?? []).map((c) => c.schoolNameIt))], // for the "School" filter
+  }
+}
+
+/**
+ * The player's decks, with filters and sorting (applied here in the browser).
+ * CONNECTED: GET /private/decks?status=READY + the detail of every deck
+ *   (the backend list has no cards and points, the detail does)
+ * @param {{ school: (Array.&lt;string>|undefined), echo: (Array.&lt;string>|undefined), sort: (Array.&lt;string>|undefined)}} [filters]
+ * @returns {Promise&lt;{ total: number, maximum: number, decks: object[] }>}
+ */
+export async function getDecks(filters = {}) {
+  const list = (await apiGet('/private/decks?status=READY')) ?? []
+  const details = await Promise.all(list.map((m) => getDetail(m.id)))
+  const everyone = details.map(deckFromBackend)
+
+  const school = filters.school ?? []
+  const echo = filters.echo ?? []
+  let decks = everyone.filter(
+    (m) =>
+      (school.length === 0 || school.some((s) => m.cardSchools.includes(s))) &amp;&amp;
+      (echo.length === 0 || echo.some((e) => m.schools.includes(e))),
+  )
+
+  const sort = [].concat(filters.sort ?? [])[0]
+  if (sort === 'Nome (A-Z)') decks = [...decks].sort((a, b) => a.name.localeCompare(b.name))
+  else if (sort === 'Punti') decks = [...decks].sort((a, b) => b.points - a.points)
+  else decks = [...decks].sort((a, b) => b.id - a.id) // "Most recent" (higher id = newer)
+
+  return { total: everyone.length, maximum: MAX_DECKS, decks }
+}
+
+/**
+ * The possible values of the deck list filters (fixed).
+ * @returns {Promise&lt;{ school: string[], echo: string[], sort: string[] }>}
+ */
+export async function getDeckFilters() {
+  return { school: SCHOOL_NAMES, echo: ECHO_NAMES, sort: ['Più recenti', 'Nome (A-Z)', 'Punti'] }
+}
+
+/**
+ * A deck to edit.
+ * CONNECTED: GET /private/decks/{id}
+ * @param {string|number} id
+ * starter = true for the starter deck chosen at the first login: the backend does not allow to edit or delete it.
+ * @returns {Promise.&lt;{ id: number, name: string, starter: boolean, echoes: Array.&lt;string>, cardList: Array.&lt;{ cardId: number, copies: number, card: object }> }>}
+ */
+export async function getDeck(id) {
+  const d = await getDetail(id)
+  return {
+    id: d.id,
+    name: d.name,
+    starter: d.deckType === 'STARTER',
+    echoes: (d.factions ?? []).map((f) => f.nameIt),
+    cardList: (d.cards ?? []).map((c) => ({ cardId: c.id, copies: c.quantity ?? 1, card: cardFromBackend(c) })),
+  }
+}
+
+/**
+ * The cards you OWN from the 2 chosen Echoes (to build the deck).
+ * CONNECTED: uses the collection (GET /private/collections) and filters by Echo.
+ * @param {string[]} echoes - e.g. ["Sapienza", "Oblio"]
+ * @returns {Promise&lt;object[]>}
+ */
+export async function getAvailableCards(echoes) {
+  const all = await getAllCards()
+  return all.filter((card) => echoes.includes(card.echo))
+}
+
+/**
+ * Saves the deck: new (POST) or edited (PUT).
+ * CONNECTED:
+ *   POST /private/decks      { name, factionIds: [1, 3], cards: [{ cardId, quantity }] }
+ *   PUT  /private/decks/{id} { name, cards: [{ cardId, quantity }] }
+ * @param {{ name: string, echoes: Array.&lt;string>, cardList: Array.&lt;{ cardId: number, copies: number }> }} deck
+ * @param {string|number} [id] - if present, edits that deck
+ * @returns {Promise&lt;{ id: number }>}
+ */
+export async function saveDeck(deck, id) {
+  const cards = deck.cardList.map((c) => ({ cardId: c.cardId, quantity: c.copies }))
+  const saved = id
+    ? await apiPut(`/private/decks/${id}`, { name: deck.name, cards })
+    : await apiPost('/private/decks', { name: deck.name, factionIds: deck.echoes.map((e) => ECHO_IDS[e]), cards })
+  return { id: saved?.id }
+}
+
+/**
+ * Deletes a deck.
+ * CONNECTED: DELETE /private/decks/{id}
+ * @param {string|number} id
+ * @returns {Promise&lt;null>}
+ */
+export function deleteDeck(id) {
+  return apiDelete(`/private/decks/${id}`)
+}
+</code></pre>
+        </article>
+    </section>
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Global</h3><ul><li><a href="global.html#Avatar">Avatar</a></li><li><a href="global.html#Band">Band</a></li><li><a href="global.html#Bar">Bar</a></li><li><a href="global.html#CardGrid">CardGrid</a></li><li><a href="global.html#ChallengeAccepted">ChallengeAccepted</a></li><li><a href="global.html#ChallengeEnded">ChallengeEnded</a></li><li><a href="global.html#ChooseStarter">ChooseStarter</a></li><li><a href="global.html#Clash">Clash</a></li><li><a href="global.html#Content">Content</a></li><li><a href="global.html#Counters">Counters</a></li><li><a href="global.html#CreditInfo">CreditInfo</a></li><li><a href="global.html#Damage">Damage</a></li><li><a href="global.html#DataColumn">DataColumn</a></li><li><a href="global.html#DeckCard">DeckCard</a></li><li><a href="global.html#DeckStatus">DeckStatus</a></li><li><a href="global.html#ECHO_IDS">ECHO_IDS</a></li><li><a href="global.html#ECHO_NAMES">ECHO_NAMES</a></li><li><a href="global.html#Editor">Editor</a></li><li><a href="global.html#FriendStep">FriendStep</a></li><li><a href="global.html#LANGUAGES">LANGUAGES</a></li><li><a href="global.html#LanguageProvider">LanguageProvider</a></li><li><a href="global.html#LinkButton">LinkButton</a></li><li><a href="global.html#LoadingColumn">LoadingColumn</a></li><li><a href="global.html#LoggedApp">LoggedApp</a></li><li><a href="global.html#MarketLocked">MarketLocked</a></li><li><a href="global.html#MyCardStep">MyCardStep</a></li><li><a href="global.html#NoDeck">NoDeck</a></li><li><a href="global.html#NoResults">NoResults</a></li><li><a href="global.html#Notice">Notice</a></li><li><a href="global.html#PAGE_SIZE">PAGE_SIZE</a></li><li><a href="global.html#PASSWORD_RULES">PASSWORD_RULES</a></li><li><a href="global.html#PROTOCOL">PROTOCOL</a></li><li><a href="global.html#PastProposal">PastProposal</a></li><li><a href="global.html#Pile">Pile</a></li><li><a href="global.html#Player">Player</a></li><li><a href="global.html#PointsNotice">PointsNotice</a></li><li><a href="global.html#Progress">Progress</a></li><li><a href="global.html#RARITY_BY_LEVEL">RARITY_BY_LEVEL</a></li><li><a href="global.html#ReceivedProposal">ReceivedProposal</a></li><li><a href="global.html#SecondsLeft">SecondsLeft</a></li><li><a href="global.html#SentProposal">SentProposal</a></li><li><a href="global.html#Sparkles">Sparkles</a></li><li><a href="global.html#StarterDeck">StarterDeck</a></li><li><a href="global.html#StatValue">StatValue</a></li><li><a href="global.html#Stats">Stats</a></li><li><a href="global.html#Tag">Tag</a></li><li><a href="global.html#TheirCardStep">TheirCardStep</a></li><li><a href="global.html#Tray">Tray</a></li><li><a href="global.html#UserProvider">UserProvider</a></li><li><a href="global.html#acceptChallenge">acceptChallenge</a></li><li><a href="global.html#acceptFriendRequest">acceptFriendRequest</a></li><li><a href="global.html#acceptTrade">acceptTrade</a></li><li><a href="global.html#addFriend">addFriend</a></li><li><a href="global.html#apiDelete">apiDelete</a></li><li><a href="global.html#apiGet">apiGet</a></li><li><a href="global.html#apiPost">apiPost</a></li><li><a href="global.html#apiPut">apiPut</a></li><li><a href="global.html#applyLanguage">applyLanguage</a></li><li><a href="global.html#authErrorText">authErrorText</a></li><li><a href="global.html#backendReason">backendReason</a></li><li><a href="global.html#buy">buy</a></li><li><a href="global.html#bytes">bytes</a></li><li><a href="global.html#cancelChallenge">cancelChallenge</a></li><li><a href="global.html#cancelProposal">cancelProposal</a></li><li><a href="global.html#cancelSearch">cancelSearch</a></li><li><a href="global.html#capitalize">capitalize</a></li><li><a href="global.html#cardFromBackend">cardFromBackend</a></li><li><a href="global.html#changePassword">changePassword</a></li><li><a href="global.html#characters">characters</a></li><li><a href="global.html#chooseStarterDeck">chooseStarterDeck</a></li><li><a href="global.html#chosenLanguage">chosenLanguage</a></li><li><a href="global.html#clearToken">clearToken</a></li><li><a href="global.html#collectionData">collectionData</a></li><li><a href="global.html#convertCopies">convertCopies</a></li><li><a href="global.html#countFilters">countFilters</a></li><li><a href="global.html#countIncomingTrades">countIncomingTrades</a></li><li><a href="global.html#currentLocale">currentLocale</a></li><li><a href="global.html#deckFromBackend">deckFromBackend</a></li><li><a href="global.html#declineFriendRequest">declineFriendRequest</a></li><li><a href="global.html#declineTrade">declineTrade</a></li><li><a href="global.html#deleteDeck">deleteDeck</a></li><li><a href="global.html#deviceName">deviceName</a></li><li><a href="global.html#errorMessage">errorMessage</a></li><li><a href="global.html#exit">exit</a></li><li><a href="global.html#exitEverywhere">exitEverywhere</a></li><li><a href="global.html#expiresSoon">expiresSoon</a></li><li><a href="global.html#filterCards">filterCards</a></li><li><a href="global.html#find">find</a></li><li><a href="global.html#findEcho">findEcho</a></li><li><a href="global.html#forgetCollection">forgetCollection</a></li><li><a href="global.html#getAccount">getAccount</a></li><li><a href="global.html#getAllCards">getAllCards</a></li><li><a href="global.html#getAvailableCards">getAvailableCards</a></li><li><a href="global.html#getCard">getCard</a></li><li><a href="global.html#getCardsToAsk">getCardsToAsk</a></li><li><a href="global.html#getCatalog">getCatalog</a></li><li><a href="global.html#getChallenge">getChallenge</a></li><li><a href="global.html#getCollection">getCollection</a></li><li><a href="global.html#getCollectionFilters">getCollectionFilters</a></li><li><a href="global.html#getCurrentSearch">getCurrentSearch</a></li><li><a href="global.html#getDashboard">getDashboard</a></li><li><a href="global.html#getDeck">getDeck</a></li><li><a href="global.html#getDeckFilters">getDeckFilters</a></li><li><a href="global.html#getDecks">getDecks</a></li><li><a href="global.html#getDetail">getDetail</a></li><li><a href="global.html#getFriendList">getFriendList</a></li><li><a href="global.html#getMatch">getMatch</a></li><li><a href="global.html#getMatchHistory">getMatchHistory</a></li><li><a href="global.html#getMyTradeCards">getMyTradeCards</a></li><li><a href="global.html#getPacks">getPacks</a></li><li><a href="global.html#getProfile">getProfile</a></li><li><a href="global.html#getReceivedChallenges">getReceivedChallenges</a></li><li><a href="global.html#getReplay">getReplay</a></li><li><a href="global.html#getRequests">getRequests</a></li><li><a href="global.html#getSearch">getSearch</a></li><li><a href="global.html#getSessions">getSessions</a></li><li><a href="global.html#getShop">getShop</a></li><li><a href="global.html#getStarterDecks">getStarterDecks</a></li><li><a href="global.html#getTrade">getTrade</a></li><li><a href="global.html#getTrades">getTrades</a></li><li><a href="global.html#getTrials">getTrials</a></li><li><a href="global.html#getUser">getUser</a></li><li><a href="global.html#goToLogin">goToLogin</a></li><li><a href="global.html#howLongAgo">howLongAgo</a></li><li><a href="global.html#initials">initials</a></li><li><a href="global.html#isPasswordValid">isPasswordValid</a></li><li><a href="global.html#isPublicPath">isPublicPath</a></li><li><a href="global.html#listenToNotifications">listenToNotifications</a></li><li><a href="global.html#loadMatch">loadMatch</a></li><li><a href="global.html#localized">localized</a></li><li><a href="global.html#login">login</a></li><li><a href="global.html#makeError">makeError</a></li><li><a href="global.html#mySide">mySide</a></li><li><a href="global.html#normalizeCard">normalizeCard</a></li><li><a href="global.html#openPacks">openPacks</a></li><li><a href="global.html#outcomeText">outcomeText</a></li><li><a href="global.html#proposalFromBackend">proposalFromBackend</a></li><li><a href="global.html#readJson">readJson</a></li><li><a href="global.html#readToken">readToken</a></li><li><a href="global.html#readableDate">readableDate</a></li><li><a href="global.html#reducedMotion">reducedMotion</a></li><li><a href="global.html#refreshToken">refreshToken</a></li><li><a href="global.html#register">register</a></li><li><a href="global.html#rejectChallenge">rejectChallenge</a></li><li><a href="global.html#remember">remember</a></li><li><a href="global.html#removeFriend">removeFriend</a></li><li><a href="global.html#replayFromEngine">replayFromEngine</a></li><li><a href="global.html#request">request</a></li><li><a href="global.html#requestPasswordReset">requestPasswordReset</a></li><li><a href="global.html#resendVerification">resendVerification</a></li><li><a href="global.html#resetPassword">resetPassword</a></li><li><a href="global.html#saveDeck">saveDeck</a></li><li><a href="global.html#saveLanguage">saveLanguage</a></li><li><a href="global.html#saveToken">saveToken</a></li><li><a href="global.html#screenReaderText">screenReaderText</a></li><li><a href="global.html#secondsTo">secondsTo</a></li><li><a href="global.html#sendChallenge">sendChallenge</a></li><li><a href="global.html#sendProposal">sendProposal</a></li><li><a href="global.html#shrinkTexts">shrinkTexts</a></li><li><a href="global.html#siteLink">siteLink</a></li><li><a href="global.html#socketUrl">socketUrl</a></li><li><a href="global.html#startLanguage">startLanguage</a></li><li><a href="global.html#startRandomMatch">startRandomMatch</a></li><li><a href="global.html#summary">summary</a></li><li><a href="global.html#timeAgo">timeAgo</a></li><li><a href="global.html#timeLeft">timeLeft</a></li><li><a href="global.html#translate">translate</a></li><li><a href="global.html#translateValue">translateValue</a></li><li><a href="global.html#u">u</a></li><li><a href="global.html#unwrapEnvelope">unwrapEnvelope</a></li><li><a href="global.html#useAutoRefresh">useAutoRefresh</a></li><li><a href="global.html#useCountDown">useCountDown</a></li><li><a href="global.html#useIsMobile">useIsMobile</a></li><li><a href="global.html#useLanguage">useLanguage</a></li><li><a href="global.html#useNewRequests">useNewRequests</a></li><li><a href="global.html#useOnline">useOnline</a></li><li><a href="global.html#useRequestAction">useRequestAction</a></li><li><a href="global.html#useUser">useUser</a></li><li><a href="global.html#verifyEmail">verifyEmail</a></li><li><a href="global.html#zone">zone</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.4</a> on Wed Dec 09 2026 19:52:09 GMT+0000 (Coordinated Universal Time)
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
+</html>

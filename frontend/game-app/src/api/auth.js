@@ -94,9 +94,9 @@ export function resetPassword(token, newPassword) {
  *   'network' error  → the backend does not answer (off, wrong address, CORS)
  *   'server' error   → the backend answered with 500 or more
  *   no VITE_API_URL  → the .env file is missing
- * @param {Error & { kind?: string, status?: number }} err
+ * @param {Error} err
  * @param {string} fallback - key used for any other error
- * @returns {{ key: string, values?: object }}
+ * @returns {{ key: string, values: (object|undefined)}}
  */
 export function authErrorText(err, fallback) {
   console.error('[auth]', err)

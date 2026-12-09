@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Source: pages/DeckEditor.jsx</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Source: pages/DeckEditor.jsx</h1>
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>import { useEffect, useMemo, useState } from 'react'
+import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router'
+import AppLayout from '../components/AppLayout'
+import Button from '../components/Button'
+import Modal from '../components/Modal'
+import Skeleton from '../components/Skeleton'
+import ErrorMessage from '../components/ErrorMessage'
+import CardFiltersModal from '../components/decks/CardFiltersModal'
+import { NO_FILTERS, filterCards, countFilters } from '../components/decks/cardFilters'
+import { deleteDeck, getAvailableCards, getDeck, saveDeck } from '../api/decks'
+import { findEcho } from '../data/echoes'
+import { DECK_RULES } from '../data/rules'
+import CardImage from '../components/card/CardImage'
+import { useLanguage } from '../i18n/LanguageContext'
+import EnlargedCard from '../components/collection/EnlargedCard'
+import './DeckEditor.scss'
+
+/**
+ * Deck editor:
+ *   /collection/decks/new/cards?echo=Sapienza&amp;echo=Oblio → new deck (step 2)
+ *   /collection/decks/:id                                  → edits an existing deck
+ *
+ * @returns {JSX.Element}
+ */
+export default function DeckEditor() {
+  const { t } = useLanguage()
+  const { id } = useParams()
+  const [params] = useSearchParams()
+
+  const [deck, setDeck] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+
+  /** Edit: first we download the saved deck (a new deck has no id: nothing to download) */
+  async function load() {
+    try {
+      setDeck(await (id ? getDeck(id) : null))
+      setError(null)
+    } catch (err) {
+      setError(err)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  // [id] = again every time id changes
+  useEffect(() => {
+    load()
+  }, [id])
+
+  if (!id) {
+    const echoes = params.getAll('echo')
+    // Without 2 Echoes the deck cannot be built: back to step 1
+    if (echoes.length !== DECK_RULES.echoes) return &lt;Navigate to="/collection/decks/new" replace />
+    return &lt;Editor echoes={echoes} />
+  }
+
+  return loading || error ? (
+    &lt;AppLayout activePage="collection" mobileBackground="/images/deck-background.webp" desktopBackground="/images/deck-background-desktop.webp">
+      {loading &amp;&amp; &lt;Skeleton className="deck-editor__skeleton" />}
+      {error &amp;&amp; &lt;ErrorMessage text={t('deckEditor.cannotLoadTheDeck')} />}
+    &lt;/AppLayout>
+  ) : deck.starter ? (
+    &lt;StarterDeck deck={deck} />
+  ) : (
+    &lt;Editor id={id} echoes={deck.echoes} initialName={deck.name} initialCards={deck.cardList} />
+  )
+}
+
+/**
+ * The starter deck (chosen at the first login): only to look at.
+ * The backend does not allow to edit or delete it, so there are no buttons.
+ *
+ * @param {object} props - the component props
+ * @param {{ name: string, echoes: Array.&lt;string>, cardList: Array.&lt;{ cardId: number, copies: number, card: object }> }} props.deck
+ * @returns {JSX.Element}
+ */
+function StarterDeck({ deck }) {
+  const { t, label } = useLanguage()
+  const total = deck.cardList.reduce((sum, row) => sum + row.copies, 0)
+  // The card opened in big (null = none). The starter cards are not in the collection,
+  // so this is the only place where the player can look at them closely.
+  const [enlarged, setEnlarged] = useState(null)
+  return (
+    &lt;AppLayout activePage="collection" mobileBackground="/images/deck-background.webp" desktopBackground="/images/deck-background-desktop.webp">
+      &lt;div className="deck-editor__starter-deck-column">
+        &lt;Link to="/collection/decks" className="deck-editor__starter-deck-link">{t('deckEditor.decks')}&lt;/Link>
+        &lt;h1 className="deck-editor__starter-deck-title">{deck.name}&lt;/h1>
+        &lt;p>{t('deckEditor.starterDeckCardsIt', { value: deck.echoes.map(label).join(' + '), total })}&lt;/p>
+        &lt;ul className="deck-editor__starter-deck-list">
+          {deck.cardList.map(({ cardId, copies, card }) => (
+            &lt;li key={cardId} className="deck-editor__starter-deck-item">
+              &lt;button
+                type="button"
+                onClick={() => setEnlarged(card)}
+                aria-label={t('deckEditor.enlargeTheCard', { name: card.name })}
+                className="deck-editor__starter-deck-button"
+              >
+                &lt;CardImage card={card} className="deck-editor__starter-deck-card-image" />
+              &lt;/button>
+              {copies > 1 &amp;&amp; (
+                &lt;span className="deck-editor__starter-deck-label">×{copies}&lt;/span>
+              )}
+            &lt;/li>
+          ))}
+        &lt;/ul>
+      &lt;/div>
+      {enlarged &amp;&amp; &lt;EnlargedCard card={enlarged} onClose={() => setEnlarged(null)} />}
+    &lt;/AppLayout>
+  )
+}
+
+/**
+ * The deck editor: available cards, cards in the deck, counters and saving.
+ *
+ * @param {object} props - the component props
+ * @param {string|number} [props.id] - id of the deck to edit (none = new deck)
+ * @param {string[]} props.echoes
+ * @param {string} [props.initialName='']
+ * @param {Array.&lt;{ cardId: number, copies: number }>} [props.initialCards=[]]
+ * @returns {JSX.Element}
+ */
+function Editor({ id, echoes, initialName = '', initialCards = [] }) {
+  const { t, label } = useLanguage()
+  const navigate = useNavigate()
+  // echoes.join() = "Sapienza,Oblio": this way the request starts again only if the Echoes really change
+  const echoesKey = echoes.join()
+  const [cardList, setCardList] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+
+  /** Downloads the cards you own of the 2 Echoes */
+  async function loadCards() {
+    try {
+      setCardList(await getAvailableCards(echoesKey.split(',')))
+      setError(null)
+    } catch (err) {
+      setError(err)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  // [echoesKey] = again only if the Echoes change
+  useEffect(() => {
+    loadCards()
+  }, [echoesKey])
+
+  // The cards in the deck: { idOfCard: copies }. The insertion order is the order in the tray.
+  const [inDeck, setInDeck] = useState(() =>
+    Object.fromEntries(initialCards.map(({ cardId, copies }) => [cardId, copies])),
+  )
+  const [filters, setFilters] = useState(NO_FILTERS)
+  const [filtersOpen, setFiltersOpen] = useState(false)
+  const [nameOpen, setNameOpen] = useState(false)
+  const [enlarged, setEnlarged] = useState(null) // card shown big, to read its effect
+  const [name, setName] = useState(initialName)
+  const [saving, setSaving] = useState({ inProgress: false, error: null })
+  const [deleteOpen, setDeleteOpen] = useState(false)
+  const [deleting, setDeleting] = useState({ inProgress: false, error: null })
+
+  // Finds a card by id
+  const byId = useMemo(() => Object.fromEntries((cardList ?? []).map((card) => [card.id, card])), [cardList])
+
+  // Deck counts
+  const rows = Object.entries(inDeck)
+    .map(([idOfCard, copies]) => ({ card: byId[idOfCard], copies }))
+    .filter((row) => row.card)
+  const totalCards = rows.reduce((sum, r) => sum + r.copies, 0)
+  const totalPoints = rows.reduce((sum, r) => sum + r.copies * r.card.points, 0)
+  const missing = DECK_RULES.cards - totalCards
+  const pointsOver = totalPoints - DECK_RULES.points
+  const valid = missing === 0 &amp;&amp; pointsOver &lt;= 0
+
+  // The tray: one box for every copy (e.g. ×2 → 2 boxes)
+  const tray = rows.flatMap(({ card, copies }) => Array.from({ length: copies }, () => card))
+
+  // How many copies of a card you can still add
+  const copyLimit = (card) => Math.min(card.amount, DECK_RULES.copies)
+
+  /** Adds one copy of a card to the deck. */
+  function addCard(card) {
+    const copies = inDeck[card.id] ?? 0
+    if (copies >= copyLimit(card) || totalCards >= DECK_RULES.cards) return
+    setInDeck({ ...inDeck, [card.id]: copies + 1 })
+  }
+
+  /** Removes one copy of a card from the deck. */
+  function removeCard(idOfCard) {
+    const { [idOfCard]: copies, ...others } = inDeck
+    setInDeck(copies > 1 ? { ...inDeck, [idOfCard]: copies - 1 } : others)
+  }
+
+  /** Saves the deck (new or edited) and goes back to the deck list. */
+  async function save() {
+    setSaving({ inProgress: true, error: null })
+    try {
+      await saveDeck(
+        { name: name.trim(), echoes, cardList: rows.map(({ card, copies }) => ({ cardId: card.id, copies })) },
+        id,
+      )
+      navigate('/collection/decks')
+    } catch {
+      setSaving({ inProgress: false, error: t('deckEditor.saveFailed') })
+    }
+  }
+
+  const title = id ? initialName : t('newDeck.newDeck')
+  const visibleCards = cardList ? filterCards(cardList, filters) : []
+  const filterCount = countFilters(filters)
+  const closeFilters = () => setFiltersOpen(false)
+  const closeName = () => setNameOpen(false)
+  const closeDelete = () => setDeleteOpen(false)
+
+  /** Deletes the deck (only when editing an existing one) and goes back to the deck list. */
+  async function removeDeck() {
+    setDeleting({ inProgress: true, error: null })
+    try {
+      await deleteDeck(id)
+      navigate('/collection/decks')
+    } catch {
+      setDeleting({ inProgress: false, error: t('deckEditor.deleteFailed') })
+    }
+  }
+
+  return (
+    &lt;AppLayout
+      activePage="collection"
+      mobileBackground="/images/deck-background.webp"
+      desktopBackground="/images/deck-background-desktop.webp"
+      hideMobileMenu
+    >
+      &lt;div className="deck-editor__editor-box">
+        {/* Mobile: deck panel fixed at the top */}
+        &lt;div className="deck-editor__editor-column">
+          &lt;div className="deck-editor__editor-row">
+            &lt;Link to="/collection/decks" className="deck-editor__editor-link">{t('deckEditor.decks')}&lt;/Link>
+            &lt;h1 className="deck-editor__editor-title">{title}&lt;/h1>
+            {id &amp;&amp; (
+              &lt;button
+                type="button"
+                onClick={() => setDeleteOpen(true)}
+                className="deck-editor__editor-button"
+              >{t('deckEditor.delete')}&lt;/button>
+            )}
+          &lt;/div>
+          &lt;Counters echoes={echoes} totalCards={totalCards} totalPoints={totalPoints} pointsOver={pointsOver} />
+          &lt;Tray cardList={tray} onRemove={removeCard} />
+          {pointsOver > 0 &amp;&amp; &lt;PointsNotice />}
+        &lt;/div>
+
+        {/* Desktop: header */}
+        &lt;div className="deck-editor__editor-column-2">
+          &lt;h1 className="deck-editor__editor-title-2">{title}&lt;/h1>
+          &lt;p>
+            {id ? t('deckEditor.editTheCardsOf') : t('deckEditor.step2Of2')}{' '}{t('deckEditor.addCardsOf', { cards: DECK_RULES.cards, value: echoes.map(label).join(' + ') })}&lt;/p>
+          &lt;Link to="/collection/decks" className="deck-editor__editor-link-2">{t('deckEditor.decks')}&lt;/Link>
+        &lt;/div>
+
+        &lt;div className="deck-editor__editor-column-3">
+          {/* Your collection (only the 2 Echoes) */}
+          &lt;section className="deck-editor__editor-section">
+            &lt;div className="deck-editor__editor-row-2">
+              &lt;div className="deck-editor__editor-column-4">
+                &lt;h2 className="deck-editor__editor-heading">{t('deckEditor.yourCollection')}&lt;/h2>
+                &lt;p className="deck-editor__editor-caption">{t('deckEditor.only', { value: echoes.map(label).join(' + ') })}&lt;/p>
+              &lt;/div>
+              &lt;Button variant="secondary" onClick={() => setFiltersOpen(true)} className="deck-editor__editor-button-2">{t('deckEditor.filters', { value: filterCount > 0 ? ` (${filterCount})` : '' })}
+              &lt;/Button>
+            &lt;/div>
+
+            {loading &amp;&amp; (
+              &lt;div className="deck-editor__editor-grid">
+                {[1, 2, 3].map((n) => (
+                  &lt;Skeleton key={n} className="deck-editor__editor-skeleton" />
+                ))}
+              &lt;/div>
+            )}
+            {error &amp;&amp; &lt;ErrorMessage />}
+            {cardList &amp;&amp; visibleCards.length === 0 &amp;&amp; &lt;p>{t('deckEditor.noCardMatchesThe')}&lt;/p>}
+
+            {visibleCards.length > 0 &amp;&amp; (
+              &lt;ul className="deck-editor__editor-list">
+                {visibleCards.map((card) => {
+                  const copies = inDeck[card.id] ?? 0
+                  return (
+                    &lt;li key={card.id}>
+                      &lt;DeckCard
+                        card={card}
+                        copies={copies}
+                        limit={copyLimit(card)}
+                        deckFull={totalCards >= DECK_RULES.cards}
+                        onAdd={() => addCard(card)}
+                        onZoom={() => setEnlarged(card)}
+                      />
+                    &lt;/li>
+                  )
+                })}
+              &lt;/ul>
+            )}
+          &lt;/section>
+
+          {/* Desktop: "Il tuo mazzo" (your deck) on the right */}
+          &lt;aside className="deck-editor__editor-aside">
+            &lt;h2 className="deck-editor__editor-heading-2">{t('deckEditor.yourDeck')}&lt;/h2>
+            &lt;Bar label={t('deckEditor.cards')} value={totalCards} maximum={DECK_RULES.cards} text={`${totalCards}/${DECK_RULES.cards}`} />
+            &lt;Bar label={t('deckEditor.totalCost')} value={totalPoints} maximum={DECK_RULES.points} text={t('api.deckPoints', { count: totalPoints, total: DECK_RULES.points })} over={pointsOver > 0} />
+            &lt;p className="deck-editor__editor-caption-2">{t('deckEditor.rulesOnlyTheChosen', { echoes: DECK_RULES.echoes, copies: DECK_RULES.copies })}{' '}
+              {t('deckEditor.points', { points: DECK_RULES.points })}&lt;/p>
+            {/* With many cards the list scrolls inside, so "Salva" (save) stays visible */}
+            &lt;ul className="deck-editor__editor-list-2">
+              {rows.map(({ card, copies }) => (
+                &lt;li key={card.id} className="deck-editor__editor-item">
+                  &lt;span className="deck-editor__editor-label">{card.name}&lt;/span>
+                  &lt;span className="deck-editor__editor-label-2">
+                    {card.points === 1 ? t('deckEditor.onePoint') : t('deckEditor.points', { points: card.points })}
+                  &lt;/span>
+                  &lt;span className="deck-editor__editor-label-3">×{copies}&lt;/span>
+                  &lt;button
+                    type="button"
+                    onClick={() => removeCard(card.id)}
+                    aria-label={t('deckEditor.removeOneCopyOf', { name: card.name })}
+                    className="deck-editor__editor-button-3"
+                  >
+                    −
+                  &lt;/button>
+                &lt;/li>
+              ))}
+            &lt;/ul>
+            &lt;DeckStatus missing={missing} pointsOver={pointsOver} />
+            &lt;Button onClick={() => setNameOpen(true)} disabled={!valid} className="deck-editor__editor-button-4">{t('deckEditor.saveDeck')}&lt;/Button>
+            {id &amp;&amp; (
+              &lt;Button variant="destructive" onClick={() => setDeleteOpen(true)} className="deck-editor__editor-button-5">{t('deckEditor.deleteDeck')}&lt;/Button>
+            )}
+          &lt;/aside>
+        &lt;/div>
+      &lt;/div>
+
+      {/* Mobile: bottom bar with the status and "Salva mazzo" */}
+      &lt;div className="deck-editor__editor-row-3">
+        &lt;p className={`deck-editor__editor-caption-3 ${pointsOver > 0 ? 'deck-editor__editor-caption-3--has-points-over' : ''}`} aria-live="polite">
+          {pointsOver > 0
+            ? t('deckEditor.pointsOverTheLimit', { pointsOver, points: DECK_RULES.points })
+            : missing > 0
+              ? (missing === 1 ? t('deckEditor.oneCardMissing') : t('deckEditor.cardsMissing', { missing }))
+              : t('deckEditor.deckComplete')}
+        &lt;/p>
+        &lt;Button onClick={() => setNameOpen(true)} disabled={!valid} className="deck-editor__editor-button-6">{t('deckEditor.saveDeck')}&lt;/Button>
+      &lt;/div>
+
+      {filtersOpen &amp;&amp; cardList &amp;&amp; (
+        &lt;CardFiltersModal
+          cardList={cardList}
+          filters={filters}
+          onClose={closeFilters}
+          onApply={(newOnes) => {
+            setFilters(newOnes)
+            setFiltersOpen(false)
+          }}
+        />
+      )}
+
+      {/* Give the deck a name */}
+      {enlarged &amp;&amp; &lt;EnlargedCard card={enlarged} onClose={() => setEnlarged(null)} />}
+
+      {nameOpen &amp;&amp; (
+        &lt;Modal title={t('deckEditor.giveTheDeckA')} onClose={closeName}>
+          &lt;p className="deck-editor__editor-text">{t('deckEditor.theDeckIsComplete', { totalCards, totalPoints, points: DECK_RULES.points, value: echoes.map(label).join(' + ') })}&lt;/p>
+          &lt;label className="deck-editor__editor-label-4">{t('deckEditor.deckName')}{' '}&lt;input
+              type="text"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              maxLength={DECK_RULES.nameLength}
+              className="deck-editor__editor-input"
+            />
+          &lt;/label>
+          &lt;p className="deck-editor__editor-caption-4">{t('deckEditor.atMostCharactersYou', { nameLength: DECK_RULES.nameLength })}&lt;/p>
+          &lt;Button onClick={save} disabled={!name.trim() || saving.inProgress}>
+            {saving.inProgress ? t('deckEditor.saving') : t('deckEditor.saveDeck')}
+          &lt;/Button>
+          &lt;Button variant="secondary" onClick={closeName}>{t('deckEditor.backToTheDeck')}&lt;/Button>
+          {saving.error &amp;&amp; &lt;ErrorMessage text={saving.error} />}
+        &lt;/Modal>
+      )}
+
+      {/* Delete the deck (only when editing) */}
+      {deleteOpen &amp;&amp; (
+        &lt;Modal title={name ? t('deckEditor.deleteNamed', { name }) : t('deckEditor.deleteTheDeck')} onClose={closeDelete}>
+          &lt;p className="deck-editor__editor-text-2">{t('deckEditor.theDeckWillBe')}&lt;/p>
+          &lt;Button variant="destructive" onClick={removeDeck} disabled={deleting.inProgress}>
+            {deleting.inProgress ? t('deckEditor.deleting') : t('deckEditor.deleteDeck')}
+          &lt;/Button>
+          &lt;Button variant="secondary" onClick={closeDelete}>{t('deckEditor.cancel')}&lt;/Button>
+          {deleting.error &amp;&amp; &lt;ErrorMessage text={deleting.error} />}
+        &lt;/Modal>
+      )}
+    &lt;/AppLayout>
+  )
+}
+
+/**
+ * Pills at the top: cards, points and the 2 Echoes
+ *
+ * @param {object} props - the component props
+ * @param {string[]} props.echoes
+ * @param {number} props.totalCards
+ * @param {number} props.totalPoints
+ * @param {number} props.pointsOver
+ * @returns {JSX.Element}
+ */
+function Counters({ echoes, totalCards, totalPoints, pointsOver }) {
+  const { t, label } = useLanguage()
+  const pill = 'deck-editor__pill'
+  return (
+    &lt;div className="deck-editor__counters">
+      &lt;span className={`${pill} deck-editor__counters-label`}>
+        {t('deckEditor.cardsCount', { count: totalCards, total: DECK_RULES.cards })}
+      &lt;/span>
+      &lt;span className={`${pill} ${pointsOver > 0 ? 'deck-editor__counters-label-2--has-points-over' : 'deck-editor__counters-label-2--not-has-points-over'}`}>
+        {t('api.deckPoints', { count: totalPoints, total: DECK_RULES.points })}
+      &lt;/span>
+      {echoes.map((name) => {
+        const echo = findEcho(name)
+        return (
+          &lt;span key={name} className={`${pill} deck-editor__counters-label-3 ${echo?.border} ${echo?.text}`}>
+            {label(name)}
+          &lt;/span>
+        )
+      })}
+    &lt;/div>
+  )
+}
+
+/**
+ * The "tray": 30 boxes on 2 rows. Tap a card to remove it.
+ *
+ * @param {object} props - the component props
+ * @param {object[]} props.cardList
+ * @param {Function} props.onRemove
+ * @returns {JSX.Element}
+ */
+function Tray({ cardList, onRemove }) {
+  const { t } = useLanguage()
+  const boxes = Array.from({ length: DECK_RULES.cards }, (_, i) => cardList[i])
+  return (
+    &lt;div className="deck-editor__tray">
+      &lt;ul className="deck-editor__tray-list">
+        {boxes.map((card, i) => (
+          &lt;li key={i}>
+            {card ? (
+              &lt;button type="button" onClick={() => onRemove(card.id)} aria-label={t('deckEditor.remove', { name: card.name })} className="deck-editor__tray-button">
+                &lt;CardImage card={card} className="deck-editor__tray-card-image" />
+              &lt;/button>
+            ) : (
+              &lt;span className="deck-editor__tray-label" />
+            )}
+          &lt;/li>
+        ))}
+      &lt;/ul>
+    &lt;/div>
+  )
+}
+
+/**
+ * A collection card: tap it to add it to the deck,
+ * or tap the magnifying glass to see it big (and read its effect)
+ *
+ * @param {object} props - the component props
+ * @param {object} props.card
+ * @param {number} props.copies - copies already in the deck
+ * @param {number} props.limit - copies you can still add
+ * @param {boolean} props.deckFull
+ * @param {Function} props.onAdd
+ * @param {Function} props.onZoom - opens the enlarged card
+ * @returns {JSX.Element}
+ */
+function DeckCard({ card, copies, limit, deckFull, onAdd, onZoom }) {
+  const { t, label } = useLanguage()
+  const soldOut = copies >= limit
+  const echo = findEcho(card.echo)
+  let desktopStatus = t('deckEditor.notInDeck')
+  if (copies > 0) desktopStatus = copies >= card.amount ? t('deckEditor.inDeckAll', { copies }) : t('deckEditor.inDeckOf', { copies, limit })
+
+  return (
+    &lt;div className="deck-editor__deck-card-box">
+      &lt;button
+        type="button"
+        onClick={onAdd}
+        disabled={soldOut || deckFull}
+        aria-label={t('deckEditor.add', { name: card.name })}
+        className="deck-editor__deck-card"
+      >
+        &lt;span className={`deck-editor__deck-card-label ${soldOut ? 'deck-editor__deck-card-label--sold-out' : ''}`}>
+          &lt;CardImage card={card} className="deck-editor__deck-card-card-image" />
+          &lt;span className="deck-editor__deck-card-label-2">
+            ×{card.amount}
+          &lt;/span>
+          {copies > 0 &amp;&amp; (
+            &lt;span className="deck-editor__deck-card-label-3">{t('deckEditor.inTheDeck', { copies })}
+            &lt;/span>
+          )}
+        &lt;/span>
+        &lt;span className="deck-editor__deck-card-label-4">{card.name}&lt;/span>
+        &lt;span className={`${echo?.text} deck-editor__deck-card-label-5`}>
+          {card.points === 1 ? t('deckEditor.onePoint') : t('deckEditor.points', { points: card.points })} · {label(card.echo)}
+        &lt;/span>
+        &lt;span className="deck-editor__deck-card-label-6">{desktopStatus}&lt;/span>
+      &lt;/button>
+      {/* Outside the "add" button: it works also when the card cannot be added */}
+      &lt;button
+        type="button"
+        onClick={onZoom}
+        aria-label={t('deckEditor.zoom', { name: card.name })}
+        className="deck-editor__deck-card-zoom"
+      >
+        &lt;img src="/icons/zoom.svg" alt="" width="18" height="18" />
+      &lt;/button>
+    &lt;/div>
+  )
+}
+
+/**
+ * Progress bar (desktop): Cards and Total cost
+ *
+ * @param {object} props - the component props
+ * @param {string} props.label
+ * @param {number} props.value
+ * @param {number} props.maximum
+ * @param {string} props.text
+ * @param {boolean} [props.over=false]
+ * @returns {JSX.Element}
+ */
+function Bar({ label, value, maximum, text, over = false }) {
+  return (
+    &lt;div className="deck-editor__bar">
+      &lt;div className="deck-editor__bar-row">
+        &lt;span>{label}&lt;/span>
+        &lt;span className={over ? 'deck-editor__bar-label--over' : ''}>{text}&lt;/span>
+      &lt;/div>
+      &lt;div className="deck-editor__bar-box">
+        &lt;div className={`deck-editor__bar-box-2 ${over ? 'deck-editor__bar-box-2--over' : 'deck-editor__bar-box-2--not-over'}`} style={{ width: `${Math.min(100, (value / maximum) * 100)}%` }} />
+      &lt;/div>
+    &lt;/div>
+  )
+}
+
+/**
+ * Warning when the deck goes over the maximum points.
+ *
+ * @returns {JSX.Element}
+ */
+function PointsNotice() {
+  const { t } = useLanguage()
+  return (
+    &lt;p role="alert" className="deck-editor__points-notice">
+      &lt;span aria-hidden="true" className="deck-editor__points-notice-label">⚠&lt;/span>{t('deckEditor.youWentOverThe')}&lt;/p>
+  )
+}
+
+/**
+ * Message under the list (desktop)
+ *
+ * @param {object} props - the component props
+ * @param {number} props.missing
+ * @param {number} props.pointsOver
+ * @returns {JSX.Element}
+ */
+function DeckStatus({ missing, pointsOver }) {
+  const { t } = useLanguage()
+  if (pointsOver > 0) return &lt;PointsNotice />
+  if (missing > 0) {
+    return (
+      &lt;p className="deck-editor__deck-status-caption">{missing === 1 ? t('deckEditor.oneCardToComplete') : t('deckEditor.cardsToComplete', { missing })}&lt;/p>
+    )
+  }
+  return (
+    &lt;p className="deck-editor__deck-status-caption-2">{t('deckEditor.deckCompleteYouCan')}&lt;/p>
+  )
+}
+</code></pre>
+        </article>
+    </section>
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Global</h3><ul><li><a href="global.html#Avatar">Avatar</a></li><li><a href="global.html#Band">Band</a></li><li><a href="global.html#Bar">Bar</a></li><li><a href="global.html#CardGrid">CardGrid</a></li><li><a href="global.html#ChallengeAccepted">ChallengeAccepted</a></li><li><a href="global.html#ChallengeEnded">ChallengeEnded</a></li><li><a href="global.html#ChooseStarter">ChooseStarter</a></li><li><a href="global.html#Clash">Clash</a></li><li><a href="global.html#Content">Content</a></li><li><a href="global.html#Counters">Counters</a></li><li><a href="global.html#CreditInfo">CreditInfo</a></li><li><a href="global.html#Damage">Damage</a></li><li><a href="global.html#DataColumn">DataColumn</a></li><li><a href="global.html#DeckCard">DeckCard</a></li><li><a href="global.html#DeckStatus">DeckStatus</a></li><li><a href="global.html#ECHO_IDS">ECHO_IDS</a></li><li><a href="global.html#ECHO_NAMES">ECHO_NAMES</a></li><li><a href="global.html#Editor">Editor</a></li><li><a href="global.html#FriendStep">FriendStep</a></li><li><a href="global.html#LANGUAGES">LANGUAGES</a></li><li><a href="global.html#LanguageProvider">LanguageProvider</a></li><li><a href="global.html#LinkButton">LinkButton</a></li><li><a href="global.html#LoadingColumn">LoadingColumn</a></li><li><a href="global.html#LoggedApp">LoggedApp</a></li><li><a href="global.html#MarketLocked">MarketLocked</a></li><li><a href="global.html#MyCardStep">MyCardStep</a></li><li><a href="global.html#NoDeck">NoDeck</a></li><li><a href="global.html#NoResults">NoResults</a></li><li><a href="global.html#Notice">Notice</a></li><li><a href="global.html#PAGE_SIZE">PAGE_SIZE</a></li><li><a href="global.html#PASSWORD_RULES">PASSWORD_RULES</a></li><li><a href="global.html#PROTOCOL">PROTOCOL</a></li><li><a href="global.html#PastProposal">PastProposal</a></li><li><a href="global.html#Pile">Pile</a></li><li><a href="global.html#Player">Player</a></li><li><a href="global.html#PointsNotice">PointsNotice</a></li><li><a href="global.html#Progress">Progress</a></li><li><a href="global.html#RARITY_BY_LEVEL">RARITY_BY_LEVEL</a></li><li><a href="global.html#ReceivedProposal">ReceivedProposal</a></li><li><a href="global.html#SecondsLeft">SecondsLeft</a></li><li><a href="global.html#SentProposal">SentProposal</a></li><li><a href="global.html#Sparkles">Sparkles</a></li><li><a href="global.html#StarterDeck">StarterDeck</a></li><li><a href="global.html#StatValue">StatValue</a></li><li><a href="global.html#Stats">Stats</a></li><li><a href="global.html#Tag">Tag</a></li><li><a href="global.html#TheirCardStep">TheirCardStep</a></li><li><a href="global.html#Tray">Tray</a></li><li><a href="global.html#UserProvider">UserProvider</a></li><li><a href="global.html#acceptChallenge">acceptChallenge</a></li><li><a href="global.html#acceptFriendRequest">acceptFriendRequest</a></li><li><a href="global.html#acceptTrade">acceptTrade</a></li><li><a href="global.html#addFriend">addFriend</a></li><li><a href="global.html#apiDelete">apiDelete</a></li><li><a href="global.html#apiGet">apiGet</a></li><li><a href="global.html#apiPost">apiPost</a></li><li><a href="global.html#apiPut">apiPut</a></li><li><a href="global.html#applyLanguage">applyLanguage</a></li><li><a href="global.html#authErrorText">authErrorText</a></li><li><a href="global.html#backendReason">backendReason</a></li><li><a href="global.html#buy">buy</a></li><li><a href="global.html#bytes">bytes</a></li><li><a href="global.html#cancelChallenge">cancelChallenge</a></li><li><a href="global.html#cancelProposal">cancelProposal</a></li><li><a href="global.html#cancelSearch">cancelSearch</a></li><li><a href="global.html#capitalize">capitalize</a></li><li><a href="global.html#cardFromBackend">cardFromBackend</a></li><li><a href="global.html#changePassword">changePassword</a></li><li><a href="global.html#characters">characters</a></li><li><a href="global.html#chooseStarterDeck">chooseStarterDeck</a></li><li><a href="global.html#chosenLanguage">chosenLanguage</a></li><li><a href="global.html#clearToken">clearToken</a></li><li><a href="global.html#collectionData">collectionData</a></li><li><a href="global.html#convertCopies">convertCopies</a></li><li><a href="global.html#countFilters">countFilters</a></li><li><a href="global.html#countIncomingTrades">countIncomingTrades</a></li><li><a href="global.html#currentLocale">currentLocale</a></li><li><a href="global.html#deckFromBackend">deckFromBackend</a></li><li><a href="global.html#declineFriendRequest">declineFriendRequest</a></li><li><a href="global.html#declineTrade">declineTrade</a></li><li><a href="global.html#deleteDeck">deleteDeck</a></li><li><a href="global.html#deviceName">deviceName</a></li><li><a href="global.html#errorMessage">errorMessage</a></li><li><a href="global.html#exit">exit</a></li><li><a href="global.html#exitEverywhere">exitEverywhere</a></li><li><a href="global.html#expiresSoon">expiresSoon</a></li><li><a href="global.html#filterCards">filterCards</a></li><li><a href="global.html#find">find</a></li><li><a href="global.html#findEcho">findEcho</a></li><li><a href="global.html#forgetCollection">forgetCollection</a></li><li><a href="global.html#getAccount">getAccount</a></li><li><a href="global.html#getAllCards">getAllCards</a></li><li><a href="global.html#getAvailableCards">getAvailableCards</a></li><li><a href="global.html#getCard">getCard</a></li><li><a href="global.html#getCardsToAsk">getCardsToAsk</a></li><li><a href="global.html#getCatalog">getCatalog</a></li><li><a href="global.html#getChallenge">getChallenge</a></li><li><a href="global.html#getCollection">getCollection</a></li><li><a href="global.html#getCollectionFilters">getCollectionFilters</a></li><li><a href="global.html#getCurrentSearch">getCurrentSearch</a></li><li><a href="global.html#getDashboard">getDashboard</a></li><li><a href="global.html#getDeck">getDeck</a></li><li><a href="global.html#getDeckFilters">getDeckFilters</a></li><li><a href="global.html#getDecks">getDecks</a></li><li><a href="global.html#getDetail">getDetail</a></li><li><a href="global.html#getFriendList">getFriendList</a></li><li><a href="global.html#getMatch">getMatch</a></li><li><a href="global.html#getMatchHistory">getMatchHistory</a></li><li><a href="global.html#getMyTradeCards">getMyTradeCards</a></li><li><a href="global.html#getPacks">getPacks</a></li><li><a href="global.html#getProfile">getProfile</a></li><li><a href="global.html#getReceivedChallenges">getReceivedChallenges</a></li><li><a href="global.html#getReplay">getReplay</a></li><li><a href="global.html#getRequests">getRequests</a></li><li><a href="global.html#getSearch">getSearch</a></li><li><a href="global.html#getSessions">getSessions</a></li><li><a href="global.html#getShop">getShop</a></li><li><a href="global.html#getStarterDecks">getStarterDecks</a></li><li><a href="global.html#getTrade">getTrade</a></li><li><a href="global.html#getTrades">getTrades</a></li><li><a href="global.html#getTrials">getTrials</a></li><li><a href="global.html#getUser">getUser</a></li><li><a href="global.html#goToLogin">goToLogin</a></li><li><a href="global.html#howLongAgo">howLongAgo</a></li><li><a href="global.html#initials">initials</a></li><li><a href="global.html#isPasswordValid">isPasswordValid</a></li><li><a href="global.html#isPublicPath">isPublicPath</a></li><li><a href="global.html#listenToNotifications">listenToNotifications</a></li><li><a href="global.html#loadMatch">loadMatch</a></li><li><a href="global.html#localized">localized</a></li><li><a href="global.html#login">login</a></li><li><a href="global.html#makeError">makeError</a></li><li><a href="global.html#mySide">mySide</a></li><li><a href="global.html#normalizeCard">normalizeCard</a></li><li><a href="global.html#openPacks">openPacks</a></li><li><a href="global.html#outcomeText">outcomeText</a></li><li><a href="global.html#proposalFromBackend">proposalFromBackend</a></li><li><a href="global.html#readJson">readJson</a></li><li><a href="global.html#readToken">readToken</a></li><li><a href="global.html#readableDate">readableDate</a></li><li><a href="global.html#reducedMotion">reducedMotion</a></li><li><a href="global.html#refreshToken">refreshToken</a></li><li><a href="global.html#register">register</a></li><li><a href="global.html#rejectChallenge">rejectChallenge</a></li><li><a href="global.html#remember">remember</a></li><li><a href="global.html#removeFriend">removeFriend</a></li><li><a href="global.html#replayFromEngine">replayFromEngine</a></li><li><a href="global.html#request">request</a></li><li><a href="global.html#requestPasswordReset">requestPasswordReset</a></li><li><a href="global.html#resendVerification">resendVerification</a></li><li><a href="global.html#resetPassword">resetPassword</a></li><li><a href="global.html#saveDeck">saveDeck</a></li><li><a href="global.html#saveLanguage">saveLanguage</a></li><li><a href="global.html#saveToken">saveToken</a></li><li><a href="global.html#screenReaderText">screenReaderText</a></li><li><a href="global.html#secondsTo">secondsTo</a></li><li><a href="global.html#sendChallenge">sendChallenge</a></li><li><a href="global.html#sendProposal">sendProposal</a></li><li><a href="global.html#shrinkTexts">shrinkTexts</a></li><li><a href="global.html#siteLink">siteLink</a></li><li><a href="global.html#socketUrl">socketUrl</a></li><li><a href="global.html#startLanguage">startLanguage</a></li><li><a href="global.html#startRandomMatch">startRandomMatch</a></li><li><a href="global.html#summary">summary</a></li><li><a href="global.html#timeAgo">timeAgo</a></li><li><a href="global.html#timeLeft">timeLeft</a></li><li><a href="global.html#translate">translate</a></li><li><a href="global.html#translateValue">translateValue</a></li><li><a href="global.html#u">u</a></li><li><a href="global.html#unwrapEnvelope">unwrapEnvelope</a></li><li><a href="global.html#useAutoRefresh">useAutoRefresh</a></li><li><a href="global.html#useCountDown">useCountDown</a></li><li><a href="global.html#useIsMobile">useIsMobile</a></li><li><a href="global.html#useLanguage">useLanguage</a></li><li><a href="global.html#useNewRequests">useNewRequests</a></li><li><a href="global.html#useOnline">useOnline</a></li><li><a href="global.html#useRequestAction">useRequestAction</a></li><li><a href="global.html#useUser">useUser</a></li><li><a href="global.html#verifyEmail">verifyEmail</a></li><li><a href="global.html#zone">zone</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.4</a> on Wed Dec 09 2026 19:52:09 GMT+0000 (Coordinated Universal Time)
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
+</html>

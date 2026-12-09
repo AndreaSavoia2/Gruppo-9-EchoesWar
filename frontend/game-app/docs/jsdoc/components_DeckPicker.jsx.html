@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Source: components/DeckPicker.jsx</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Source: components/DeckPicker.jsx</h1>
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>import { useEffect, useState } from 'react'
+import { Link } from 'react-router'
+import AppLayout from './AppLayout'
+import PageHeader from './PageHeader'
+import MatchDeck from './MatchDeck'
+import Button from './Button'
+import Panel from './Panel'
+import Skeleton from './Skeleton'
+import ErrorMessage from './ErrorMessage'
+import { useLanguage } from '../i18n/LanguageContext'
+import { getDecks } from '../api/decks'
+import './DeckPicker.scss'
+
+/**
+ * "Scegli il mazzo" (choose the deck) screen: used both by the random match and by the friend challenge.
+ * subtitle:    text under the title (desktop only)
+ * back:        { path, text, mobileText } for the "‹ ..." link at the top
+ * mobileNotice: text of the purple box under the title (mobile only, optional)
+ * buttonText:  e.g. "Inizia la partita"
+ * onConfirm:   function called with the chosen deck when the button is pressed
+ *
+ * @param {object} props - the component props
+ * @param {string} props.subtitle
+ * @param {{ path: string, text: string, mobileText: (string|undefined)}} props.back
+ * @param {string} [props.mobileNotice]
+ * @param {string} props.buttonText
+ * @param {Function} props.onConfirm
+ * @returns {JSX.Element}
+ */
+export default function DeckPicker({ subtitle, back, mobileNotice, buttonText, onConfirm }) {
+  const { t, label } = useLanguage()
+  const [data, setData] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+
+  /** Downloads the decks of the player */
+  async function load() {
+    try {
+      setData(await getDecks())
+      setError(null)
+    } catch (err) {
+      setError(err)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  // [] = only once, when the page opens
+  useEffect(() => {
+    load()
+  }, [])
+  const decks = data?.decks
+  const [chosenId, setChosenId] = useState(null)
+  const [sending, setSending] = useState({ inProgress: false, error: null })
+
+  const chosenDeck = decks?.find((m) => m.id === chosenId)
+
+  /** Calls onConfirm with the chosen deck. */
+  async function confirm() {
+    setSending({ inProgress: true, error: null })
+    try {
+      await onConfirm(chosenDeck)
+    } catch (err) {
+      // err.userText = a precise message prepared by the api file (e.g. "Puoi sfidare solo i tuoi amici")
+      setSending({ inProgress: false, error: err.userText ?? t('deckPicker.somethingWentWrong') })
+    }
+  }
+
+  const legend = (
+    &lt;p className="deck-picker">{t('deckPicker.deckNotValidFix')}&lt;/p>
+  )
+
+  return (
+    &lt;AppLayout activePage="play" mobileBackground="/images/deck-background.webp" desktopBackground="/images/deck-background-desktop.webp" hideMobileMenu>
+      &lt;div className="deck-picker__column">
+        {/* Mobile: "‹ Indietro" (back) above the title */}
+        &lt;Link to={back.path} className="deck-picker__link">
+          ‹ {back.mobileText ?? t('deckPicker.back')}
+        &lt;/Link>
+
+        &lt;PageHeader title={t('deckPicker.chooseTheDeck')}>
+          &lt;p className="deck-picker__text">{subtitle}&lt;/p>
+          &lt;Link to={back.path} className="deck-picker__link-2">
+            ‹ {back.text}
+          &lt;/Link>
+        &lt;/PageHeader>
+
+        {mobileNotice &amp;&amp; (
+          &lt;p className="deck-picker__caption">
+            &lt;span aria-hidden="true" className="deck-picker__label">✓&lt;/span>
+            {mobileNotice}
+          &lt;/p>
+        )}
+
+        &lt;div className="deck-picker__row">
+          {/* List of decks: inside a panel on desktop */}
+          &lt;section className="deck-picker__section">
+            &lt;h2 className="deck-picker__heading">{t('deckPicker.yourDecks')}&lt;/h2>
+            {legend}
+
+            {loading &amp;&amp; (
+              &lt;div className="deck-picker__grid">
+                {[1, 2, 3, 4, 5, 6].map((n) => (
+                  &lt;Skeleton key={n} className="deck-picker__skeleton" />
+                ))}
+              &lt;/div>
+            )}
+            {error &amp;&amp; &lt;ErrorMessage />}
+            {decks?.length === 0 &amp;&amp; &lt;p>{t('deckPicker.youHaveNoDecks')}&lt;/p>}
+
+            {decks?.length > 0 &amp;&amp; (
+              &lt;div className="deck-picker__grid-2">
+                {decks.map((deck) => (
+                  &lt;MatchDeck
+                    key={deck.id}
+                    deck={deck}
+                    chosenOne={deck.id === chosenId}
+                    onChoose={() => setChosenId(deck.id)}
+                  />
+                ))}
+              &lt;/div>
+            )}
+          &lt;/section>
+
+          {/* Desktop: summary on the right */}
+          &lt;div className="deck-picker__box">
+            &lt;Panel title={t('deckPicker.chosenDeck')}>
+              {chosenDeck ? (
+                &lt;>
+                  &lt;p className="deck-picker__text-2">{chosenDeck.name}&lt;/p>
+                  &lt;p>
+                    {t('deckPicker.summary', { cards: chosenDeck.cardCount, maxCards: chosenDeck.maxCards, points: chosenDeck.points, maxPoints: chosenDeck.maxPoints })}
+                    {chosenDeck.schools?.length > 0 &amp;&amp; ` · ${chosenDeck.schools.map(label).join(' + ')}`}
+                  &lt;/p>
+                &lt;/>
+              ) : (
+                &lt;p>{t('deckPicker.noDeckChosen')}&lt;/p>
+              )}
+              &lt;Button className="deck-picker__button" onClick={confirm} disabled={!chosenDeck || sending.inProgress}>
+                {sending.inProgress ? t('deckPicker.pleaseWait') : buttonText}
+              &lt;/Button>
+              {sending.error &amp;&amp; &lt;ErrorMessage text={sending.error} />}
+            &lt;/Panel>
+          &lt;/div>
+        &lt;/div>
+      &lt;/div>
+
+      {/* Mobile: fixed bar at the bottom with the button */}
+      &lt;div className="deck-picker__column-2">
+        &lt;p className="deck-picker__text-3">
+          {chosenDeck ? t('deckPicker.chosen', { name: chosenDeck.name }) : t('deckPicker.chooseADeck')}
+        &lt;/p>
+        &lt;Button onClick={confirm} disabled={!chosenDeck || sending.inProgress}>
+          {sending.inProgress ? t('deckPicker.pleaseWait') : buttonText}
+        &lt;/Button>
+        {sending.error &amp;&amp; &lt;ErrorMessage text={sending.error} />}
+      &lt;/div>
+    &lt;/AppLayout>
+  )
+}
+</code></pre>
+        </article>
+    </section>
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Global</h3><ul><li><a href="global.html#Avatar">Avatar</a></li><li><a href="global.html#Band">Band</a></li><li><a href="global.html#Bar">Bar</a></li><li><a href="global.html#CardGrid">CardGrid</a></li><li><a href="global.html#ChallengeAccepted">ChallengeAccepted</a></li><li><a href="global.html#ChallengeEnded">ChallengeEnded</a></li><li><a href="global.html#ChooseStarter">ChooseStarter</a></li><li><a href="global.html#Clash">Clash</a></li><li><a href="global.html#Content">Content</a></li><li><a href="global.html#Counters">Counters</a></li><li><a href="global.html#CreditInfo">CreditInfo</a></li><li><a href="global.html#Damage">Damage</a></li><li><a href="global.html#DataColumn">DataColumn</a></li><li><a href="global.html#DeckCard">DeckCard</a></li><li><a href="global.html#DeckStatus">DeckStatus</a></li><li><a href="global.html#ECHO_IDS">ECHO_IDS</a></li><li><a href="global.html#ECHO_NAMES">ECHO_NAMES</a></li><li><a href="global.html#Editor">Editor</a></li><li><a href="global.html#FriendStep">FriendStep</a></li><li><a href="global.html#LANGUAGES">LANGUAGES</a></li><li><a href="global.html#LanguageProvider">LanguageProvider</a></li><li><a href="global.html#LinkButton">LinkButton</a></li><li><a href="global.html#LoadingColumn">LoadingColumn</a></li><li><a href="global.html#LoggedApp">LoggedApp</a></li><li><a href="global.html#MarketLocked">MarketLocked</a></li><li><a href="global.html#MyCardStep">MyCardStep</a></li><li><a href="global.html#NoDeck">NoDeck</a></li><li><a href="global.html#NoResults">NoResults</a></li><li><a href="global.html#Notice">Notice</a></li><li><a href="global.html#PAGE_SIZE">PAGE_SIZE</a></li><li><a href="global.html#PASSWORD_RULES">PASSWORD_RULES</a></li><li><a href="global.html#PROTOCOL">PROTOCOL</a></li><li><a href="global.html#PastProposal">PastProposal</a></li><li><a href="global.html#Pile">Pile</a></li><li><a href="global.html#Player">Player</a></li><li><a href="global.html#PointsNotice">PointsNotice</a></li><li><a href="global.html#Progress">Progress</a></li><li><a href="global.html#RARITY_BY_LEVEL">RARITY_BY_LEVEL</a></li><li><a href="global.html#ReceivedProposal">ReceivedProposal</a></li><li><a href="global.html#SecondsLeft">SecondsLeft</a></li><li><a href="global.html#SentProposal">SentProposal</a></li><li><a href="global.html#Sparkles">Sparkles</a></li><li><a href="global.html#StarterDeck">StarterDeck</a></li><li><a href="global.html#StatValue">StatValue</a></li><li><a href="global.html#Stats">Stats</a></li><li><a href="global.html#Tag">Tag</a></li><li><a href="global.html#TheirCardStep">TheirCardStep</a></li><li><a href="global.html#Tray">Tray</a></li><li><a href="global.html#UserProvider">UserProvider</a></li><li><a href="global.html#acceptChallenge">acceptChallenge</a></li><li><a href="global.html#acceptFriendRequest">acceptFriendRequest</a></li><li><a href="global.html#acceptTrade">acceptTrade</a></li><li><a href="global.html#addFriend">addFriend</a></li><li><a href="global.html#apiDelete">apiDelete</a></li><li><a href="global.html#apiGet">apiGet</a></li><li><a href="global.html#apiPost">apiPost</a></li><li><a href="global.html#apiPut">apiPut</a></li><li><a href="global.html#applyLanguage">applyLanguage</a></li><li><a href="global.html#authErrorText">authErrorText</a></li><li><a href="global.html#backendReason">backendReason</a></li><li><a href="global.html#buy">buy</a></li><li><a href="global.html#bytes">bytes</a></li><li><a href="global.html#cancelChallenge">cancelChallenge</a></li><li><a href="global.html#cancelProposal">cancelProposal</a></li><li><a href="global.html#cancelSearch">cancelSearch</a></li><li><a href="global.html#capitalize">capitalize</a></li><li><a href="global.html#cardFromBackend">cardFromBackend</a></li><li><a href="global.html#changePassword">changePassword</a></li><li><a href="global.html#characters">characters</a></li><li><a href="global.html#chooseStarterDeck">chooseStarterDeck</a></li><li><a href="global.html#chosenLanguage">chosenLanguage</a></li><li><a href="global.html#clearToken">clearToken</a></li><li><a href="global.html#collectionData">collectionData</a></li><li><a href="global.html#convertCopies">convertCopies</a></li><li><a href="global.html#countFilters">countFilters</a></li><li><a href="global.html#countIncomingTrades">countIncomingTrades</a></li><li><a href="global.html#currentLocale">currentLocale</a></li><li><a href="global.html#deckFromBackend">deckFromBackend</a></li><li><a href="global.html#declineFriendRequest">declineFriendRequest</a></li><li><a href="global.html#declineTrade">declineTrade</a></li><li><a href="global.html#deleteDeck">deleteDeck</a></li><li><a href="global.html#deviceName">deviceName</a></li><li><a href="global.html#errorMessage">errorMessage</a></li><li><a href="global.html#exit">exit</a></li><li><a href="global.html#exitEverywhere">exitEverywhere</a></li><li><a href="global.html#expiresSoon">expiresSoon</a></li><li><a href="global.html#filterCards">filterCards</a></li><li><a href="global.html#find">find</a></li><li><a href="global.html#findEcho">findEcho</a></li><li><a href="global.html#forgetCollection">forgetCollection</a></li><li><a href="global.html#getAccount">getAccount</a></li><li><a href="global.html#getAllCards">getAllCards</a></li><li><a href="global.html#getAvailableCards">getAvailableCards</a></li><li><a href="global.html#getCard">getCard</a></li><li><a href="global.html#getCardsToAsk">getCardsToAsk</a></li><li><a href="global.html#getCatalog">getCatalog</a></li><li><a href="global.html#getChallenge">getChallenge</a></li><li><a href="global.html#getCollection">getCollection</a></li><li><a href="global.html#getCollectionFilters">getCollectionFilters</a></li><li><a href="global.html#getCurrentSearch">getCurrentSearch</a></li><li><a href="global.html#getDashboard">getDashboard</a></li><li><a href="global.html#getDeck">getDeck</a></li><li><a href="global.html#getDeckFilters">getDeckFilters</a></li><li><a href="global.html#getDecks">getDecks</a></li><li><a href="global.html#getDetail">getDetail</a></li><li><a href="global.html#getFriendList">getFriendList</a></li><li><a href="global.html#getMatch">getMatch</a></li><li><a href="global.html#getMatchHistory">getMatchHistory</a></li><li><a href="global.html#getMyTradeCards">getMyTradeCards</a></li><li><a href="global.html#getPacks">getPacks</a></li><li><a href="global.html#getProfile">getProfile</a></li><li><a href="global.html#getReceivedChallenges">getReceivedChallenges</a></li><li><a href="global.html#getReplay">getReplay</a></li><li><a href="global.html#getRequests">getRequests</a></li><li><a href="global.html#getSearch">getSearch</a></li><li><a href="global.html#getSessions">getSessions</a></li><li><a href="global.html#getShop">getShop</a></li><li><a href="global.html#getStarterDecks">getStarterDecks</a></li><li><a href="global.html#getTrade">getTrade</a></li><li><a href="global.html#getTrades">getTrades</a></li><li><a href="global.html#getTrials">getTrials</a></li><li><a href="global.html#getUser">getUser</a></li><li><a href="global.html#goToLogin">goToLogin</a></li><li><a href="global.html#howLongAgo">howLongAgo</a></li><li><a href="global.html#initials">initials</a></li><li><a href="global.html#isPasswordValid">isPasswordValid</a></li><li><a href="global.html#isPublicPath">isPublicPath</a></li><li><a href="global.html#listenToNotifications">listenToNotifications</a></li><li><a href="global.html#loadMatch">loadMatch</a></li><li><a href="global.html#localized">localized</a></li><li><a href="global.html#login">login</a></li><li><a href="global.html#makeError">makeError</a></li><li><a href="global.html#mySide">mySide</a></li><li><a href="global.html#normalizeCard">normalizeCard</a></li><li><a href="global.html#openPacks">openPacks</a></li><li><a href="global.html#outcomeText">outcomeText</a></li><li><a href="global.html#proposalFromBackend">proposalFromBackend</a></li><li><a href="global.html#readJson">readJson</a></li><li><a href="global.html#readToken">readToken</a></li><li><a href="global.html#readableDate">readableDate</a></li><li><a href="global.html#reducedMotion">reducedMotion</a></li><li><a href="global.html#refreshToken">refreshToken</a></li><li><a href="global.html#register">register</a></li><li><a href="global.html#rejectChallenge">rejectChallenge</a></li><li><a href="global.html#remember">remember</a></li><li><a href="global.html#removeFriend">removeFriend</a></li><li><a href="global.html#replayFromEngine">replayFromEngine</a></li><li><a href="global.html#request">request</a></li><li><a href="global.html#requestPasswordReset">requestPasswordReset</a></li><li><a href="global.html#resendVerification">resendVerification</a></li><li><a href="global.html#resetPassword">resetPassword</a></li><li><a href="global.html#saveDeck">saveDeck</a></li><li><a href="global.html#saveLanguage">saveLanguage</a></li><li><a href="global.html#saveToken">saveToken</a></li><li><a href="global.html#screenReaderText">screenReaderText</a></li><li><a href="global.html#secondsTo">secondsTo</a></li><li><a href="global.html#sendChallenge">sendChallenge</a></li><li><a href="global.html#sendProposal">sendProposal</a></li><li><a href="global.html#shrinkTexts">shrinkTexts</a></li><li><a href="global.html#siteLink">siteLink</a></li><li><a href="global.html#socketUrl">socketUrl</a></li><li><a href="global.html#startLanguage">startLanguage</a></li><li><a href="global.html#startRandomMatch">startRandomMatch</a></li><li><a href="global.html#summary">summary</a></li><li><a href="global.html#timeAgo">timeAgo</a></li><li><a href="global.html#timeLeft">timeLeft</a></li><li><a href="global.html#translate">translate</a></li><li><a href="global.html#translateValue">translateValue</a></li><li><a href="global.html#u">u</a></li><li><a href="global.html#unwrapEnvelope">unwrapEnvelope</a></li><li><a href="global.html#useAutoRefresh">useAutoRefresh</a></li><li><a href="global.html#useCountDown">useCountDown</a></li><li><a href="global.html#useIsMobile">useIsMobile</a></li><li><a href="global.html#useLanguage">useLanguage</a></li><li><a href="global.html#useNewRequests">useNewRequests</a></li><li><a href="global.html#useOnline">useOnline</a></li><li><a href="global.html#useRequestAction">useRequestAction</a></li><li><a href="global.html#useUser">useUser</a></li><li><a href="global.html#verifyEmail">verifyEmail</a></li><li><a href="global.html#zone">zone</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.4</a> on Wed Dec 09 2026 19:52:09 GMT+0000 (Coordinated Universal Time)
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
+</html>
