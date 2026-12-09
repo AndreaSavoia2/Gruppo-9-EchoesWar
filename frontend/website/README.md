@@ -1,150 +1,150 @@
-# README Echoes' War - Sito Statico
+# README Echoes' War - static website
 
-## Intestazione
+## Header
 
-| Campo | Valore |
+| Field | Value |
 |---|---|
-| Parte | website (sito statico) |
-| Autore | Alessia Masuzzo, @alessiamasuzzo |
-| Repo / cartella | `frontend/website/` |
-| Ultimo aggiornamento | 09/12/2026 |
-| Stato | completo |
+| Part | website (static website) |
+| Author | Alessia Masuzzo, @alessiamasuzzo |
+| Repo / folder | `frontend/website/` |
+| Last updated | 09/12/2026 |
+| Status | complete |
 
 ---
 
-## 1. Cos'è
+## 1. What it is
 
-Pagine statiche pubbliche del sito di "Echoes' War", in italiano e inglese. Rivolto a visitatori e potenziali giocatori: presenta il gioco (regolamento, Echi e Scuole, carte, glossario) prima della registrazione e porta all'accesso nella game-app. Non contiene login, registrazione né area riservata: quelle sono nella game-app (React).
+Public static pages of the "Echoes' War" website, in Italian and English. Aimed at visitors and potential players: it introduces the game (rules, Echoes and Schools, cards, glossary) before registration and leads to login in the game-app. It has no login, registration or restricted area: those live in the game-app (React).
 
-Il sito è pensato per essere consegnato e fatto girare in locale, non per essere pubblicato online: per questo l'indirizzo del backend e il link di accesso alla game-app restano fissi su `localhost` (vedi sezione 6 e 8).
+The site is meant to be delivered and run locally, not published online: that's why the backend address and the login link to the game-app stay fixed on `localhost` (see sections 6 and 8).
 
-## 2. Tecnologie
+## 2. Technologies
 
-- **Vite 8** — build tool e server di sviluppo.
-- **Sass (SCSS)** — fogli di stile, collegati direttamente dall'HTML (`<link rel="stylesheet" href="/_styles/main.scss">`), compilati da Vite.
-- **`vite-plugin-html-inject`** — inserisce gli HTML partial (header, footer, head) nelle pagine, sia in sviluppo sia in build; supporta parametri (`{=$nome}`).
-- Nessun framework JavaScript: logica scritta in JavaScript puro (ES modules), solo per la pagina Carte (le altre pagine sono statiche, con un piccolo script comune per menu e voce attiva, più un modulo condiviso per la lingua della pagina).
+- **Vite 8** — build tool and development server.
+- **Sass (SCSS)** — stylesheets, linked directly from the HTML (`<link rel="stylesheet" href="/_styles/main.scss">`), compiled by Vite.
+- **`vite-plugin-html-inject`** — injects the HTML partials (header, footer, head) into the pages, both in development and in the build; supports parameters (`{=$name}`).
+- No JavaScript framework: logic written in plain JavaScript (ES modules), only for the Cards page (the other pages are static, with a small shared script for the menu and active nav item, plus a shared module for the page language).
 
-## 3. Avvio
+## 3. Running it
 
-- Prerequisiti: Node.js.
-- Installazione: `npm install`
-- Comandi:
-  - `npm run dev` — server di sviluppo su `http://localhost:3000/`
-  - `npm run build` — build di produzione in `dist/`
-  - `npm run preview` — serve la build su `http://localhost:3000/` (stessa porta di `dev`, impostata fissa con `strictPort`)
-- Nessuna variabile d'ambiente richiesta per il sito: l'indirizzo del backend è scritto fisso in `src/_js/api.js` (scelta motivata in sezione 8).
-- Per provare il collegamento sito → game-app: `npm run dev` qui e, in un altro terminale, lo stesso nella cartella `game-app/` (porta 5173). Dal sito, i pulsanti "Inizia a giocare"/"Gioca ora" aprono `http://localhost:5173/login?lang=it` (o `en`) in una nuova scheda.
+- Prerequisites: Node.js.
+- Install: `npm install`
+- Commands:
+  - `npm run dev` — development server at `http://localhost:3000/`
+  - `npm run build` — production build in `dist/`
+  - `npm run preview` — serves the build at `http://localhost:3000/` (same port as `dev`, fixed with `strictPort`)
+- No environment variables needed for the site: the backend address is hardcoded in `src/_js/api.js` (reason explained in section 8).
+- To test the website → game-app link: `npm run dev` here and, in another terminal, the same in the `game-app/` folder (port 5173). On the site, the "Start playing"/"Play now" buttons open `http://localhost:5173/login?lang=it` (or `en`) in a new tab.
 
-## 4. Struttura delle cartelle
+## 4. Folder structure
 
 ```
 website/
-├── public/              file serviti così come sono: favicon, robots.txt, sitemap.xml, images/
+├── public/              files served as-is: favicon, robots.txt, sitemap.xml, images/
 ├── src/
 │   ├── _partials/       head.html, header-it/en.html, footer-it/en.html
-│   ├── _styles/         main.scss (importa shared/ + stili del sito) e un partial per pagina/componente
-│   ├── _js/             main.js (comune), language.js (lingua della pagina, comune), glossary.js, e i file della pagina Carte (api.js, card.js, cards.js, filters.js, pagination.js, fit-text.js, card-detail.js)
+│   ├── _styles/         main.scss (imports shared/ + site styles) and one partial per page/component
+│   ├── _js/             main.js (shared), language.js (page language, shared), glossary.js, and the Cards page files (api.js, card.js, cards.js, filters.js, pagination.js, fit-text.js, card-detail.js)
 │   ├── index.html, regolamento/, echi-e-scuole/, carte/, glossario/, faq/, chi-siamo/, privacy/, termini-condizioni/, cookie/, 404.html   (IT)
-│   └── en/              stessa struttura, versione inglese
-└── docs/                documentazione: screenshots/, lighthouse/, jsdoc/
+│   └── en/              same structure, English version
+└── docs/                documentation: screenshots/, lighthouse/, jsdoc/
 ```
 
-Una cartella per pagina con `index.html` (URL puliti con `/` finale); le cartelle che iniziano con `_` sono tecniche, non pagine.
+One folder per page with `index.html` (clean URLs ending in `/`); folders starting with `_` are technical, not pages.
 
-## 5. Pagine o rotte
+## 5. Pages or routes
 
-| Pagina | URL IT | URL EN | Indicizzata |
+| Page | IT URL | EN URL | Indexed |
 |---|---|---|---|
-| Home | `/` | `/en/` | Sì |
-| Regolamento | `/regolamento/` | `/en/rules/` | Sì |
-| Echi e Scuole | `/echi-e-scuole/` | `/en/echoes-and-schools/` | Sì |
-| Carte | `/carte/` | `/en/cards/` | Sì (la pagina, non le singole carte) |
-| Glossario | `/glossario/` | `/en/glossary/` | Sì |
-| FAQ | `/faq/` | `/en/faq/` | Sì |
-| Chi siamo | `/chi-siamo/` | `/en/about-us/` | Sì |
-| Privacy Policy | `/privacy/` | `/en/privacy-policy/` | Sì |
-| Termini e condizioni | `/termini-condizioni/` | `/en/terms-and-conditions/` | Sì |
-| Cookie Policy | `/cookie/` | `/en/cookie-policy/` | Sì |
+| Home | `/` | `/en/` | Yes |
+| Rules | `/regolamento/` | `/en/rules/` | Yes |
+| Echoes and Schools | `/echi-e-scuole/` | `/en/echoes-and-schools/` | Yes |
+| Cards | `/carte/` | `/en/cards/` | Yes (the page, not individual cards) |
+| Glossary | `/glossario/` | `/en/glossary/` | Yes |
+| FAQ | `/faq/` | `/en/faq/` | Yes |
+| About us | `/chi-siamo/` | `/en/about-us/` | Yes |
+| Privacy Policy | `/privacy/` | `/en/privacy-policy/` | Yes |
+| Terms and conditions | `/termini-condizioni/` | `/en/terms-and-conditions/` | Yes |
+| Cookie Policy | `/cookie/` | `/en/cookie-policy/` | Yes |
 | 404 | `404.html` | `en/404.html` | No (`noindex`) |
 
-## 6. Collegamento al backend
+## 6. Backend connection
 
-- **Endpoint usato (solo nella pagina Carte):** `GET /api/v1/public/catalogs` — pubblico, nessun login richiesto. Parametri: `pageNumber`, `pageSize` (fino a 50, il catalogo attuale), `sortBy`, `direction`.
-- `src/_js/api.js` (`fetchAllCards()`) scarica il catalogo con `pageSize=50`: con le attuali 50 carte basta una sola chiamata (`totalPages` è 1). La funzione resta comunque in grado di scaricare più pagine in parallelo se il catalogo crescesse oltre il `pageSize`.
-- Indirizzo fisso: `http://localhost:8080/api/v1/public/catalogs` (vedi sezione 8, scelta deliberata).
-- **Gestione errori:** rete irraggiungibile, stato HTTP non 2xx o risposta non nel formato atteso generano un messaggio d'errore mostrato all'utente (`#cards-error`, `role="alert"`), senza bloccare il resto della pagina.
+- **Endpoint used (only on the Cards page):** `GET /api/v1/public/catalogs` — public, no login required. Parameters: `pageNumber`, `pageSize` (up to 50, the current catalog size), `sortBy`, `direction`.
+- `src/_js/api.js` (`fetchAllCards()`) downloads the catalog with `pageSize=50`: with the current 50 cards, a single call is enough (`totalPages` is 1). The function can still download multiple pages in parallel if the catalog grows beyond `pageSize`.
+- Fixed address: `http://localhost:8080/api/v1/public/catalogs` (see section 8, a deliberate choice).
+- **Error handling:** unreachable network, a non-2xx HTTP status, or a response in an unexpected format all produce an error message shown to the user (`#cards-error`, `role="alert"`), without blocking the rest of the page.
 
-## 7. Uso di `shared/`
+## 7. Use of `shared/`
 
-- Importato da `src/_styles/main.scss`: font (`_fonts.scss`), reset (`_reset.scss`), tipografia (`_typography.scss`).
-- Usati con namespace nei partial di stile: colori (`_colors.scss`), spaziature e raggi (`_spacing.scss`), breakpoint (`_breakpoints.scss`), mixin bottone dorato (`_buttons.scss`).
-- **Eccezioni, non condivise:**
-  - Icone degli Echi, favicon e logo restano in `public/images/` del sito (non in `shared/assets/`): un `<img>` non raggiunge `shared/` durante `npm run dev` (solo in build), quindi si tengono copie locali allineate agli originali.
-  - Componente carta (SCSS + JS): implementazione propria del sito (misure in `em`, JS che costruisce gli elementi), diversa da quella React della game-app. Duplicazione accettata, non condivisa (decisione di gruppo, motivata dalla complessità di condividere la logica tra le due implementazioni).
-  - Paginazione: stessa logica/aspetto della game-app ma implementazione separata (JS su HTML qui, componente React lì).
+- Imported from `src/_styles/main.scss`: fonts (`_fonts.scss`), reset (`_reset.scss`), typography (`_typography.scss`).
+- Imported with a namespace in the page/component style partials: colors (`_colors.scss`), spacing and radii (`_spacing.scss`), breakpoints (`_breakpoints.scss`), gold button mixin (`_buttons.scss`).
+- **Exceptions, not shared:**
+  - Echoes icons, favicon and logo stay in the site's `public/images/` (not in `shared/assets/`): an `<img>` can't reach `shared/` during `npm run dev` (only in the build), so local copies are kept aligned with the originals.
+  - Card component (SCSS + JS): the site's own implementation (measurements in `em`, JS that builds the elements), different from the game-app's React one. Duplication accepted, not shared (a group decision, due to the complexity of sharing the logic between the two implementations).
+  - Pagination: same logic/look as the game-app but a separate implementation (JS over HTML here, a React component there).
 
-## 8. Scelte e motivazioni
+## 8. Choices and reasons
 
-- **Partial per header/footer/head, con `vite-plugin-html-inject`**: evita di ripetere la stessa marcatura in ogni pagina (una versione per lingua, `-it`/`-en`). Il plugin viene dalla sua repo GitHub (`donnikitos/vite-plugin-html-inject`), licenza MIT, piccolo e mantenuto da una sola persona; la versione è bloccata da `package-lock.json`. È una devDependency in più rispetto agli strumenti visti a corso, ma accettata perché non vincola in alcun modo l'output: il tag `<load>` viene sostituito sia in sviluppo sia in build, e il risultato finale resta HTML statico normale, senza nessun runtime aggiuntivo nel sito consegnato. Preferito a un vero linguaggio di template (es. Handlebars), che avrebbe introdotto una sintassi nuova da imparare.
-- **Catalogo carte scaricato per intero e impaginato lato client** (non con la paginazione nativa del backend): l'endpoint pubblico non supporta filtri, quindi filtrare lato server avrebbe mostrato solo le carte della pagina corrente. Scaricando tutto il catalogo una volta, i filtri (Scuola, Eco, Rarità, Abilità) lavorano sull'intero set e le opzioni dei menu si costruiscono dai dati reali. Limite accettato: con migliaia di carte il caricamento iniziale peggiorerebbe; con 50 carte non è un problema.
-  - **`pageSize`**: dato che i filtri lavorano comunque lato client su tutto il catalogo, ha senso scaricare tutte le 50 carte con una sola chiamata; per questo `PAGE_SIZE` è impostato a 50. Il backend supporta questo limite (inizialmente era più basso: il valore 50 è stato scelto apposta per coprire l'intero catalogo in un'unica richiesta). Quando i filtri saranno spostati lato backend, l'impaginazione tornerà comunque coerente con quella del server.
-- **Pagina Carte non indicizzata per singola carta**: si rinuncia alla SEO della scheda-carta singola in cambio di un catalogo sempre aggiornato dal backoffice, senza dover rigenerare pagine statiche a ogni carta nuova/modificata.
-- **Breadcrumb mantenute** in tutte le pagine interne, con `BreadcrumbList` nel JSON-LD.
-- **Login fuori dal sito statico, dentro la game-app (React)**: accesso, registrazione e password dimenticata vivono nella game-app, non nel sito; dal sito solo link diretti (`?lang=it|en`), aperti in nuova scheda con avviso per screen reader. Motivo: il token di accesso va salvato e riletto nella stessa origine che lo usa per le chiamate autenticate. Sito e game-app girano su porte diverse (`3000` e `5173`), quindi per il browser sono due origini diverse e **non condividono il `localStorage`**: un token salvato dal sito non sarebbe leggibile dalla game-app. Mettere login/registrazione direttamente nella game-app evita qualsiasi passaggio di token tra le due origini. In più, il sito è pensato come HTML statico (per la SEO e la semplicità): gestire stato di accesso, redirect ed errori di autenticazione è un compito dinamico, più naturale in un'app React che in pagine statiche.
-- **Indirizzo del backend fisso su `localhost:8080`**: scelta deliberata, non un limite. Il progetto si consegna per essere fatto girare in locale (non pubblicato online), quindi non serve una variabile d'ambiente per un dominio di produzione.
-- **Preload dell'immagine di intestazione, in un partial condiviso** (`_partials/header-photo-preload.html`, incluso in Home e in tutte le pagine interne): precarica con `<link rel="preload">` l'immagine di sfondo dell'intestazione, in due varianti (mobile/desktop) scelte con `media` così il browser scarica solo quella giusta, con `fetchpriority="high"`. Decisione presa dopo i report Lighthouse: quell'immagine è il Largest Contentful Paint di ogni pagina; senza preload il browser la scopre solo dopo aver letto il CSS, ritardando il caricamento percepito. Messo in un partial unico per non ripeterlo in ogni pagina e per aggiornare i due file una sola volta se cambiano.
-- **Dominio segnaposto per SEO** (`https://echoeswar.it`, in `_partials/head.html`): usato per canonical, hreflang, Open Graph e sitemap in assenza di un dominio reale — unico punto da cambiare se mai venisse pubblicato.
+- **Partials for header/footer/head, with `vite-plugin-html-inject`**: avoids repeating the same markup on every page (one version per language, `-it`/`-en`). The plugin comes from its GitHub repo (`donnikitos/vite-plugin-html-inject`), MIT license, small and maintained by a single person; the version is pinned by `package-lock.json`. It's one extra devDependency compared to the tools seen in the course, but accepted because it doesn't constrain the output in any way: the `<load>` tag is replaced both in development and in the build, and the final result stays plain static HTML, with no extra runtime in the delivered site. Preferred over a real templating language (e.g. Handlebars), which would have introduced a new syntax to learn.
+- **Card catalog downloaded in full and paginated client-side** (not with the backend's native pagination): the public endpoint doesn't support filters, so filtering server-side would only show the cards of the current page. By downloading the whole catalog once, the filters (School, Echo, Rarity, Ability) work on the entire set and the menu options are built from the real data. Accepted limit: with thousands of cards the initial load would get worse; with 50 cards it isn't a problem.
+  - **`pageSize`**: since the filters work client-side on the whole catalog anyway, it makes sense to download all 50 cards in a single call; that's why `PAGE_SIZE` is set to 50. The backend supports this limit (it was initially lower: 50 was chosen specifically to cover the whole catalog in one request). When the filters move to the backend, pagination will still stay consistent with the server's.
+- **Cards page not indexed per single card**: the group gives up SEO for the individual card page in exchange for a catalog that's always up to date from the backoffice, without having to regenerate static pages for every new/changed card.
+- **Breadcrumbs kept** on every internal page, with `BreadcrumbList` in the JSON-LD.
+- **Login outside the static site, inside the game-app (React)**: login, registration and forgotten password live in the game-app, not on the site; the site only has direct links (`?lang=it|en`), opened in a new tab with a screen-reader notice. Reason: the access token must be saved and read back from the same origin that uses it for authenticated calls. The site and game-app run on different ports (`3000` and `5173`), so for the browser they are two different origins and **don't share `localStorage`**: a token saved by the site wouldn't be readable by the game-app. Putting login/registration directly in the game-app avoids any token passing between the two origins. On top of that, the site is meant to be static HTML (for SEO and simplicity): handling login state, redirects and authentication errors is a dynamic task, more natural in a React app than in static pages.
+- **Backend address fixed at `localhost:8080`**: a deliberate choice, not a limitation. The project is delivered to be run locally (not published online), so no environment variable is needed for a production domain.
+- **Header photo preload, in a shared partial** (`_partials/header-photo-preload.html`, included in Home and every internal page): preloads the header's background image with `<link rel="preload">`, in two variants (mobile/desktop) chosen via `media` so the browser only downloads the right one, with `fetchpriority="high"`. Decision made after the Lighthouse reports: that image is the Largest Contentful Paint of every page; without preload the browser only discovers it after reading the CSS, delaying perceived load time. Put in a single shared partial so it isn't repeated on every page and the two files only need updating once if they change.
+- **Placeholder domain for SEO** (`https://echoeswar.it`, in `_partials/head.html`): used for canonical, hreflang, Open Graph and the sitemap in the absence of a real domain — the only point to change if the site were ever published.
 
-## 9. Accessibilità
+## 9. Accessibility
 
-Obiettivo WCAG 2.1 AA. Fatto:
-- Landmark semantici (`header`, `nav`, `main`, `footer`), link "salta al contenuto".
-- FAQ con `details`/`summary`; glossario con `dl`/`dt`/`dd` (lettere attive solo se hanno termini).
-- `aria-label` su icone e menu; `aria-expanded`/`aria-controls` sul bottone hamburger; `aria-current="page"` sul link attivo (impostato via JS).
-- Focus sempre visibile; contrasto colori verificato (anche quello della carta, misurato per ogni combinazione Eco/rarità); aree cliccabili minime 44×44px.
-- Nessuna informazione affidata solo al colore (Echi: colore + nome/icona).
-- `prefers-reduced-motion` rispettato per animazioni (freccia hero, pulsante "Torna su").
-- Annunci screen reader affidabili in Glossario e Carte (`role="status"`/`role="alert"` su contenitori già presenti nell'HTML, il JS ne cambia solo il testo).
+Target WCAG 2.1 AA. Done:
+- Semantic landmarks (`header`, `nav`, `main`, `footer`), "skip to content" link.
+- FAQ with `details`/`summary`; glossary with `dl`/`dt`/`dd` (letters active only if they have terms).
+- `aria-label` on icons and menu; `aria-expanded`/`aria-controls` on the hamburger button; `aria-current="page"` on the active link (set via JS).
+- Focus always visible; color contrast verified (including the card's, measured for every Echo/rarity combination); clickable areas at least 44×44px.
+- No information conveyed by color alone (Echoes: color + name/icon).
+- `prefers-reduced-motion` respected for animations (hero arrow, "Back to top" button).
+- Reliable screen-reader announcements on Glossary and Cards (`role="status"`/`role="alert"` on containers already present in the HTML, JS only changes their text).
 
-Verificato con: checklist di accessibilità del gruppo, validator W3C, prova con sola tastiera, controllo responsive (mobile/tablet/desktop) su tutte le pagine.
+Verified with: the group's accessibility checklist, W3C validator, keyboard-only testing, responsive check (mobile/tablet/desktop) on every page.
 
-**Punto ancora in discussione con le altre parti** (non bloccante): contrasto del colore del focus — oggi corretto localmente in `src/_styles/_focus.scss` (marrone, invece dell'oro del reset condiviso, che non raggiunge 3:1 su alcuni sfondi); la correzione definitiva in `shared/` è ancora da decidere insieme a game-app e backoffice.
+**Point still under discussion with the other parts** (not blocking): focus color contrast — currently fixed locally in `src/_styles/_focus.scss` (brown, instead of the shared reset's gold, which doesn't reach 3:1 on some backgrounds); the final fix in `shared/` is still to be decided together with game-app and backoffice.
 
 ## 10. SEO
 
-- Per ogni pagina: `lang`, `title` e `meta description` unici, `canonical`, `hreflang` IT/EN + `x-default`, Open Graph, un solo `H1`.
-- `robots.txt` e `sitemap.xml` con le versioni IT/EN.
-- JSON-LD: `WebSite` + `Organization` in Home, `BreadcrumbList` nelle pagine interne, `FAQPage` (oltre a `BreadcrumbList`) nella FAQ; nessuno nella 404 (`noindex`, non indicizzata).
-- Immagini in formato webp, con `alt`, `width`, `height`, `loading="lazy"` sotto la prima schermata.
-- Pagina Carte: solo la parte statica della pagina (H1, breadcrumb, testo introduttivo) è indicizzabile; tutte le carte, senza eccezioni, arrivano dal backend tramite chiamata API e vengono costruite lato client, quindi non sono indicizzate.
+- For every page: unique `lang`, `title` and `meta description`, `canonical`, `hreflang` IT/EN + `x-default`, Open Graph, a single `H1`.
+- `robots.txt` and `sitemap.xml` with the IT/EN versions.
+- JSON-LD: `WebSite` + `Organization` on Home, `BreadcrumbList` on internal pages, `FAQPage` (besides `BreadcrumbList`) on the FAQ; none on the 404 (`noindex`, not indexed).
+- Images in webp format, with `alt`, `width`, `height`, `loading="lazy"` below the fold.
+- Cards page: only the static part of the page (H1, breadcrumb, intro text) is indexable; every card, with no exceptions, comes from the backend via an API call and is built client-side, so none are indexed.
 
 ## 11. Performance
 
-Punteggi Lighthouse per pagina, misurati su build di produzione (`npm run build` + `npm run preview`), CPU/rete non caricate da altri processi in background. Report completi in `docs/lighthouse/desktop/` e `docs/lighthouse/mobile/`.
+Lighthouse scores per page, measured on a production build (`npm run build` + `npm run preview`), CPU/network not loaded by other background processes. Full reports in `docs/lighthouse/desktop/` and `docs/lighthouse/mobile/`.
 
 **Desktop**
 
-| Pagina | Lingua | Performance | Accessibilità | Best Practices | SEO |
+| Page | Language | Performance | Accessibility | Best Practices | SEO |
 |---|---|---|---|---|---|
 | Home | IT | 100 | 100 | 100 | 100 |
 | Home | EN | 100 | 100 | 100 | 100 |
-| Regolamento | IT | 100 | 100 | 100 | 100 |
-| Regolamento | EN | 100 | 100 | 100 | 100 |
-| Echi e Scuole | IT | 100 | 100 | 100 | 100 |
-| Echi e Scuole | EN | 100 | 100 | 100 | 100 |
-| Carte | IT | 100 | 100 | 100 | 100 |
-| Carte | EN | 100 | 100 | 100 | 100 |
-| Glossario | IT | 100 | 100 | 100 | 100 |
-| Glossario | EN | 100 | 100 | 100 | 100 |
+| Rules | IT | 100 | 100 | 100 | 100 |
+| Rules | EN | 100 | 100 | 100 | 100 |
+| Echoes and Schools | IT | 100 | 100 | 100 | 100 |
+| Echoes and Schools | EN | 100 | 100 | 100 | 100 |
+| Cards | IT | 100 | 100 | 100 | 100 |
+| Cards | EN | 100 | 100 | 100 | 100 |
+| Glossary | IT | 100 | 100 | 100 | 100 |
+| Glossary | EN | 100 | 100 | 100 | 100 |
 | FAQ | IT | 100 | 100 | 100 | 100 |
 | FAQ | EN | 100 | 100 | 100 | 100 |
-| Chi siamo | IT | 92 | 100 | 100 | 100 |
-| Chi siamo | EN | 100 | 100 | 100 | 100 |
+| About us | IT | 92 | 100 | 100 | 100 |
+| About us | EN | 100 | 100 | 100 | 100 |
 | Privacy | IT | 100 | 100 | 100 | 100 |
 | Privacy | EN | 99 | 100 | 100 | 100 |
-| Termini e condizioni | IT | 100 | 100 | 100 | 100 |
-| Termini e condizioni | EN | 100 | 100 | 100 | 100 |
+| Terms and conditions | IT | 100 | 100 | 100 | 100 |
+| Terms and conditions | EN | 100 | 100 | 100 | 100 |
 | Cookie | IT | 100 | 100 | 100 | 100 |
 | Cookie | EN | 100 | 100 | 100 | 100 |
 | 404 | IT | 100 | 100 | 100 | 58* |
@@ -152,61 +152,61 @@ Punteggi Lighthouse per pagina, misurati su build di produzione (`npm run build`
 
 **Mobile**
 
-| Pagina | Lingua | Performance | Accessibilità | Best Practices | SEO |
+| Page | Language | Performance | Accessibility | Best Practices | SEO |
 |---|---|---|---|---|---|
 | Home | IT | 99 | 100 | 100 | 100 |
 | Home | EN | 95 | 100 | 100 | 100 |
-| Regolamento | IT | 98 | 100 | 100 | 100 |
-| Regolamento | EN | 96 | 100 | 100 | 100 |
-| Echi e Scuole | IT | 95 | 100 | 100 | 100 |
-| Echi e Scuole | EN | 97 | 100 | 100 | 100 |
-| Carte | IT | 93 | 100 | 100 | 100 |
-| Carte | EN | 96 | 100 | 96 | 100 |
-| Glossario | IT | 98 | 100 | 100 | 100 |
-| Glossario | EN | 98 | 100 | 100 | 100 |
+| Rules | IT | 98 | 100 | 100 | 100 |
+| Rules | EN | 96 | 100 | 100 | 100 |
+| Echoes and Schools | IT | 95 | 100 | 100 | 100 |
+| Echoes and Schools | EN | 97 | 100 | 100 | 100 |
+| Cards | IT | 93 | 100 | 100 | 100 |
+| Cards | EN | 96 | 100 | 96 | 100 |
+| Glossary | IT | 98 | 100 | 100 | 100 |
+| Glossary | EN | 98 | 100 | 100 | 100 |
 | FAQ | IT | 99 | 100 | 100 | 100 |
 | FAQ | EN | 98 | 100 | 100 | 100 |
-| Chi siamo | IT | 96 | 100 | 100 | 100 |
-| Chi siamo | EN | 98 | 100 | 100 | 100 |
+| About us | IT | 96 | 100 | 100 | 100 |
+| About us | EN | 98 | 100 | 100 | 100 |
 | Privacy | IT | 98 | 100 | 100 | 100 |
 | Privacy | EN | 95 | 100 | 100 | 100 |
-| Termini e condizioni | IT | 99 | 100 | 100 | 100 |
-| Termini e condizioni | EN | 99 | 100 | 100 | 100 |
+| Terms and conditions | IT | 99 | 100 | 100 | 100 |
+| Terms and conditions | EN | 99 | 100 | 100 | 100 |
 | Cookie | IT | 100 | 100 | 100 | 100 |
 | Cookie | EN | 100 | 100 | 100 | 100 |
 | 404 | IT | 100 | 100 | 100 | 58* |
 | 404 | EN | 100 | 100 | 100 | 58* |
 
-*\*Il punteggio SEO della 404 è basso di proposito: la pagina ha `noindex` e non deve essere indicizzata, quindi Lighthouse segnala correttamente l'assenza degli elementi SEO (non è un errore da correggere).*
+*\*The 404 page's SEO score is deliberately low: the page has `noindex` and must not be indexed, so Lighthouse correctly flags the absence of SEO elements (not an error to fix).*
 
-### Pagina Carte: prestazioni su mobile e sviluppi futuri
+### Cards page: mobile performance and future work
 
-I valori di Performance mobile in tabella sono misurazioni singole e possono variare leggermente da una prova all'altra. Un'analisi dedicata sulla pagina Carte (mediana di 3 prove, build di produzione, finestra in incognito) dà un quadro più stabile, utile a motivare gli interventi fatti e quelli ancora da fare:
+The mobile Performance values in the table above are single measurements and can vary slightly between runs. A dedicated analysis of the Cards page (median of 3 runs, production build, incognito window) gives a more stable picture, useful to justify the work already done and what's still left:
 
-**Stato attuale (Lighthouse mobile, mediana di 3 prove):** Performance 88 su `/carte/`, fino a 95 su `/en/cards/`. CLS 0,001, LCP circa 2,2 s. Su desktop: 100.
+**Current state (mobile Lighthouse, median of 3 runs):** Performance 88 on `/carte/`, up to 95 on `/en/cards/`. CLS 0.001, LCP around 2.2 s. Desktop: 100.
 
-**Cosa limita il punteggio:** il tempo di blocco (TBT, circa 200–500 ms con CPU simulata 4 volte più lenta). Non dipende dalla rete, ma dal lavoro del browser per costruire e disegnare le carte: il frontend riceve tutto il catalogo (50 carte) per gestire filtri e ordinamento nel browser, e oggi crea l'HTML di tutte le carte, anche di quelle nelle pagine non visibili.
+**What limits the score:** blocking time (TBT, roughly 200–500 ms with a 4x slower simulated CPU). It doesn't depend on the network, but on the work the browser does to build and draw the cards: the frontend receives the whole catalog (50 cards) to handle filtering and sorting in the browser, and today it builds the HTML for every card, even the ones on pages that aren't visible.
 
-**Interventi già fatti:** carte segnaposto per evitare salti di layout, adattamento del testo ottimizzato (solo carte visibili, letture e scritture del layout separate), chiamate al catalogo in parallelo, preload della foto dell'header (vedi sezione 8).
+**Work already done:** placeholder cards to avoid layout shifts, optimized text-fitting (only visible cards, layout reads and writes kept separate), parallel catalog calls, header photo preload (see section 8).
 
-**Sviluppi futuri:**
-- **Frontend:** creare l'HTML solo per le carte della pagina corrente, mantenendo filtri e ordinamento sui dati dell'intero catalogo.
-- **Backend:** paginazione, filtri e ordinamento per lingua lato server, così che il frontend riceva e costruisca solo le carte visibili.
-- **Immagini delle carte:** miniature per la griglia (oggi illustrazioni da 728×580 mostrate a circa 180–300 px) e `Cache-Control` lungo sullo storage (oggi circa 1,3 MB per pagina, senza cache).
+**Future work:**
+- **Frontend:** build HTML only for the cards on the current page, while keeping filtering and sorting on the data of the whole catalog.
+- **Backend:** server-side pagination, filtering and sorting by language, so the frontend only receives and builds the visible cards.
+- **Card images:** thumbnails for the grid (today 728×580 illustrations shown at roughly 180–300 px) and long `Cache-Control` on storage (today about 1.3 MB per page, no caching).
 
-## 12. Screenshot
+## 12. Screenshots
 
-In `docs/screenshots/desktop/` e `docs/screenshots/mobile/`, nome file `nomepagina-lingua.png`. Coprono tutte le 11 pagine, IT ed EN (22 screenshot per dispositivo), più 2 screenshot aggiuntivi per dispositivo dello stato di errore della pagina Carte (`carte-error-en`/`carte-errore-it`, quando il backend non risponde).
+In `docs/screenshots/desktop/` and `docs/screenshots/mobile/`, file name `pagename-language.png`. They cover all 11 pages, IT and EN (22 screenshots per device), plus 2 extra screenshots per device for the Cards page's error state (`carte-error-en`/`carte-errore-it`, when the backend doesn't respond).
 
 ## 13. JSDoc
 
-- Commenti nel codice: `src/_js/*.js` (tutti i 10 file della logica del sito).
-- HTML generato in `docs/jsdoc/`, con la configurazione `jsdoc.conf.json` (necessaria perché la cartella `_js` inizia per underscore, esclusa di default da JSDoc).
-- Comando per rigenerare: `npx jsdoc src/_js -d docs/jsdoc -c jsdoc.conf.json`
-- Nota: i tipi nei commenti usano la sintassi JSDoc semplice (es. `{Card}`, `{Array.<{code: string, label: string}>}`), non la sintassi `import('./file.js').Tipo` di TypeScript, non supportata dal generatore HTML classico.
+- Code comments: `src/_js/*.js` (all 10 files of the site's logic).
+- HTML generated in `docs/jsdoc/`, with the `jsdoc.conf.json` configuration (needed because the `_js` folder starts with an underscore, excluded by JSDoc by default).
+- Command to regenerate: `npx jsdoc src/_js -d docs/jsdoc -c jsdoc.conf.json`
+- Note: the types in the comments use plain JSDoc syntax (e.g. `{Card}`, `{Array.<{code: string, label: string}>}`), not TypeScript's `import('./file.js').Type` syntax, which isn't supported by the classic HTML generator.
 
-## 14. Limiti noti e sviluppi futuri
+## 14. Known limitations and future work
 
-- **Dominio segnaposto**: `https://echoeswar.it` usato per SEO/canonical/sitemap non è un dominio reale — da sostituire se il sito venisse mai pubblicato (oggi il progetto è pensato solo per girare in locale).
-- **Scalabilità del catalogo carte**: la scelta di scaricare tutte le carte per far funzionare i filtri lato client non reggerebbe con un catalogo molto più grande delle attuali 50 carte.
-- **Filtri lato backend (obiettivo futuro)**: aggiungere all'endpoint `/api/v1/public/catalogs` parametri di filtro (es. scuola, eco, rarità, effetto), per passare da un'impaginazione interamente lato client a una gestita dal server — risolverebbe anche il limite di scalabilità del punto precedente.
+- **Placeholder domain**: `https://echoeswar.it` used for SEO/canonical/sitemap isn't a real domain — to be replaced if the site is ever published (today the project is meant only to run locally).
+- **Card catalog scalability**: downloading every card to make the client-side filters work wouldn't hold up with a catalog much larger than the current 50 cards.
+- **Backend-side filters (future goal)**: add filter parameters to the `/api/v1/public/catalogs` endpoint (e.g. school, echo, rarity, effect), to move from fully client-side pagination to server-managed pagination — this would also solve the scalability limit above.
