@@ -1,0 +1,143 @@
+// Rules page. Targets chapter ids that exist only here.
+
+@use "../../../shared/styles/spacing" as s;
+@use "../../../shared/styles/breakpoints" as bp;
+@use "../../../shared/styles/typography-vars" as t;
+@use "page-layout" as l;
+@use "page-sections";
+
+$image-width: 20rem;
+$card-image-width: 30rem;
+
+$icon-check: url("/images/icons/icon-check.svg");
+$check-size: 1.375rem;
+
+// ---------------------------------------------------------------
+// Chapter images
+// ---------------------------------------------------------------
+#goal,
+#cards,
+#deck,
+#echo-advantages,
+#challenge,
+#victory {
+  > img {
+    width: 100%;
+    max-width: $image-width;
+    height: auto;
+    margin-inline: auto;
+    border-radius: s.$radius-lg;
+  }
+}
+
+// ---------------------------------------------------------------
+// Chapter intros
+// ---------------------------------------------------------------
+#cards,
+#deck,
+#echo-advantages,
+#challenge,
+#damage {
+  > h2 + p {
+    text-align: center;
+  }
+}
+
+// ---------------------------------------------------------------
+// Chapter 2: card features
+// ---------------------------------------------------------------
+#cards {
+  > img {
+    max-width: $card-image-width;
+  }
+
+  > dl {
+    display: grid;
+    @include s.grid-gap;
+
+    @media (min-width: bp.$bp-tablet) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    @media (min-width: bp.$bp-desktop) {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+}
+
+#cards > dl > div {
+  @extend %info-card;
+  @include s.stack(sm);
+
+  dt {
+    font-weight: t.$font-weight-semibold;
+  }
+}
+
+// ---------------------------------------------------------------
+// Chapter 3: deck rules
+// ---------------------------------------------------------------
+#deck > ul {
+  max-width: l.$text-width;
+  margin-inline: auto;
+  display: grid;
+  gap: s.$space-xs;
+  padding: 0;
+  list-style: none;
+
+  li {
+    position: relative;
+    padding-left: calc(#{$check-size} + #{s.$space-sm});
+
+    &::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: $check-size;
+      height: $check-size;
+      background: $icon-check center / contain no-repeat;
+    }
+  }
+}
+
+// ---------------------------------------------------------------
+// Chapter 4: Echo cycle diagram
+// ---------------------------------------------------------------
+#echo-advantages > img {
+  // Crops the transparent margins above and below the diagram.
+  aspect-ratio: 20 / 21;
+  object-fit: cover;
+  object-position: 50% 41%;
+}
+
+// ---------------------------------------------------------------
+// Chapter 7: damage cases
+// ---------------------------------------------------------------
+#damage > ul {
+  display: grid;
+  @include s.grid-gap;
+  padding: 0;
+  list-style: none;
+
+  @media (min-width: bp.$bp-desktop) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  li {
+    @extend %info-card;
+  }
+
+  li > strong {
+    display: block;
+    margin-bottom: s.$space-2xs;
+  }
+}
+
+// ---------------------------------------------------------------
+// Chapter 9: victory conditions
+// ---------------------------------------------------------------
+#victory > section {
+  @extend %info-card;
+  @include s.stack(sm);
+}

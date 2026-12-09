@@ -1,0 +1,60 @@
+// Cards page pagination (nav#pagination, driven by pagination.js).
+
+@use "../../../shared/styles/colors" as c;
+@use "../../../shared/styles/spacing" as s;
+@use "../../../shared/styles/typography-vars" as t;
+@use "cards";
+
+$icon-chevron: url("/images/icons/icon-chevron-down.svg");
+$arrow-size: 1.5rem;
+
+main > section > nav#pagination:not([hidden]) {
+  @include s.inline-gap;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: s.$space-md;
+
+  > p {
+    margin: 0;
+    font-weight: t.$font-weight-medium;
+  }
+
+  > button {
+    @include s.touch-target;
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 1;
+    @include cards.round-button;
+
+    // A mask, not a background, so the arrow follows currentColor (also when disabled).
+    &::before {
+      content: "";
+      width: $arrow-size;
+      height: $arrow-size;
+      background-color: currentColor;
+      -webkit-mask: $icon-chevron center / contain no-repeat;
+      mask: $icon-chevron center / contain no-repeat;
+    }
+
+    &:first-of-type::before {
+      transform: rotate(90deg);
+    }
+
+    &:last-of-type::before {
+      transform: rotate(-90deg);
+    }
+
+    &:hover:not(:disabled) {
+      background-color: c.$color-bg-secondary;
+    }
+
+    &:disabled {
+      border-color: c.$color-disabled;
+      color: c.$color-disabled;
+      cursor: not-allowed;
+    }
+  }
+}

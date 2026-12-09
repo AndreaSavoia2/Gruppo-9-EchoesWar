@@ -1,0 +1,202 @@
+// About us page. Targets section ids that exist only here.
+
+@use "../../../shared/styles/colors" as c;
+@use "../../../shared/styles/spacing" as s;
+@use "../../../shared/styles/breakpoints" as bp;
+@use "../../../shared/styles/typography-vars" as t;
+@use "page-layout" as l;
+@use "../../../shared/styles/buttons" as b;
+@use "page-sections";
+
+$photo-size: 7rem;
+
+// ---------------------------------------------------------------
+// Header intro, boxed on this page only (matched through #team)
+// ---------------------------------------------------------------
+main:has(> #team) > header > div {
+  @include s.card-padding;
+  @include s.stack(sm);
+  @include page-sections.panel;
+  text-align: center;
+
+  > h2 {
+    color: c.$color-text-secondary;
+
+    &::after {
+      @include page-sections.ornament;
+    }
+  }
+
+  > p {
+    width: 100%;
+    max-width: l.$text-width;
+    margin-inline: auto;
+  }
+}
+
+// ---------------------------------------------------------------
+// Our game
+// ---------------------------------------------------------------
+#game > img {
+  @include page-sections.card-fan;
+}
+
+#game > p:last-child {
+  text-align: center;
+
+  > a {
+    @include b.gold-button;
+  }
+}
+
+// Decorations: the swirls sit behind the text, faint enough to keep its contrast.
+$game-star: url("/images/decorations/decoration-star.webp");
+$game-swirl-size: 9rem;
+$game-swirl-opacity: 0.35;
+
+#game {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+
+  > h2::before {
+    content: "";
+    display: block;
+    width: s.$space-xl;
+    height: s.$space-xl;
+    margin: 0 auto s.$space-2xs;
+    background: $game-star center / contain no-repeat;
+  }
+
+  // Swirls
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    width: $game-swirl-size;
+    aspect-ratio: 1;
+    background: center / contain no-repeat;
+    opacity: $game-swirl-opacity;
+
+    @media (min-width: bp.$bp-desktop) {
+      width: $game-swirl-size * 1.75;
+    }
+  }
+
+  &::before {
+    bottom: -1 * s.$space-lg;
+    left: -1 * s.$space-lg;
+    background-image: url("/images/decorations/decoration-red-mobile.webp");
+
+    @media (min-width: bp.$bp-desktop) {
+      background-image: url("/images/decorations/decoration-red-desktop.webp");
+    }
+  }
+
+  &::after {
+    top: -1 * s.$space-lg;
+    right: -1 * s.$space-lg;
+    background-image: url("/images/decorations/decoration-blue-mobile.webp");
+
+    @media (min-width: bp.$bp-desktop) {
+      background-image: url("/images/decorations/decoration-blue-desktop.webp");
+    }
+  }
+}
+
+// ---------------------------------------------------------------
+// Team
+// ---------------------------------------------------------------
+#team > section {
+  @include s.stack(sm);
+
+  > h3 {
+    display: flex;
+    align-items: center;
+    gap: s.$space-sm;
+    color: c.$color-text-secondary;
+    text-align: center;
+
+    &::before,
+    &::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background-color: c.$color-border;
+    }
+  }
+
+  // On mobile, four columns with cards spanning two let a third member be centered below.
+  > ul {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    @include s.grid-gap;
+    padding: 0;
+    list-style: none;
+
+    @media (min-width: bp.$bp-tablet) {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  > ul > li {
+    grid-column: span 2;
+
+    @media (min-width: bp.$bp-tablet) {
+      grid-column: auto;
+    }
+
+    &:nth-child(3):last-child {
+      grid-column: 2 / span 2;
+
+      @media (min-width: bp.$bp-tablet) {
+        grid-column: auto;
+      }
+    }
+  }
+}
+
+#team li {
+  @include s.stack(sm);
+  align-items: center;
+  text-align: center;
+
+  > img {
+    width: 100%;
+    max-width: $photo-size;
+    height: auto;
+    aspect-ratio: 1;
+    border: 2px solid c.$color-border;
+    border-radius: s.$radius-pill;
+    background-color: c.$color-bg-decorative;
+    object-fit: cover;
+  }
+
+  > p {
+    font-weight: t.$font-weight-semibold;
+  }
+}
+
+// ---------------------------------------------------------------
+// Contacts
+// ---------------------------------------------------------------
+#contacts > dl {
+  width: 100%;
+  max-width: l.$text-width;
+  margin-inline: auto;
+
+  dt {
+    font-weight: t.$font-weight-semibold;
+  }
+
+  dd a {
+    color: c.$color-text-secondary;
+    font-weight: t.$font-weight-semibold;
+    text-decoration: underline;
+    @include s.touch-target;
+    display: inline-flex;
+    align-items: center;
+    overflow-wrap: anywhere; // long addresses on narrow screens
+  }
+}

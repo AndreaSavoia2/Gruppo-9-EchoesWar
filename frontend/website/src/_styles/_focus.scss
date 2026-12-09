@@ -1,0 +1,7 @@
+// The shared reset's gold focus outline fails WCAG contrast on cream and gold: override the color only.
+
+@use "../../../shared/styles/colors" as c;
+
+:focus-visible {
+  outline-color: c.$color-text-secondary;
+}

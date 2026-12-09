@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <load
+    src="_partials/head.html"
+    title="Gioco di carte fantasy e battaglie online - Echoes' War"
+    description="Scopri Echoes' War, il gioco di carte fantasy digitale: scegli due Echi, crea il tuo mazzo e affronta sfide automatiche contro altri Risonanti online."
+    path="/"
+    pathIt="/"
+    pathEn="/en/"
+    imageAlt="Emblema dorato con stella blu centrale e vortice di quattro colori."
+  />
+  <load src="_partials/header-photo-preload.html" />
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "name": "Echoes' War",
+          "url": "https://echoeswar.it/",
+          "inLanguage": "it",
+          "publisher": { "@id": "https://echoeswar.it/#organization" }
+        },
+        {
+          "@type": "Organization",
+          "@id": "https://echoeswar.it/#organization",
+          "name": "Nexus9",
+          "url": "https://echoeswar.it/chi-siamo/",
+          "email": "nexus9info@gmail.com",
+          "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "Via Jacopo Durandi 10",
+            "postalCode": "10144",
+            "addressLocality": "Torino",
+            "addressRegion": "TO",
+            "addressCountry": "IT"
+          }
+        }
+      ]
+    }
+  </script>
+</head>
+<body>
+  <!-- page content -->
+  <load src="_partials/header-it.html" pathEn="/en/"/>
+  <main id="content">
+
+    <section>
+      <h1>Gioco di Carte Collezionabili Fantasy:<br><span>Echoes' War</span></h1>
+      <p><a href="http://localhost:5173/login?lang=it">Inizia a Giocare</a></p>
+      <a class="scroll-down" href="#sections"><span class="visually-hidden">Vai alle sezioni</span></a>
+    </section>
+
+    <h2 id="sections">La battaglia inizia dalle tue scelte</h2>
+
+    <section>
+      <h3>La tua strategia prende forma</h3>
+      <ol class="steps">
+        <li>
+          <h4>Costruisci il tuo mazzo</h4>
+          <p>Scegli 30 carte e due Echi per creare la tua combinazione.</p>
+        </li>
+        <li>
+          <h4>Affronta la battaglia</h4>
+          <p>Le tue scelte prendono vita in combattimenti automatici.</p>
+        </li>
+        <li>
+          <h4>Diventa un Risonante</h4>
+          <p>Conquista il titolo di Sommo Risonante.</p>
+        </li>
+      </ol>
+      <p><a href="/regolamento/">Leggi il regolamento</a></p>
+    </section>
+
+    <section>
+      <h3>Echi</h3>
+      <p>Dominio, Sapienza, Inganno e Oblio: quattro energie primordiali attraversano il mondo di Echoes' War. Scopri ciò che le distingue e come si confrontano in battaglia.</p>
+      <ul class="echoes">
+        <li>
+          <img
+            src="/images/icons/echo-dominion-mobile.webp"
+            srcset="/images/icons/echo-dominion-mobile.webp 150w, /images/icons/echo-dominion-desktop.webp 400w"
+            sizes="(min-width: 48em) 128px, 72px"
+            alt=""
+            width="150"
+            height="150"
+            loading="lazy"
+          >
+          <h4>Dominio</h4>
+          <p>La forza che impone la propria volontà.</p>
+        </li>
+        <li>
+          <img
+            src="/images/icons/echo-knowledge-mobile.webp"
+            srcset="/images/icons/echo-knowledge-mobile.webp 150w, /images/icons/echo-knowledge-desktop.webp 400w"
+            sizes="(min-width: 48em) 128px, 72px"
+            alt=""
+            width="150"
+            height="150"
+            loading="lazy"
+          >
+          <h4>Sapienza</h4>
+          <p>La conoscenza che guida ogni scelta.</p>
+        </li>
+        <li>
+          <img
+            src="/images/icons/echo-deception-mobile.webp"
+            srcset="/images/icons/echo-deception-mobile.webp 150w, /images/icons/echo-deception-desktop.webp 400w"
+            sizes="(min-width: 48em) 128px, 72px"
+            alt=""
+            width="150"
+            height="150"
+            loading="lazy"
+          >
+          <h4>Inganno</h4>
+          <p>L'astuzia trasforma le debolezze in opportunità.</p>
+        </li>
+        <li>
+          <img
+            src="/images/icons/echo-oblivion-mobile.webp"
+            srcset="/images/icons/echo-oblivion-mobile.webp 150w, /images/icons/echo-oblivion-desktop.webp 400w"
+            sizes="(min-width: 48em) 128px, 72px"
+            alt=""
+            width="150"
+            height="150"
+            loading="lazy"
+          >
+          <h4>Oblio</h4>
+          <p>Il potere che consuma e dissolve.</p>
+        </li>
+      </ul>
+      <p><a href="/echi-e-scuole/">Scopri gli Echi</a></p>
+    </section>
+
+    <section>
+      <h3>Carte</h3>
+      <p>Ogni carta rappresenta un combattente con un Eco, una Scuola e caratteristiche proprie. Esplora le carte e scopri quali combinazioni possono dare forma alla tua strategia.</p>
+      <!-- Empty alt: purely decorative, the text beside it already says what these are. -->
+      <img src="/images/decorations/decoration-card-fan.webp" alt="" width="487" height="547" loading="lazy">
+      <p><a href="/carte/">Sfoglia le carte</a></p>
+    </section>
+
+    <section>
+      <h3>Glossario</h3>
+      <p>Risonanza, Echi, Scuole, attacco e difesa: trova il significato dei termini che incontrerai nel gioco.</p>
+      <p><a href="/glossario/">Consulta il glossario</a></p>
+    </section>
+
+  </main>
+  <load src="_partials/footer-it.html"/>
+  <!--end of the body-->
+  <!-- link to the JavaScript file -->
+  <script src="/_js/main.js" type="module"></script>
+</body>
+</html>

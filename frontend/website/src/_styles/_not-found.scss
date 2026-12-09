@@ -1,0 +1,58 @@
+// 404 pages (main.not-found).
+
+@use "../../../shared/styles/colors" as c;
+@use "../../../shared/styles/spacing" as s;
+@use "../../../shared/styles/breakpoints" as bp;
+@use "../../../shared/styles/typography-vars" as t;
+@use "../../../shared/styles/buttons" as b;
+@use "page-layout" as l;
+
+$number-size-mobile: 7.5rem;
+$number-size-desktop: 10rem;
+$text-width: 35rem;
+
+main.not-found {
+  @include l.plain-page;
+
+  align-items: center;
+  justify-content: center;
+  min-height: 70vh;
+  padding: s.$space-xl s.$space-sm;
+  text-align: center;
+
+  > h1 {
+    font-size: t.$font-size-h2;
+
+    @media (min-width: bp.$bp-desktop) {
+      font-size: t.$font-size-h1-desktop;
+    }
+
+    > span {
+      display: block;
+      margin-bottom: s.$space-2xs;
+      color: c.$color-text-secondary;
+      font-size: $number-size-mobile;
+      line-height: 1.1;
+
+      @media (min-width: bp.$bp-desktop) {
+        font-size: $number-size-desktop;
+      }
+    }
+  }
+
+  > p {
+    max-width: $text-width;
+    margin: 0;
+    color: c.$color-text-secondary;
+    font-size: t.$font-size-subtitle-mobile;
+    font-weight: t.$font-weight-medium;
+
+    @media (min-width: bp.$bp-desktop) {
+      font-size: t.$font-size-subtitle-desktop;
+    }
+  }
+
+  > a {
+    @include b.gold-button;
+  }
+}
