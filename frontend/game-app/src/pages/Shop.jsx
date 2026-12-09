@@ -51,8 +51,10 @@ export default function Shop() {
       setPurchase({ inProgress: null, outcome: { kind: 'success', text: t('shop.bought', { name: product.name }) } })
       load()
       reloadUser() // the credits at the top go down
-    } catch {
-      setPurchase({ inProgress: null, outcome: { kind: 'error', text: t('shop.buyFailed') } })
+    } catch (err) {
+      // 409 = the backend says the credits are not enough for this pack
+      const text = err.status === 409 ? t('shop.notEnoughCreditsToBuy', { name: product.name }) : t('shop.buyFailed')
+      setPurchase({ inProgress: null, outcome: { kind: 'error', text } })
     }
   }
 
@@ -76,7 +78,9 @@ export default function Shop() {
             <div className="shop__column-3">
               {purchase.outcome && <Notice kind={purchase.outcome.kind}>{purchase.outcome.text}</Notice>}
               {data.products.map((product) => {
-                const enough = credits === undefined || credits >= product.price
+                // Without a price from the backend the button stays active: the backend checks the credits
+                const hasPrice = product.price !== null
+                const enough = !hasPrice || credits === undefined || credits >= product.price
                 return (
                   <article
                     key={product.id}
@@ -89,15 +93,17 @@ export default function Shop() {
                         {product.description}
                         {product.detail && <span className="shop__label"> ({product.detail}).</span>}
                       </p>
-                      <p className="shop__text">
-                        {t('shop.credits', { value: count.format(product.price) })}</p>
+                      {hasPrice && (
+                        <p className="shop__text">
+                          {t('shop.credits', { value: count.format(product.price) })}</p>
+                      )}
                       <Button
                         onClick={() => buyProduct(product)}
                         disabled={!enough || purchase.inProgress === product.id}
                         className="shop__button"
                       >
                         {!enough ? t('shop.notEnoughCredits') : purchase.inProgress === product.id ? t('shop.buying') : (
-                          <>{t('shop.buy')}<span className="shop__label-2">{t('shop.forCredits', { value: count.format(product.price) })}</span>
+                          <>{t('shop.buy')}{hasPrice && <span className="shop__label-2">{t('shop.forCredits', { value: count.format(product.price) })}</span>}
                           </>
                         )}
                       </Button>

@@ -31,7 +31,7 @@ const MESSAGES = {
  * @property {HTMLElement} noResults - .no-results message
  * @property {HTMLFormElement} filters - #filters form
  * @property {HTMLElement} pagination - <nav id="pagination">
- * @property {function(import('./api.js').Card): void} openDetail
+ * @property {function(Card): void} openDetail
  */
 
 /**
@@ -49,9 +49,9 @@ function showMessage(container, text) {
 
 /**
  * Sorts cards by name in the page language: the backend orders by Italian name even for EN pages.
- * @param {import('./api.js').Card[]} cards
+ * @param {Card[]} cards
  * @param {'it'|'en'} lang
- * @returns {import('./api.js').Card[]} a new sorted array
+ * @returns {Card[]} a new sorted array
  */
 function sortByName(cards, lang) {
   return [...cards].sort((cardA, cardB) => {
@@ -76,10 +76,10 @@ function showSkeleton(list, visible) {
 /**
  * Replaces the list content with one hidden <li> per card (pagination reveals them).
  * Each card is covered by a transparent button that carries its accessible label and opens the detail.
- * @param {import('./api.js').Card[]} cards
+ * @param {Card[]} cards
  * @param {HTMLElement} list - #card-list
- * @param {function(import('./api.js').Card): void} openDetail
- * @returns {import('./filters.js').CardItem[]} each card with its <li>, used by filters and pagination
+ * @param {function(Card): void} openDetail
+ * @returns {CardItem[]} each card with its <li>, used by filters and pagination
  */
 function showCards(cards, list, openDetail) {
   const lang = getLanguage();

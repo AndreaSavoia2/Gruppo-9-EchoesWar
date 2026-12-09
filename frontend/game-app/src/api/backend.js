@@ -60,8 +60,12 @@ export function cardFromBackend(c) {
  * @param {string} [order] - sorting parameters, e.g. "sortBy=card.id&direction=ASC"
  * @returns {Promise<{ items: object[], total: number }>}
  */
+// Items per page asked to the backend: 10 is its maximum today (@Max(10) in the controllers).
+// If the backend allows bigger pages, raising this number means fewer requests.
+const PAGE_SIZE = 10
+
 export async function allPages(path, order = '') {
-  const pageUrl = (page) => `${path}?pageNumber=${page}&pageSize=10${order ? `&${order}` : ''}`
+  const pageUrl = (page) => `${path}?pageNumber=${page}&pageSize=${PAGE_SIZE}${order ? `&${order}` : ''}`
   const first = await apiGet(pageUrl(0))
   // At most 100 pages (= 1000 items): a safety brake
   const pageCount = Math.min(first?.totalPages ?? 0, 100)
