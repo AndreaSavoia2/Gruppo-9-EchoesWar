@@ -876,6 +876,7 @@ export default {
   'packs.openedOnly': 'Buste aperte: {opened} su {amount}. Le altre sono ancora da aprire, riprova più tardi.',
   'shop.bought': 'Hai comprato: {name}. La trovi in Collezione › Buste.',
   'shop.buyFailed': 'Acquisto non riuscito. Riprova.',
+  'shop.notEnoughCreditsToBuy': 'Non hai abbastanza crediti per comprare: {name}.',
   'profile.editDetailsHint': 'Nome utente, email e password',
   'profile.matchesPlayed': '{count} partite giocate',
   'requests.tabAll': 'Tutte ({count})',

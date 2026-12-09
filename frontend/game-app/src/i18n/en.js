@@ -876,6 +876,7 @@ export default {
   'packs.openedOnly': 'Packs opened: {opened} of {amount}. The others are still to open, try again later.',
   'shop.bought': 'You bought: {name}. You find it in Collection › Packs.',
   'shop.buyFailed': 'Purchase failed. Try again.',
+  'shop.notEnoughCreditsToBuy': 'You do not have enough credits to buy: {name}.',
   'profile.editDetailsHint': 'Username, email and password',
   'profile.matchesPlayed': '{count} matches played',
   'requests.tabAll': 'All ({count})',

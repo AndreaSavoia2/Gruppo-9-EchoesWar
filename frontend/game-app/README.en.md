@@ -408,7 +408,7 @@ Example (Collection, mobile and desktop):
 
 | What | Why it is still open |
 |---|---|
-| Pack price in the Shop | the backend does not send it in the list yet: the app uses 300 credits, the price of the "Pacchetto Base" (basic pack) in the database |
+| Pack price in the Shop | the backend does not send it in the list yet (`priceCredits` in `GET /private/packs`): until it arrives, the Shop does not show the price and the backend checks the credits on purchase. No price is written in the code, because it can change |
 | Match history without the opponent's name | `/matches/completed` does not send it: the list shows the deck used |
 | Trades: any card can be asked for | there is no call for the friend's collection: if the friend does not own the card, the backend refuses the proposal |
 | Copies of a card already in decks (Card detail) | the backend does not send it: the app shows 0 |
