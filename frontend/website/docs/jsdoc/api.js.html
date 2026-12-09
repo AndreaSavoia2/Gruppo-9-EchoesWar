@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Source: api.js</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Source: api.js</h1>
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>// Backend calls only: no DOM code here.
+
+// Public endpoint: no login required.
+const CATALOG_URL = 'http://localhost:8080/api/v1/public/catalogs';
+
+// Backend maximum: a larger pageSize returns 400.
+const PAGE_SIZE = 50;
+
+/**
+ * A card as returned by the backend.
+ * Effect fields are empty when the card has no effect.
+ * @typedef {Object} Card
+ * @property {number} id
+ * @property {string} code
+ * @property {string} nameIt
+ * @property {string} nameEn
+ * @property {string} descriptionIt
+ * @property {string} descriptionEn
+ * @property {number} attack
+ * @property {number} defense
+ * @property {number} cost
+ * @property {string} illustrationUrl - artwork (layer 1)
+ * @property {string} frameUrl - rarity frame (layer 2)
+ * @property {string} frameMaskUrl - mask for the color layer (layer 3)
+ * @property {number} echoesId
+ * @property {string} echoesCode
+ * @property {string} echoesColor
+ * @property {string} echoesNameIt
+ * @property {string} echoesNameEn
+ * @property {string} echoesIconDeskUrl
+ * @property {string} echoesIconMobileUrl
+ * @property {number} schoolId
+ * @property {string} schoolCode
+ * @property {string} schoolNameIt
+ * @property {string} schoolNameEn
+ * @property {string} schoolIconDeskUrl
+ * @property {string} schoolIconMobileUrl
+ * @property {number} tierLevel
+ * @property {string} tierCode
+ * @property {string} tierNameIt
+ * @property {string} tierNameEn
+ * @property {string} effectCode
+ * @property {string} effectNameIt
+ * @property {string} effectNameEn
+ * @property {string} effectDescriptionIt
+ * @property {string} effectDescriptionEn
+ */
+
+/**
+ * One catalog page (the "data" field of the backend response).
+ * @typedef {Object} CatalogPage
+ * @property {Card[]} content
+ * @property {number} totalPages
+ * @property {number} totalElements
+ * @property {number} currentPage - page number (0-based)
+ */
+
+/**
+ * Fetches a single catalog page and validates the response.
+ * @param {number} pageNumber - page to fetch (0-based)
+ * @returns {Promise&lt;CatalogPage>}
+ * @throws {Error} if the network fails, the HTTP status is not 2xx or the response is invalid
+ */
+async function fetchPage(pageNumber) {
+  // sortBy only keeps pagination stable (no repeated or skipped cards), even on EN pages:
+  // the per-language alphabetical order is applied by sortByName() in cards.js.
+  const url =
+    CATALOG_URL +
+    '?pageNumber=' + pageNumber +
+    '&amp;pageSize=' + PAGE_SIZE +
+    '&amp;sortBy=nameIt' +
+    '&amp;direction=ASC';
+
+  let response;
+  try {
+    response = await fetch(url);
+  } catch (error) {
+    // fetch rejects only when the request itself fails (network, backend down, CORS)
+    throw new Error('Impossibile contattare il server delle carte.');
+  }
+
+  if (!response.ok) {
+    throw new Error('Il server ha risposto con errore ' + response.status + '.');
+  }
+
+  let json;
+  try {
+    json = await response.json();
+  } catch (error) {
+    throw new Error('La risposta del server non è un JSON valido.');
+  }
+
+  const data = json.data;
+  if (!data || !Array.isArray(data.content) || typeof data.totalPages !== 'number') {
+    throw new Error('La risposta del server non ha il formato atteso.');
+  }
+
+  return data;
+}
+
+/**
+ * Fetches every card in the catalog: the first page gives the page count,
+ * then the remaining pages are requested in parallel.
+ * @returns {Promise&lt;Card[]>} all cards, in page order
+ * @throws {Error} if any request fails or returns an invalid response
+ */
+export async function fetchAllCards() {
+  const firstPage = await fetchPage(0);
+
+  const pageNumbers = [];
+  for (let pageNumber = 1; pageNumber &lt; firstPage.totalPages; pageNumber++) {
+    pageNumbers.push(pageNumber);
+  }
+
+  const otherPages = await Promise.all(pageNumbers.map((pageNumber) => fetchPage(pageNumber)));
+
+  return [firstPage, ...otherPages].flatMap((page) => page.content);
+}
+</code></pre>
+        </article>
+    </section>
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Global</h3><ul><li><a href="global.html#addRow">addRow</a></li><li><a href="global.html#collectOptions">collectOptions</a></li><li><a href="global.html#collectTerms">collectTerms</a></li><li><a href="global.html#countLines">countLines</a></li><li><a href="global.html#createBody">createBody</a></li><li><a href="global.html#createCard">createCard</a></li><li><a href="global.html#createElement">createElement</a></li><li><a href="global.html#createImage">createImage</a></li><li><a href="global.html#createLabel">createLabel</a></li><li><a href="global.html#createOption">createOption</a></li><li><a href="global.html#fetchAllCards">fetchAllCards</a></li><li><a href="global.html#fetchPage">fetchPage</a></li><li><a href="global.html#fillOptions">fillOptions</a></li><li><a href="global.html#fillPanel">fillPanel</a></li><li><a href="global.html#filterTerms">filterTerms</a></li><li><a href="global.html#fitCardTexts">fitCardTexts</a></li><li><a href="global.html#fitCards">fitCards</a></li><li><a href="global.html#fitNearCards">fitNearCards</a></li><li><a href="global.html#getCode">getCode</a></li><li><a href="global.html#getLanguage">getLanguage</a></li><li><a href="global.html#init">init</a></li><li><a href="global.html#isNearViewport">isNearViewport</a></li><li><a href="global.html#loadCardFonts">loadCardFonts</a></li><li><a href="global.html#loadCards">loadCards</a></li><li><a href="global.html#markCurrentPage">markCurrentPage</a></li><li><a href="global.html#needsFit">needsFit</a></li><li><a href="global.html#normalize">normalize</a></li><li><a href="global.html#normalizePath">normalizePath</a></li><li><a href="global.html#onFontsChange">onFontsChange</a></li><li><a href="global.html#overflows">overflows</a></li><li><a href="global.html#pickText">pickText</a></li><li><a href="global.html#requestFit">requestFit</a></li><li><a href="global.html#setSize">setSize</a></li><li><a href="global.html#setupDetail">setupDetail</a></li><li><a href="global.html#setupFilters">setupFilters</a></li><li><a href="global.html#setupMenu">setupMenu</a></li><li><a href="global.html#setupPagination">setupPagination</a></li><li><a href="global.html#setupScrollUp">setupScrollUp</a></li><li><a href="global.html#showCards">showCards</a></li><li><a href="global.html#showMessage">showMessage</a></li><li><a href="global.html#showSkeleton">showSkeleton</a></li><li><a href="global.html#sortByName">sortByName</a></li><li><a href="global.html#startJobs">startJobs</a></li><li><a href="global.html#startWatching">startWatching</a></li><li><a href="global.html#toClassName">toClassName</a></li><li><a href="global.html#update">update</a></li><li><a href="global.html#warnTooLong">warnTooLong</a></li><li><a href="global.html#watchCardTexts">watchCardTexts</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Wed Dec 09 2026 17:06:41 GMT+0100 (Ora standard dell’Europa centrale)
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
+</html>

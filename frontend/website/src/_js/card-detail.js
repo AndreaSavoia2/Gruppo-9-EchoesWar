@@ -5,8 +5,6 @@ import { createCard, createElement, LABELS, pickText } from './card.js';
 import { getLanguage } from './language.js';
 import { fitCardTexts } from './fit-text.js';
 
-/** @typedef {import('./api.js').Card} Card */
-
 /**
  * Appends a label/value row (dt, dd) to the panel list.
  * @param {HTMLElement} list - the <dl>

@@ -21,13 +21,13 @@ const NO_ABILITY_LABEL = {
 /**
  * A card with its <li> in the page.
  * @typedef {Object} CardItem
- * @property {import('./api.js').Card} card
+ * @property {Card} card
  * @property {HTMLLIElement} element
  */
 
 /**
  * Returns a card's code for a filter (e.g. 'ROGUE' for school), or NO_ABILITY if the field is empty.
- * @param {import('./api.js').Card} card
+ * @param {Card} card
  * @param {{codeField: string}} filter
  * @returns {string}
  */
@@ -38,10 +38,10 @@ function getCode(card, filter) {
 /**
  * Collects one option per distinct value of a filter.
  * The ability filter always ends with the "no ability" option.
- * @param {import('./api.js').Card[]} cards
+ * @param {Card[]} cards
  * @param {{name: string, codeField: string, nameField: string, orderField: string|null}} filter
  * @param {'it'|'en'} lang
- * @returns {{code: string, label: string}[]} sorted options
+ * @returns {Array.<{code: string, label: string}>} sorted options
  */
 function collectOptions(cards, filter, lang) {
   const suffix = lang === 'en' ? 'En' : 'It';
@@ -93,7 +93,7 @@ function createOption(name, option) {
 /**
  * Fills the option lists of all filters.
  * @param {HTMLFormElement} form - #filters form
- * @param {import('./api.js').Card[]} cards
+ * @param {Card[]} cards
  */
 function fillOptions(form, cards) {
   const lang = getLanguage();
