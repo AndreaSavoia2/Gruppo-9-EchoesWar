@@ -186,8 +186,7 @@ public class PackagePurchaseService {
         PackagePullRule pullRule = findPullRuleForVersion(packagePurchase.getPackageVersion());
         validatePackUtils.validatePullRule(pullRule);
 
-        // Apply the same global progression used by openPackage.
-        long completedOpenings = packageOpeningRepository.countByUserId(userId);
+        long completedOpenings = packageOpeningRepository.countByUserIdAndVersionId(userId, packagePurchase.getPackageVersion().getId());
         int completedInCurrentCycle = (int) (completedOpenings % pullRule.getCycleLength());
         int openingsUntilGuaranteedLegendary = pullRule.getCycleLength() - completedInCurrentCycle;
         long guaranteedOpeningNumber = completedOpenings + openingsUntilGuaranteedLegendary;
@@ -242,7 +241,8 @@ public class PackagePurchaseService {
 
         // Only completed openings are counted; randomly drawn legendaries do not affect the counter.
         long openingNumber = packageOpeningRepository.countByUserId(userId) + 1;
-        int cyclePosition = (int) (((openingNumber - 1) % pullRule.getCycleLength()) + 1);
+        long versionOpenings = packageOpeningRepository.countByUserIdAndVersionId(userId, packagePurchase.getPackageVersion().getId());
+        int cyclePosition = (int) (versionOpenings % pullRule.getCycleLength()) + 1;
         boolean legendaryGuaranteed = cyclePosition == pullRule.getCycleLength();
 
         // Only required rarities are loaded; each draw is uniform within its rarity.

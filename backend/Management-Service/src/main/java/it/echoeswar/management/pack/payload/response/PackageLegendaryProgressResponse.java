@@ -25,7 +25,7 @@ public record PackageLegendaryProgressResponse(
         @Schema(description = "Cycle length defined by the version rule.", example = "10")
         int cycleLength,
 
-        @Schema(description = "Total number of packages already opened by the account.", example = "19")
+        @Schema(description = "Number of packages of this version already opened by the account.", example = "19")
         long completedOpenings,
 
         @Schema(description = "Openings already completed in the current cycle.", example = "9")
@@ -38,7 +38,7 @@ public record PackageLegendaryProgressResponse(
         int openingsUntilGuaranteedLegendary,
 
         @Schema(
-                description = "Sequence number of the opening that will receive the guaranteed legendary.",
+                description = "Version-specific sequence number of the opening that will receive the guaranteed legendary.",
                 example = "20"
         )
         long guaranteedOpeningNumber,
