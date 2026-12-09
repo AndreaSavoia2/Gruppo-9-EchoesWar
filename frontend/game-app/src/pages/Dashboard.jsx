@@ -13,6 +13,7 @@ import { useUser } from '../context/UserContext'
 import { getDashboard } from '../api/dashboard'
 import { useLanguage } from '../i18n/LanguageContext'
 import { useAutoRefresh } from '../hooks/useAutoRefresh'
+import { useNewRequests } from '../hooks/useNewRequests'
 import './Dashboard.scss'
 
 /**
@@ -44,7 +45,9 @@ export default function Dashboard() {
     load()
   }, [])
 
-  // Then again every 30 seconds while the page is open (new requests, matches, trials)
+  // A new request of any kind: the Home updates straight away (WebSocket)
+  useNewRequests(load)
+  // And again every 30 seconds while the page is open (matches, trials)
   useAutoRefresh(load, 30)
 
   return (

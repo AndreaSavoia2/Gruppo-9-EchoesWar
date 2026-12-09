@@ -13,6 +13,7 @@ import { cancelProposal, getTrades, declineTrade } from '../api/trades'
 import { TRADE_RULES } from '../data/rules'
 import { timeLeft } from '../utils/text'
 import { useAutoRefresh } from '../hooks/useAutoRefresh'
+import { useNewRequests } from '../hooks/useNewRequests'
 import { useLanguage } from '../i18n/LanguageContext'
 import { useUser } from '../context/UserContext'
 import './Trades.scss'
@@ -50,7 +51,9 @@ export default function Trades() {
     load()
   }, [])
 
-  // Then again every 30 seconds while the page is open (new proposals)
+  // A new trade proposal: the list updates straight away (WebSocket)
+  useNewRequests(load, ['TRADE_REQUEST'])
+  // And again every 30 seconds while the page is open (e.g. a proposal accepted by the friend)
   useAutoRefresh(load, 30)
   const [toCancel, setToCancel] = useState(null)
   // Request in progress: the id of the proposal being declined or cancelled (null = none).
