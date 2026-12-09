@@ -6,7 +6,16 @@ import it.echoeswar.management.catalog.enumerated.EffectCode;
 import it.echoeswar.management.common.utils.FormatterString;
 import lombok.Builder;
 
-/** Public backoffice representation of an effect. */
+/**
+ * Public back-office representation of a card effect.
+ *
+ * @param id unique effect identifier
+ * @param code unique effect code
+ * @param nameIt effect name in Italian
+ * @param nameEn effect name in English
+ * @param descriptionIt effect description in Italian, if available
+ * @param descriptionEn effect description in English, if available
+ */
 @Builder
 @Schema(name = "EffectResponse", description = "Public backoffice representation of an effect.")
 public record EffectResponse(
@@ -34,6 +43,12 @@ public record EffectResponse(
                 accessMode = Schema.AccessMode.READ_ONLY)
         String descriptionEn
 ) {
+    /**
+     * Creates an effect response from an effect entity.
+     *
+     * @param effect effect entity to convert
+     * @return the corresponding response
+     */
     public static EffectResponse from(Effect effect) {
         return EffectResponse.builder()
                 .id(effect.getId())

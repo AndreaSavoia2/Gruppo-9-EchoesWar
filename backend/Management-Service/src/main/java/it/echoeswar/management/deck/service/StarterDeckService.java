@@ -39,6 +39,9 @@ import java.util.stream.Collectors;
  */
 @Service
 @RequiredArgsConstructor
+/**
+ * Service for listing and selecting official starter decks.
+ */
 public class StarterDeckService {
 
     private final DeckRepository deckRepository;

@@ -14,6 +14,9 @@ import java.util.OptionalInt;
  */
 @Component
 @RequiredArgsConstructor
+/**
+ * ProgressiveMatchmakingPolicy component.
+ */
 public class ProgressiveMatchmakingPolicy {
 
     private final MatchmakingProperties properties;

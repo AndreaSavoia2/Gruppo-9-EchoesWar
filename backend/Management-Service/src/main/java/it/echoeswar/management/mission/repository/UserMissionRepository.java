@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+/** Repository for querying and locking user mission-progress rows. */
 public interface UserMissionRepository extends JpaRepository<UserMission, UserMissionId> {
 
     @Query("""

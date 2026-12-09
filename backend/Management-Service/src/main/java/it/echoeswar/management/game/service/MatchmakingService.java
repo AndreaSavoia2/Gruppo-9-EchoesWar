@@ -58,6 +58,9 @@ import java.util.UUID;
  */
 @Service
 @RequiredArgsConstructor
+/**
+ * MatchmakingService component.
+ */
 public class MatchmakingService {
 
     private static final EnumSet<MatchStatus> ACTIVE_MATCH_STATUSES = EnumSet.of(

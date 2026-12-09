@@ -11,6 +11,9 @@ import jakarta.validation.constraints.Positive;
         name = "CreateMatchmakingRequest",
         description = "READY deck owned by the authenticated user to use when searching for an opponent."
 )
+/**
+ * CreateMatchmakingRequest component.
+ */
 public record CreateMatchmakingRequest(
 
         @Schema(

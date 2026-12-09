@@ -15,6 +15,9 @@ import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * Repository for querying and modifying deck card entries.
+ */
 public interface DeckCardRepository extends JpaRepository<DeckCard, DeckCardId> {
 
     /**

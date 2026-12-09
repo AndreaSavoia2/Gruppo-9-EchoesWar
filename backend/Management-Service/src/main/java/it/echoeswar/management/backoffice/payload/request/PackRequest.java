@@ -9,14 +9,20 @@ import lombok.Builder;
  * Request payload used by the back-office to create a new pack.
  *
  * <p>Code and names are mandatory, while descriptions are optional.
- * All fields are validated against the maximum lengths allowed by the
- * database schema.</p>
+ * Pull-rule fields are validated by the back-office service before persistence.</p>
  * @param nameIt        pack name in Italian (required, max 100 characters)
  * @param nameEn        pack name in English (required, max 100 characters)
  * @param descriptionIt pack description in Italian, may be {@code null}
  *                      (max 250 characters)
  * @param descriptionEn pack description in English, may be {@code null}
  *                      (max 250 characters)
+ * @param cardsPerPackage number of cards in one pack
+ * @param guaranteCommonCards guaranteed number of common cards
+ * @param guaranteRareCards guaranteed number of rare cards
+ * @param cycleLength number of packs in the guarantee cycle
+ * @param randomCommonThreshold random common-card threshold
+ * @param randomRareThreshold random rare-card threshold
+ * @param priceCredits pack price in credits
  */
 @Builder
 @Schema(
@@ -39,7 +45,7 @@ public record PackRequest(
 
         @Schema(description = "Pack description in Italian, when available",
                 example = "Pacchetto disponibile ogni settimana", nullable = true)
-        @Size(max = 5000) //limite massimo ragionevole per evitare payload enormi
+        @Size(max = 5000)
         String descriptionIt,
 
         @Schema(description = "Pack description in English, when available",
@@ -47,17 +53,17 @@ public record PackRequest(
         @Size(max = 5000)
         String descriptionEn,
 
-        @Schema(description = "number pf cards for package",
-                example = "5", nullable = true)
+        @Schema(description = "Number of cards in one package",
+                example = "5", requiredMode = Schema.RequiredMode.REQUIRED)
         @Positive
         int cardsPerPackage,
 
-        @Schema(description = "garanted number of common cards",
+        @Schema(description = "Guaranteed number of common cards",
                 example = "5", nullable = true)
         @PositiveOrZero
         int guaranteCommonCards,
 
-        @Schema(description = "garanted number of rare cards",
+        @Schema(description = "Guaranteed number of rare cards",
                 example = "3", nullable = true)
         @PositiveOrZero
         int guaranteRareCards,

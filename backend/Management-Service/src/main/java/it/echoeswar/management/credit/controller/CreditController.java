@@ -42,6 +42,16 @@ public class CreditController {
 
     private final CreditTransactionService creditTransactionService;
 
+    /**
+     * Retrieves a paginated history of credit transactions.
+     *
+     * @param customUserDetails authenticated transaction owner
+     * @param pageNumber zero-based page index
+     * @param pageSize number of transactions per page
+     * @param sortBy transaction property used for sorting
+     * @param direction sorting direction, ASC or DESC
+     * @return the requested transaction page
+     */
     @Operation(
             summary = "List the current user's credit transactions",
             description = "Returns a zero-based page of credit transactions belonging to the authenticated user. "
@@ -91,24 +101,28 @@ public class CreditController {
             @Parameter(
                     in = ParameterIn.QUERY,
                     description = "Zero-based index of the page to retrieve.",
+                    required = true,
                     example = "0"
             )
             @RequestParam(defaultValue = "0") @Min(0) int pageNumber,
             @Parameter(
                     in = ParameterIn.QUERY,
                     description = "Number of credit transactions to include in each page. Allowed range: 1 to 10.",
+                    required = true,
                     example = "6"
             )
             @RequestParam(defaultValue = "6") @Min(1) @Max(10) int pageSize,
             @Parameter(
                     in = ParameterIn.QUERY,
                     description = "Credit-transaction property used to sort the result.",
+                    required = true,
                     example = "createdAt"
             )
             @RequestParam(defaultValue = "id") String sortBy,
             @Parameter(
                     in = ParameterIn.QUERY,
                     description = "Sorting direction. Accepted values are ASC and DESC.",
+                    required = true,
                     example = "DESC"
             )
             @RequestParam(defaultValue = "DESC") String direction
@@ -125,6 +139,12 @@ public class CreditController {
                 ResponseApi.buildResponse(HttpStatus.OK, result);
     }
 
+    /**
+     * Retrieves the current balance of the authenticated user's wallet.
+     *
+     * @param customUserDetails authenticated wallet owner
+     * @return the current credit balance
+     */
     @Operation(
             summary = "Retrieve the current credit balance",
             description = "Returns the current credit balance of the authenticated user's wallet."

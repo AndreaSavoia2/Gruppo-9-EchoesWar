@@ -14,5 +14,8 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 @Configuration
 @EnableScheduling
 @EnableConfigurationProperties(MatchmakingProperties.class)
+/**
+ * MatchmakingConfiguration component.
+ */
 public class MatchmakingConfiguration {
 }

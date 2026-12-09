@@ -21,6 +21,8 @@ import org.hibernate.validator.constraints.URL;
  * @param echoesId       identifier of the faction the card belongs to
  * @param schoolId       identifier of the school the card belongs to
  * @param tierId         identifier of the tier associated with the card
+ * @param maxCopyDeck    maximum number of copies allowed in a deck
+ * @param effectId       identifier of the optional card effect
  */
 @Builder
 @Schema(
@@ -107,6 +109,8 @@ public record CardRequest(
         @Max(127)
         Byte tierId,
 
+        @Schema(description = "Identifier of the effect applied by the card", example = "3",
+                format = "int32", minimum = "0", maximum = "127", nullable = true)
         @Min(0)
         @Max(127)
         Integer effectId

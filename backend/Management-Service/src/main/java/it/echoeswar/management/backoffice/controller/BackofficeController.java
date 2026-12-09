@@ -1,6 +1,7 @@
 package it.echoeswar.management.backoffice.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -29,6 +30,9 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
+/**
+ * REST controller exposing administrative operations for cards, packs and catalogue data.
+ */
 @RestController
 @RequestMapping("api")
 @RequiredArgsConstructor
@@ -42,15 +46,21 @@ public class BackofficeController {
 
     //Cards
 
+    /**
+     * Creates a card from validated request data.
+     *
+     * @param request card data
+     * @return the created card
+     */
     @Operation(
             summary = "Create a card",
-            description = "Creats a new card. Faction, school and tier are referenced by identifier"
-                    +"and must already exist. Restricted to authorized users."
+            description = "Creates a new card. Faction, school and tier are referenced by identifier "
+                    + "and must already exist. Restricted to authorized users."
     )
     @ApiResponses({
             @ApiResponse(
                     responseCode = "201",
-                    description = "Card created succesfully",
+                    description = "Card created successfully",
                     content = @Content(
                             mediaType = "application/json",
                             schema = @Schema(implementation = ResponseApi.class)
@@ -80,11 +90,17 @@ public class BackofficeController {
     @PostMapping("v1/private/cards")
     public ResponseEntity<?> createCard(@Valid @RequestBody CardRequest request){
         CardResponse card = backofficeService.createCard(request);
-        return ResponseApi.buildResponse(HttpStatus.CREATED, card, "Card created succesfully");
+        return ResponseApi.buildResponse(HttpStatus.CREATED, card, "Card created successfully");
     }
 
     //Packages
 
+    /**
+     * Creates a pack from validated request data.
+     *
+     * @param request pack data
+     * @return the created pack
+     */
     @Operation(
             summary = "Create a pack",
             description = "Creates a new pack. The pack code must be unique (case-insensitive). "
@@ -126,6 +142,12 @@ public class BackofficeController {
         return ResponseApi.buildResponse(HttpStatus.CREATED, pack, "Pack created successfully");
     }
 
+    /**
+     * Creates a new pack version with updated pull rules and price.
+     *
+     * @param request pack version data
+     * @return the update result
+     */
     @Operation(
             summary = "Update the pull rules of a pack",
             description = "Creates a new version of an existing pack with updated pull rules and price. "
@@ -168,6 +190,11 @@ public class BackofficeController {
         return ResponseApi.buildResponse(HttpStatus.OK, result, "Pack pull rule updated successfully");
     }
 
+    /**
+     * Retrieves all configured tiers.
+     *
+     * @return the list of tiers
+     */
     @Operation(
             summary = "Get all tiers",
             description = "Returns the full list of tiers. Restricted to authorized users."
@@ -192,6 +219,11 @@ public class BackofficeController {
         return ResponseApi.buildResponse(HttpStatus.OK, tiers, "Tiers retrieved successfully");
     }
 
+    /**
+     * Retrieves all configured effects.
+     *
+     * @return the list of effects
+     */
     @Operation(
             summary = "Get all effects",
             description = "Returns the full list of effects. Restricted to authorized users."
@@ -216,6 +248,11 @@ public class BackofficeController {
         return ResponseApi.buildResponse(HttpStatus.OK, effects, "Effects retrieved successfully");
     }
 
+    /**
+     * Retrieves all configured factions.
+     *
+     * @return the list of factions
+     */
     @Operation(
             summary = "Get all factions",
             description = "Returns the full list of factions. Restricted to authorized users."
@@ -240,6 +277,11 @@ public class BackofficeController {
         return ResponseApi.buildResponse(HttpStatus.OK, factions, "Factions retrieved successfully");
     }
 
+    /**
+     * Retrieves all configured schools.
+     *
+     * @return the list of schools
+     */
     @Operation(
             summary = "Get all schools",
             description = "Returns the full list of schools. Restricted to authorized users."
@@ -264,22 +306,38 @@ public class BackofficeController {
         return ResponseApi.buildResponse(HttpStatus.OK, schools, "Schools retrieved successfully");
     }
 
+    /**
+     * Uploads or replaces the illustration of an existing card.
+     *
+     * @param cardId identifier of the card
+     * @param file PNG, JPEG or WebP illustration
+     * @return the updated card
+     */
     @Operation(
             summary = "Upload or replace a card illustration",
             description = "Uploads a PNG, JPEG or WebP illustration for an existing card."
     )
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Card image uploaded successfully"),
-            @ApiResponse(responseCode = "400", description = "Missing or invalid image"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Not authorized to update cards"),
-            @ApiResponse(responseCode = "404", description = "Card not found")
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Card image uploaded successfully",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = ResponseApi.class)
+                    )
+            ),
+            @ApiResponse(responseCode = "400", description = "Missing or invalid image", content = @Content),
+            @ApiResponse(responseCode = "401", description = "Authentication required", content = @Content),
+            @ApiResponse(responseCode = "403", description = "Not authorized to update cards", content = @Content),
+            @ApiResponse(responseCode = "404", description = "Card not found", content = @Content)
     })
     @SecurityRequirement(name = "bearerAuth")
     @PreAuthorize("hasRole('ROLE_ADMIN')")
     @PutMapping(value = "v1/private/cards/{cardId}/image", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<?> uploadCardImage(
+            @Parameter(description = "Identifier of the card.", required = true, example = "42")
             @PathVariable("cardId") long cardId,
+            @Parameter(description = "PNG, JPEG or WebP card illustration.", required = true)
             @RequestPart("file") MultipartFile file
     ) {
         CardResponse card = backofficeService.uploadCardImage(cardId, file);

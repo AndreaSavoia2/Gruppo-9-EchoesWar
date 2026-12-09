@@ -11,6 +11,7 @@ import it.echoeswar.management.game.entity.Match;
 import it.echoeswar.management.game.enumerated.MatchResult;
 import it.echoeswar.management.game.enumerated.MatchStatus;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,6 +28,7 @@ import java.util.UUID;
  * match completions cannot deadlock while updating the two participating accounts.</p>
  */
 @Service
+@Slf4j
 @RequiredArgsConstructor
 public class MatchCreditRewardService {
 
@@ -54,6 +56,7 @@ public class MatchCreditRewardService {
     public void awardCreditsOnce(Match match) {
         validateCompletedMatch(match);
         if (match.getCreditRewardsAppliedAt() != null) {
+            log.debug("Match credit rewards already applied [matchId={}]", match.getId());
             return;
         }
 
@@ -61,6 +64,8 @@ public class MatchCreditRewardService {
         UUID playerOneId = challenge.getChallengerUser().getId();
         UUID playerTwoId = challenge.getChallengedUser().getId();
         if (playerOneId.equals(playerTwoId)) {
+            log.warn("Match credit rewards rejected because both players are identical [matchId={}, userId={}]",
+                    match.getId(), playerOneId);
             throw new IllegalArgumentException("A match must have two distinct players.");
         }
 
@@ -81,13 +86,17 @@ public class MatchCreditRewardService {
         applyReward(match, playerOneWallet, rewards.playerOneReward());
         applyReward(match, playerTwoWallet, rewards.playerTwoReward());
         match.setCreditRewardsAppliedAt(LocalDateTime.now());
+        log.info("Match credit rewards applied [matchId={}, result={}, playerOneId={}, playerTwoId={}]",
+                match.getId(), match.getResult(), playerOneId, playerTwoId);
     }
 
     private void validateCompletedMatch(Match match) {
         if (match == null || match.getId() == null) {
+            log.warn("Match credit reward validation rejected a non-persisted match.");
             throw new IllegalArgumentException("A persisted match is required.");
         }
         if (match.getStatus() != MatchStatus.COMPLETED || match.getResult() == null) {
+            log.warn("Match credit rewards rejected an incomplete match [matchId={}]", match.getId());
             throw new IllegalArgumentException("Credit rewards require a completed match with a result.");
         }
         if (match.getChallenge() == null
@@ -95,17 +104,29 @@ public class MatchCreditRewardService {
                 || match.getChallenge().getChallengedUser() == null
                 || match.getChallenge().getChallengerUser().getId() == null
                 || match.getChallenge().getChallengedUser().getId() == null) {
+            log.warn("Match credit rewards rejected because participants are missing [matchId={}]", match.getId());
             throw new IllegalArgumentException("The match participants are required.");
         }
     }
 
     private CreditWallet lockedWallet(UUID userId) {
         return creditWalletRepository.findByUserIdForUpdate(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("Credit wallet", "user id", userId));
+                .orElseThrow(() -> {
+                    log.warn("Match credit rewards failed because the wallet was not found [userId={}]", userId);
+                    return new ResourceNotFoundException("Credit wallet", "user id", userId);
+                });
     }
 
     private void applyReward(Match match, CreditWallet wallet, long reward) {
-        wallet.setBalance(Math.addExact(wallet.getBalance(), reward));
+        final long newBalance;
+        try {
+            newBalance = Math.addExact(wallet.getBalance(), reward);
+        } catch (ArithmeticException exception) {
+            log.error("Match credit reward failed due to balance overflow [matchId={}, reward={}, balance={}]",
+                    match.getId(), reward, wallet.getBalance());
+            throw exception;
+        }
+        wallet.setBalance(newBalance);
         creditTransactionRepository.saveAndFlush(
                 CreditTransaction.builder()
                         .wallet(wallet)
@@ -115,6 +136,8 @@ public class MatchCreditRewardService {
                         .description("Match reward for match " + match.getId() + ".")
                         .build()
         );
+        log.debug("Single match reward recorded [matchId={}, reward={}, balance={}]",
+                match.getId(), reward, newBalance);
     }
 
     private MatchRewards rewardsFor(MatchResult result) {

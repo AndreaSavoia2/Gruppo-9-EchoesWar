@@ -53,6 +53,11 @@ public class DeckController {
     private final DeckService deckService;
     private final StarterDeckService starterDeckService;
 
+    /**
+     * Returns the configured official starter decks.
+     *
+     * @return the available starter-deck templates
+     */
     @Operation(
             summary = "List official starter decks",
             description = "Returns the three official starter templates and their persisted card compositions. "
@@ -86,6 +91,13 @@ public class DeckController {
                 : ResponseApi.buildResponse(HttpStatus.OK, starterDecks);
     }
 
+    /**
+     * Selects the one-time starter deck for the authenticated user.
+     *
+     * @param customUserDetails authenticated player
+     * @param starterCode official starter-deck code
+     * @return the selected starter deck
+     */
     @Operation(
             summary = "Select the one-time starter deck",
             description = "Permanently assigns the chosen official starter deck to the authenticated user. "
@@ -119,6 +131,13 @@ public class DeckController {
         return ResponseApi.buildResponse(HttpStatus.CREATED, deck, "Starter deck selected successfully.");
     }
 
+    /**
+     * Retrieves the authenticated user decks with an optional status filter.
+     *
+     * @param customUserDetails authenticated player
+     * @param status deck status filter
+     * @return deck summaries
+     */
     @Operation(
             summary = "List decks for the current user",
             description = "Returns deck summaries without associated cards. The optional status filter defaults "
@@ -177,6 +196,13 @@ public class DeckController {
                 ResponseApi.buildResponse(HttpStatus.OK, decks);
     }
 
+    /**
+     * Retrieves a deck owned by the authenticated user.
+     *
+     * @param customUserDetails authenticated player
+     * @param deckId owned deck identifier
+     * @return full deck details
+     */
     @Operation(
             summary = "Get a deck detail for the current user",
             description = "Returns one visible deck owned by the authenticated user, including each distinct "
@@ -238,6 +264,13 @@ public class DeckController {
         return ResponseApi.buildResponse(HttpStatus.OK, deck);
     }
 
+    /**
+     * Creates a deck for the authenticated user.
+     *
+     * @param customUserDetails authenticated player
+     * @param request deck creation data
+     * @return the created deck
+     */
     @Operation(
             summary = "Create a deck for the current user",
             description = "Creates a complete ready-to-play deck. Card quantities are validated against "
@@ -311,6 +344,14 @@ public class DeckController {
         );
     }
 
+    /**
+     * Updates an existing deck owned by the authenticated user.
+     *
+     * @param customUserDetails authenticated player
+     * @param deckId owned deck identifier
+     * @param request replacement deck data
+     * @return the updated deck
+     */
     @Operation(
             summary = "Update a deck for the current user",
             description = "Replaces the deck name and complete card composition. The deck's "
@@ -387,6 +428,13 @@ public class DeckController {
         );
     }
 
+    /**
+     * Deletes a deck owned by the authenticated user.
+     *
+     * @param customUserDetails authenticated player
+     * @param deckId owned deck identifier
+     * @return deletion confirmation
+     */
     @Operation(
             summary = "Delete a deck for the current user",
             description = "Soft-deletes a visible deck owned by the authenticated user. The deck is no longer "

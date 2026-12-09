@@ -14,6 +14,7 @@ import it.echoeswar.management.user.enumerated.AccountStatus;
 import it.echoeswar.management.user.entity.User;
 import it.echoeswar.management.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationServiceException;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -40,6 +41,7 @@ import java.util.UUID;
  * invalid credentials and unavailable accounts, so account state is not disclosed.</p>
  */
 @Service
+@Slf4j
 @RequiredArgsConstructor
 public class AuthenticationService {
 
@@ -70,11 +72,13 @@ public class AuthenticationService {
         Objects.requireNonNull(userId, "userId must not be null");
         Objects.requireNonNull(sessionId, "sessionId must not be null");
 
+        log.info("Logout requested [userId={}, sessionId={}]", userId, sessionId);
         authenticationSessionService.revokeSession(
                 userId,
                 sessionId,
                 SessionRevocationReason.LOGOUT
         );
+        log.info("Logout completed [userId={}, sessionId={}]", userId, sessionId);
     }
 
     /**
@@ -85,10 +89,12 @@ public class AuthenticationService {
     public void logoutAll(UUID userId) {
         Objects.requireNonNull(userId, "userId must not be null");
 
+        log.info("Logout-all requested [userId={}]", userId);
         authenticationSessionService.revokeAllSessions(
                 userId,
                 SessionRevocationReason.LOGOUT_ALL
         );
+        log.info("Logout-all completed [userId={}]", userId);
     }
 
     /**
@@ -126,6 +132,10 @@ public class AuthenticationService {
         );
 
         if (updatedUserCount != 1) {
+            log.warn(
+                    "Login rejected after authentication due to account state [userId={}]",
+                    userDetails.getId()
+            );
             throw invalidCredentials();
         }
 
@@ -148,6 +158,12 @@ public class AuthenticationService {
                         issuedRefreshToken.sessionId()
                 );
 
+        log.info(
+                "Login completed [userId={}, sessionId={}]",
+                userDetails.getId(),
+                issuedRefreshToken.sessionId()
+        );
+
         return new AuthenticationResult(
                 issuedAccessToken,
                 issuedRefreshToken
@@ -167,6 +183,7 @@ public class AuthenticationService {
     ) {
         Objects.requireNonNull(userId, "userId must not be null");
         Objects.requireNonNull(request, "request must not be null");
+        log.info("Password change requested [userId={}]", userId);
 
         validateCurrentPassword(request.currentPassword());
         passwordPolicy.validateForRegistration(request.newPassword());
@@ -179,10 +196,15 @@ public class AuthenticationService {
                         request.currentPassword(),
                         user.getPassword()
                 )) {
+            log.warn(
+                    "Password change rejected due to invalid credentials or account state [userId={}]",
+                    userId
+            );
             throw invalidCredentials();
         }
 
         if (passwordEncoder.matches(request.newPassword(), user.getPassword())) {
+            log.warn("Password change rejected because new password matches current [userId={}]", userId);
             throw new IllegalArgumentException(
                     "New password must differ from the current password."
             );
@@ -200,6 +222,7 @@ public class AuthenticationService {
                 userId,
                 SessionRevocationReason.PASSWORD_CHANGE
         );
+        log.info("Password change completed [userId={}]", userId);
     }
 
     private void lockUserForLogin(String normalizedEmail) {
@@ -236,13 +259,22 @@ public class AuthenticationService {
                     || !userDetails.isAccountNonLocked()
                     || !userDetails.isAccountNonExpired()
                     || !userDetails.isCredentialsNonExpired()) {
-
+                log.warn(
+                        "Refresh rejected because account is not eligible [userId={}, sessionId={}]",
+                        rotationResult.userId(),
+                        rotationResult.issuedRefreshToken().sessionId()
+                );
                 revokeRefreshSession(rotationResult);
                 throw new InvalidRefreshTokenException();
             }
 
             return userDetails;
         } catch (UsernameNotFoundException exception) {
+            log.warn(
+                    "Refresh rejected because account was not found [userId={}, sessionId={}]",
+                    rotationResult.userId(),
+                    rotationResult.issuedRefreshToken().sessionId()
+            );
             revokeRefreshSession(rotationResult);
             throw new InvalidRefreshTokenException();
         }
@@ -268,8 +300,13 @@ public class AuthenticationService {
      */
     @Transactional(noRollbackFor = InvalidRefreshTokenException.class)
     public AuthenticationResult refresh(String rawRefreshToken) {
-        RefreshTokenRotationResult rotationResult =
-                authenticationSessionService.rotateRefreshToken(rawRefreshToken);
+        RefreshTokenRotationResult rotationResult;
+        try {
+            rotationResult = authenticationSessionService.rotateRefreshToken(rawRefreshToken);
+        } catch (InvalidRefreshTokenException exception) {
+            log.warn("Refresh rejected due to invalid or reused token.");
+            throw exception;
+        }
 
         CustomUserDetails userDetails =
                 loadActiveUserForRefresh(rotationResult);
@@ -279,6 +316,12 @@ public class AuthenticationService {
                         userDetails,
                         rotationResult.issuedRefreshToken().sessionId()
                 );
+
+        log.info(
+                "Refresh completed [userId={}, sessionId={}]",
+                userDetails.getId(),
+                rotationResult.issuedRefreshToken().sessionId()
+        );
 
         return new AuthenticationResult(
                 issuedAccessToken,
@@ -295,8 +338,10 @@ public class AuthenticationService {
                     )
             );
         } catch (AuthenticationServiceException exception) {
+            log.error("Authentication provider error during login.", exception);
             throw exception;
         } catch (AuthenticationException | IllegalArgumentException exception) {
+            log.warn("Login rejected due to invalid credentials.");
             throw invalidCredentials();
         }
     }

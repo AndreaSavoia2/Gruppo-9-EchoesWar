@@ -24,6 +24,9 @@ import java.util.List;
 @Setter
 @Validated
 @ConfigurationProperties(prefix = "game.matchmaking")
+/**
+ * MatchmakingProperties component.
+ */
 public class MatchmakingProperties {
 
     /** Maximum time a request remains eligible before it is expired. */

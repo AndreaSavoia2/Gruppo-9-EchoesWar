@@ -3,6 +3,7 @@ package it.echoeswar.management.security.jwt.service;
 import it.echoeswar.management.security.jwt.config.JwtProperties;
 import it.echoeswar.management.security.jwt.token.IssuedAccessToken;
 import it.echoeswar.management.security.userdetails.CustomUserDetails;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
@@ -18,6 +19,7 @@ import java.util.UUID;
  * Issues signed short-lived JWT access tokens for authenticated users.
  */
 @Service
+@Slf4j
 public class JwtTokenService {
 
     private static final String SESSION_ID_CLAIM = "sid";
@@ -48,6 +50,13 @@ public class JwtTokenService {
         Objects.requireNonNull(userDetails, "userDetails must not be null");
         Objects.requireNonNull(sessionId, "sessionId must not be null");
 
+        if (jwtProperties.accessTokenTtl() == null
+                || jwtProperties.accessTokenTtl().isZero()
+                || jwtProperties.accessTokenTtl().isNegative()) {
+            log.error("Access token TTL is invalid [ttl={}]", jwtProperties.accessTokenTtl());
+            throw new IllegalStateException("Access token TTL must be positive.");
+        }
+
         Instant issuedAt = Instant.now();
         Instant expiresAt = issuedAt.plus(jwtProperties.accessTokenTtl());
 
@@ -66,9 +75,19 @@ public class JwtTokenService {
                 .claim(ROLES_CLAIM, roles)
                 .build();
 
-        String accessToken = jwtEncoder.encode(
-                JwtEncoderParameters.from(claims)
-        ).getTokenValue();
+        final String accessToken;
+        try {
+            accessToken = jwtEncoder.encode(
+                    JwtEncoderParameters.from(claims)
+            ).getTokenValue();
+        } catch (RuntimeException exception) {
+            log.error("Access token encoding failed [userId={}, sessionId={}]",
+                    userDetails.getId(), sessionId, exception);
+            throw exception;
+        }
+
+        log.debug("Access token issued [userId={}, sessionId={}, expiresAt={}]",
+                userDetails.getId(), sessionId, expiresAt);
 
         return new IssuedAccessToken(accessToken, expiresAt);
     }

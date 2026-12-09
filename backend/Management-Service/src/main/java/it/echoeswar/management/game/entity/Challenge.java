@@ -43,6 +43,9 @@ import java.time.LocalDateTime;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+/**
+ * Challenge component.
+ */
 public class Challenge extends CreatedAtEntity {
 
     /** Database identifier used to correlate the challenge and its match. */

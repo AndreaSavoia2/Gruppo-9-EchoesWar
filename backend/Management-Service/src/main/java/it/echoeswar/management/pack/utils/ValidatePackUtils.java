@@ -9,7 +9,10 @@ import org.springframework.stereotype.Component;
 public class ValidatePackUtils {
 
     /**
-     * Additional safeguard against configurations inserted manually outside application constraints.
+     * Validates a package pull-rule configuration.
+     *
+     * @param pullRule pull-rule configuration to validate
+     * @throws ResourceConflictException if the configuration is invalid
      */
     public void validatePullRule(PackagePullRule pullRule) {
         long guaranteedCards = (long) pullRule.getGuaranteedCommonCards()

@@ -19,6 +19,9 @@ import java.io.Serializable;
 @EqualsAndHashCode
 @NoArgsConstructor
 @AllArgsConstructor
+/**
+ * Composite identifier for a faction explicitly assigned to a deck.
+ */
 public class DeckFactionId implements Serializable {
 
     private static final long serialVersionUID = 1L;

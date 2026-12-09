@@ -50,7 +50,7 @@ public class UserCardService {
      * @return collection page content and pagination metadata
      * @throws ResourceNotFoundException if the principal's user no longer exists
      * @throws IllegalArgumentException if pagination values or {@code direction} are invalid
-     * @throws org.springframework.data.core.PropertyReferenceException if {@code sortBy} cannot
+     * @throws org.springframework.data.mapping.PropertyReferenceException if {@code sortBy} cannot
      *         be resolved by Spring Data
      */
     @Transactional(readOnly = true)

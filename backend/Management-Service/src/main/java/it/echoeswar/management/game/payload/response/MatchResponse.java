@@ -18,6 +18,9 @@ import java.util.UUID;
         name = "MatchResponse",
         description = "Status, result, deduplicated card definitions, and replay of a match."
 )
+/**
+ * MatchResponse component.
+ */
 public record MatchResponse(
 
         @Schema(description = "Match identifier.", example = "101")

@@ -40,6 +40,10 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+/**
+ * Central exception handler that converts application and framework exceptions
+ * into the standard {@link ResponseApi} response envelope.
+ */
 @Slf4j
 @ControllerAdvice
 public class ExceptionManagement {

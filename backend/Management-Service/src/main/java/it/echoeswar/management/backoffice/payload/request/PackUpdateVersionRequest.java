@@ -6,23 +6,37 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.PositiveOrZero;
 
+/**
+ * Request payload used to create a new version of an existing pack
+ * with updated pricing and pull-rule configuration.
+ *
+ * @param packageId unique package identifier
+ * @param cardsPerPackage number of cards in one package
+ * @param guaranteCommonCards guaranteed number of common cards
+ * @param guaranteRareCards guaranteed number of rare cards
+ * @param cycleLength number of packs in the guarantee cycle
+ * @param randomCommonThreshold random common-card threshold
+ * @param randomRareThreshold random rare-card threshold
+ * @param priceCredits pack price in credits
+ */
+@Schema(name = "PackUpdateVersionRequest", description = "Payload for updating a pack version")
 public record PackUpdateVersionRequest(
-        @Schema(description = "unique package id",
-                example = "5", nullable = true)
+        @Schema(description = "Unique package identifier",
+                example = "5", requiredMode = Schema.RequiredMode.REQUIRED)
         @Positive
         long packageId,
 
-        @Schema(description = "number pf cards for package",
-                example = "5", nullable = true)
+        @Schema(description = "Number of cards in one package",
+                example = "5", requiredMode = Schema.RequiredMode.REQUIRED)
         @Positive
         int cardsPerPackage,
 
-        @Schema(description = "garanted number of common cards",
+        @Schema(description = "Guaranteed number of common cards",
                 example = "5", nullable = true)
         @PositiveOrZero
         int guaranteCommonCards,
 
-        @Schema(description = "garanted number of rare cards",
+        @Schema(description = "Guaranteed number of rare cards",
                 example = "3", nullable = true)
         @PositiveOrZero
         int guaranteRareCards,
@@ -43,7 +57,7 @@ public record PackUpdateVersionRequest(
         int  randomRareThreshold,
 
         @Schema(description = "Pack price in credits",
-                example = "250", nullable = true)
+                example = "250", requiredMode = Schema.RequiredMode.REQUIRED)
         @Min(0)
         @Max(10000)
         Long priceCredits

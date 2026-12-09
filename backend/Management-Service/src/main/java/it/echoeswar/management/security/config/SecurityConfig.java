@@ -64,11 +64,12 @@ public class SecurityConfig {
     }
 
     /**
-     * Provides BCrypt hashing for password storage and credential verification.
+     * Creates the BCrypt password encoder used for credential hashing and verification.
+     *
+     * @return configured BCrypt password encoder
      */
     @Bean
     public PasswordEncoder passwordEncoder() {
-        // TODO: Calibrate the BCrypt cost factor against production hardware before deployment.
         return new BCryptPasswordEncoder(12);
     }
 
@@ -117,7 +118,6 @@ public class SecurityConfig {
         return http
                 // Applies the allowlist in CorsConfig before authentication and CSRF checks.
                 .cors(Customizer.withDefaults())
-                // TODO: Replace this with cookie-based CSRF protection before enabling refresh-token cookies.
                 //.csrf(AbstractHttpConfigurer::disable)
                 .csrf(csrf -> csrf
                         .spa()

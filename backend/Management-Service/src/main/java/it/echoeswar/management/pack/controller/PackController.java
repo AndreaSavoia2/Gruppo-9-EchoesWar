@@ -47,6 +47,11 @@ public class PackController {
     private final GamePackageService gamePackageService;
     private final PackagePurchaseService packagePurchaseService;
 
+    /**
+     * Returns all active game packages available to users.
+     *
+     * @return active package catalog
+     */
     @Operation(
             summary = "List available game packages",
             description = "Returns all active game packages available to authenticated users."
@@ -88,6 +93,12 @@ public class PackController {
                 ResponseApi.buildResponse(HttpStatus.OK, packages);
     }
 
+    /**
+     * Returns unopened package purchases owned by the authenticated user.
+     *
+     * @param customUserDetails authenticated buyer
+     * @return unopened purchases ordered newest first
+     */
     @Operation(
             summary = "List the current user's unopened package purchases",
             description = "Returns package purchases owned by the authenticated user for which no opening has "
@@ -134,6 +145,13 @@ public class PackController {
                 ResponseApi.buildResponse(HttpStatus.OK, purchases);
     }
 
+    /**
+     * Returns progress toward the next guaranteed legendary opening.
+     *
+     * @param customUserDetails authenticated buyer
+     * @param purchaseId unopened purchase identifier
+     * @return legendary guarantee progress
+     */
     @Operation(
             summary = "Show progress toward a guaranteed legendary",
             description = "Returns the number of account-level package openings remaining before the selected "
@@ -213,6 +231,13 @@ public class PackController {
         );
     }
 
+    /**
+     * Opens a purchased package and adds the drawn cards to the collection.
+     *
+     * @param customUserDetails authenticated buyer
+     * @param purchaseId purchased package identifier
+     * @return package opening result
+     */
     @Operation(
             summary = "Open a purchased package",
             description = "Opens one package owned by the authenticated user and adds the drawn cards to the "
@@ -293,6 +318,13 @@ public class PackController {
         );
     }
 
+    /**
+     * Purchases an active game-package version for the authenticated user.
+     *
+     * @param customUserDetails authenticated buyer
+     * @param packageId catalog package identifier
+     * @return purchase confirmation
+     */
     @Operation(
             summary = "Purchase a game package",
             description = "Purchases the most recent active version of the selected package for the "

@@ -28,6 +28,9 @@ import lombok.Setter;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+/**
+ * GameRuleVersion component.
+ */
 public class GameRuleVersion extends CreatedAtEntity {
 
     /** Database identifier referenced by a challenge snapshot. */
