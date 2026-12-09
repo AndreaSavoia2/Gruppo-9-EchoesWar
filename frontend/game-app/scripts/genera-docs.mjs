@@ -16,6 +16,8 @@
 //   --pagine home,collezione   only these pages (names of the PAGES list)
 //   --solo-screenshot          skips Lighthouse (much faster)
 //   --url http://localhost:4173  another address (e.g. npm run preview)
+//   --browser msedge           uses Microsoft Edge (already on Windows) or chrome (Google Chrome
+//                              installed on the PC): no need for npx playwright install chromium
 
 import { chromium } from 'playwright'
 import lighthouse from 'lighthouse'
@@ -35,6 +37,7 @@ const { values: options } = parseArgs({
     password: { type: 'string' },
     pagine: { type: 'string' },
     'solo-screenshot': { type: 'boolean', default: false },
+    browser: { type: 'string', default: 'chromium' },
   },
 })
 
@@ -42,6 +45,14 @@ const BASE_URL = options.url.replace(/\/$/, '')
 // Port where Lighthouse talks to the browser opened by Playwright
 const DEBUG_PORT = 9333
 const LANGUAGES = ['it', 'en']
+
+// chromium = the browser downloaded by Playwright; msedge / chrome = the one installed on the PC
+const BROWSERS = ['chromium', 'msedge', 'chrome']
+if (!BROWSERS.includes(options.browser)) {
+  console.error(`Errore: --browser deve essere uno di questi: ${BROWSERS.join(', ')}`)
+  process.exit(1)
+}
+const LAUNCH = options.browser === 'chromium' ? {} : { channel: options.browser }
 
 const VIEWPORTS = {
   desktop: { width: 1440, height: 900 },
@@ -201,6 +212,7 @@ async function runLighthouse(list) {
   const profile = path.join(tmpdir(), 'echoeswar-lighthouse')
   await rm(profile, { recursive: true, force: true })
   const context = await chromium.launchPersistentContext(profile, {
+    ...LAUNCH,
     args: [`--remote-debugging-port=${DEBUG_PORT}`],
   })
   try {
@@ -251,7 +263,7 @@ async function main() {
   }
 
   let list = []
-  const browser = await chromium.launch()
+  const browser = await chromium.launch(LAUNCH)
   try {
     const context = await browser.newContext({ viewport: VIEWPORTS.desktop })
     const page = await context.newPage()

@@ -370,7 +370,7 @@ npm run dev
 npm run docs -- --email nome@esempio.it --password la-tua-password
 ```
 
-Opzioni: `--pagine home,collezione` (solo alcune pagine), `--solo-screenshot` (salta Lighthouse), `--url` (altro indirizzo, ad esempio `npm run preview` su 4173). I file creati pesano circa 200 MB e sono in `.gitignore`.
+Opzioni: `--pagine home,collezione` (solo alcune pagine), `--solo-screenshot` (salta Lighthouse), `--url` (altro indirizzo, ad esempio `npm run preview` su 4173), `--browser msedge` o `--browser chrome` (usa Edge o Chrome già installati sul PC, se il download di Chromium non riesce). I file creati pesano circa 200 MB e sono in `.gitignore`.
 
 | Pagina | URL | Mobile | Desktop |
 |---|---|---|---|
