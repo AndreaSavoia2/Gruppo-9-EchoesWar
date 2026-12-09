@@ -1,0 +1,116 @@
+// Glossary page: search form, result count and terms.
+
+@use "../../../shared/styles/colors" as c;
+@use "../../../shared/styles/spacing" as s;
+@use "../../../shared/styles/breakpoints" as bp;
+@use "../../../shared/styles/typography-vars" as t;
+@use "page-layout" as l;
+@use "../../../shared/styles/buttons" as b;
+@use "page-sections";
+
+$icon-search: url("/images/icons/icon-search.svg");
+
+$icon-size: 1.25rem;
+// Dark border for non-text contrast.
+$field-border: 1.5px solid c.$color-text-primary;
+$field-padding-left: 2.75rem;
+
+// ---------------------------------------------------------------
+// Search
+// ---------------------------------------------------------------
+main > form#search-form {
+  @include l.content-width(l.$column-width);
+  @include s.card-padding;
+  @include page-sections.panel;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: s.$space-2xs;
+
+  > input {
+    @include s.touch-target;
+    min-width: 0;
+    padding: s.$space-2xs s.$space-xs s.$space-2xs $field-padding-left;
+    border: $field-border;
+    border-radius: s.$radius-md;
+    background: c.$color-bg-primary $icon-search left 0.875rem center / #{$icon-size} no-repeat;
+
+    // The placeholder stands in for the visible label, so it needs more contrast than the default.
+    &::placeholder {
+      color: c.$color-text-secondary;
+      opacity: 1;
+    }
+  }
+
+  > button {
+    @include page-sections.button-base;
+    @include page-sections.button-gold;
+  }
+}
+
+// ---------------------------------------------------------------
+// Result count
+// ---------------------------------------------------------------
+main > p#results-count {
+  @include l.content-width(l.$column-width);
+  font-size: t.$font-size-caption;
+  font-weight: t.$font-weight-medium;
+}
+
+// ---------------------------------------------------------------
+// Terms, grouped by letter
+// ---------------------------------------------------------------
+#terms > section {
+  @include s.stack(sm);
+
+  > h3 {
+    display: flex;
+    align-items: center;
+    gap: s.$space-sm;
+    color: c.$color-text-secondary;
+    font-size: t.$font-size-h2;
+
+    &::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background-color: c.$color-border;
+    }
+  }
+
+  > dl {
+    display: grid;
+    @include s.grid-gap;
+
+    @media (min-width: bp.$bp-desktop) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+}
+
+// For the elements glossary.js hides: stack and grid set display, which would override hidden.
+#terms [hidden],
+#terms[hidden] {
+  display: none;
+}
+
+#terms dl > div {
+  @extend %info-card;
+  @include s.stack(sm);
+  background-color: c.$color-bg-secondary;
+
+  dt {
+    font-family: t.$font-title;
+    font-size: t.$font-size-h3;
+    font-weight: t.$font-weight-bold;
+
+    &::after {
+      content: "";
+      display: block;
+      width: s.$space-xl;
+      height: 1px;
+      margin-top: s.$space-2xs;
+      background-color: c.$color-border;
+    }
+  }
+}

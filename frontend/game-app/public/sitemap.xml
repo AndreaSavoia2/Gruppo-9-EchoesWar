@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Sitemap of the Echoes' War game: only the 2 public pages (login and registration).
+  The other pages need the login, so they are not here (and robots.txt blocks them).
+  The language is chosen with ?lang=: every page says where its version in the other language is (hreflang).
+  Address: the game is not online. If it goes online, change app.echoeswar.it here and in robots.txt.
+-->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+
+  <!-- Login -->
+  <url>
+    <loc>https://app.echoeswar.it/login</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://app.echoeswar.it/login"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://app.echoeswar.it/login?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://app.echoeswar.it/login?lang=en"/>
+  </url>
+  <url>
+    <loc>https://app.echoeswar.it/login?lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://app.echoeswar.it/login"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://app.echoeswar.it/login?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://app.echoeswar.it/login?lang=en"/>
+  </url>
+
+  <!-- Registration -->
+  <url>
+    <loc>https://app.echoeswar.it/register</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://app.echoeswar.it/register"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://app.echoeswar.it/register?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://app.echoeswar.it/register?lang=en"/>
+  </url>
+  <url>
+    <loc>https://app.echoeswar.it/register?lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://app.echoeswar.it/register"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://app.echoeswar.it/register?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://app.echoeswar.it/register?lang=en"/>
+  </url>
+</urlset>

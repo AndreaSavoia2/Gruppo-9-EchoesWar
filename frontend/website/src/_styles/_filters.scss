@@ -1,0 +1,223 @@
+// Cards page filters (form#filters, filled by filters.js).
+
+@use "../../../shared/styles/colors" as c;
+@use "../../../shared/styles/spacing" as s;
+@use "../../../shared/styles/typography-vars" as t;
+@use "../../../shared/styles/buttons" as b;
+@use "page-layout" as l;
+@use "page-sections";
+
+$icon-star: url("/images/decorations/decoration-star.webp");
+$icon-chevron-down: url("/images/icons/icon-chevron-down.svg");
+$icon-chevron-up: url("/images/icons/icon-chevron-up.svg");
+$icon-size: 1.125rem;
+$star-size: 1.75rem;
+$option-min-width: 11rem;
+$options-max-height: 50vh;
+
+// ---------------------------------------------------------------
+// Form
+// ---------------------------------------------------------------
+main > form#filters {
+  @include l.content-width;
+  @include s.stack(md);
+  position: relative; // anchors the open menu
+  padding-block: s.$space-sm;
+
+  > h2 {
+    @include s.inline-gap;
+    display: flex;
+    align-items: center;
+    font-family: t.$font-body;
+    font-size: t.$font-size-body;
+    font-weight: t.$font-weight-semibold;
+    line-height: t.$line-height-body;
+
+    &::before {
+      content: "";
+      flex-shrink: 0;
+      width: $star-size;
+      height: $star-size;
+      background: $icon-star center / contain no-repeat;
+      mix-blend-mode: multiply;
+    }
+  }
+
+  > ul {
+    @include s.inline-gap;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}
+
+// ---------------------------------------------------------------
+// Chips (menu buttons). The open style comes last so it wins over the selected one.
+// ---------------------------------------------------------------
+main > form#filters > ul > li > button[aria-controls] {
+  @include s.touch-target;
+  display: inline-flex;
+  align-items: center;
+  gap: s.$space-2xs;
+  padding-inline: s.$space-sm s.$space-xs;
+  border: 1px solid c.$color-text-primary;
+  border-radius: s.$radius-pill;
+  background-color: c.$color-bg-primary;
+  color: c.$color-text-primary;
+  font-family: t.$font-body;
+  font-size: t.$font-size-button;
+  font-weight: t.$font-weight-medium;
+  line-height: 1;
+  cursor: pointer;
+
+  &::after {
+    content: "";
+    flex-shrink: 0;
+    width: $icon-size;
+    height: $icon-size;
+    background: $icon-chevron-down center / contain no-repeat;
+  }
+
+  &:hover:not([data-selected], :disabled) {
+    background-color: c.$color-bg-secondary;
+  }
+
+  // While the cards are loading
+  &:disabled {
+    border-color: c.$color-disabled;
+    color: c.$color-disabled;
+    cursor: default;
+
+    &::after {
+      opacity: 0.4;
+    }
+  }
+
+  // data-selected: filter applied. The inset shadow thickens the border without resizing the chip.
+  &[data-selected] {
+    background-color: c.$color-bg-decorative;
+    box-shadow: inset 0 0 0 0.5px c.$color-text-primary;
+
+    &:hover {
+      filter: brightness(1.05);
+    }
+  }
+
+  &[aria-expanded="true"] {
+    box-shadow: inset 0 0 0 1px c.$color-text-primary;
+
+    &:not([data-selected]) {
+      background-color: c.$color-bg-secondary;
+    }
+
+    &::after {
+      background-image: $icon-chevron-up;
+    }
+  }
+}
+
+// Reset all filters
+main > form#filters > ul > li > button[type="reset"] {
+  @include s.touch-target;
+  padding-inline: s.$space-xs;
+  border: 0;
+  background: none;
+  color: c.$color-text-secondary;
+  font-family: t.$font-body;
+  font-size: t.$font-size-button;
+  font-weight: t.$font-weight-medium;
+  text-decoration: underline;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    color: c.$color-text-primary;
+  }
+
+  &:disabled {
+    color: c.$color-disabled;
+    cursor: default;
+  }
+}
+
+// ---------------------------------------------------------------
+// Open menu: panel over the cards, as wide as the form
+// ---------------------------------------------------------------
+main > form#filters > ul > li > fieldset:not([hidden]) {
+  @include s.card-padding;
+  position: absolute;
+  inset-inline: 0;
+  top: 100%;
+  z-index: 5;
+  min-width: 0;
+  margin: 0;
+  border: 1px solid c.$color-border;
+  border-radius: s.$radius-lg;
+  background-color: c.$color-bg-primary;
+  box-shadow: b.$pill-shadow;
+
+  // Floating keeps the legend inside the panel instead of on the border line.
+  > legend {
+    float: left;
+    width: 100%;
+    margin-bottom: s.$space-xs;
+    padding: 0;
+    font-weight: t.$font-weight-semibold;
+  }
+
+  > ul {
+    clear: both;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax($option-min-width, 1fr));
+    max-height: $options-max-height;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+  }
+
+  label {
+    @include s.touch-target;
+    @include s.inline-gap;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+  }
+
+  input {
+    flex-shrink: 0;
+    width: $icon-size;
+    height: $icon-size;
+    accent-color: c.$color-text-primary;
+  }
+
+  // Apply and reset
+  > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: s.$space-2xs;
+    margin-top: s.$space-sm;
+  }
+
+  button {
+    @include page-sections.button-base;
+    font-family: t.$font-body;
+    font-size: t.$font-size-button;
+  }
+
+  button[type="submit"] {
+    @include page-sections.button-gold;
+  }
+
+  button[type="reset"] {
+    border: 1px solid c.$color-text-primary;
+    background: transparent;
+    color: c.$color-text-primary;
+
+    &:hover {
+      background-color: c.$color-bg-secondary;
+    }
+  }
+}

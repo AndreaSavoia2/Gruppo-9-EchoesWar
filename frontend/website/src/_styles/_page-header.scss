@@ -1,0 +1,103 @@
+// Inner page header (main > header): breadcrumb, title and intro.
+
+@use "sass:color";
+@use "../../../shared/styles/colors" as c;
+@use "../../../shared/styles/spacing" as s;
+@use "../../../shared/styles/breakpoints" as bp;
+@use "../../../shared/styles/typography-vars" as t;
+@use "page-layout" as l;
+
+$photo-mobile: url("/images/decorations/page-header-mobile.webp");
+$photo-desktop: url("/images/decorations/page-header-desktop.webp");
+
+$photo-height: 11rem;
+$photo-height-desktop: 14rem;
+
+$photo-tint: linear-gradient(
+  color.change(c.$color-bg-decorative, $alpha: 0.4),
+  color.change(c.$color-bg-decorative, $alpha: 0.4)
+);
+
+// Fades out before the breadcrumb, which needs a plain background for AA contrast.
+$photo-fade: linear-gradient(to bottom, black 40%, transparent 80%);
+
+main > header {
+  @include l.side-space;
+  @include s.stack(md);
+  position: relative;
+  isolation: isolate;
+  padding-top: $photo-height - s.$space-sm;
+  padding-bottom: s.$space-md;
+
+  @media (min-width: bp.$bp-desktop) {
+    padding-top: $photo-height-desktop - s.$space-sm;
+    padding-bottom: s.$space-lg;
+  }
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: -1;
+    height: $photo-height;
+    background:
+      $photo-tint,
+      $photo-mobile center 35% / cover no-repeat;
+    filter: sepia(0.35) saturate(0.85);
+    mask-image: $photo-fade;
+
+    @media (min-width: bp.$bp-tablet) {
+      background:
+        $photo-tint,
+        $photo-desktop center 35% / cover no-repeat;
+    }
+
+    @media (min-width: bp.$bp-desktop) {
+      height: $photo-height-desktop;
+    }
+  }
+
+  > * {
+    width: 100%;
+    max-width: l.$column-width;
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  // ---------- Breadcrumb ----------
+  // Matched by position, not by its aria-label, which differs between IT and EN.
+  > nav:first-child ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: s.$space-3xs;
+    padding: 0;
+    list-style: none;
+    font-size: t.$font-size-caption;
+    font-weight: t.$font-weight-medium;
+    line-height: t.$line-height-body;
+  }
+
+  // The empty alternative text keeps screen readers from reading the separator.
+  > nav:first-child li + li::before {
+    content: "/";
+    content: "/" / "";
+    margin-right: s.$space-3xs;
+    color: c.$color-text-secondary;
+  }
+
+  // Dark links: on short pages the gradient leaves brown below AA contrast.
+  > nav:first-child a {
+    color: c.$color-text-primary;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  > nav:first-child [aria-current="page"] {
+    font-weight: t.$font-weight-semibold;
+  }
+}

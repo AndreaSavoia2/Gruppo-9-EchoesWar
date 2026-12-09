@@ -1,0 +1,33 @@
+// Color palette
+
+// Backgrounds
+$color-bg-primary: #fff9f0;
+$color-bg-secondary: #f7f1e5;
+$color-bg-decorative: #e5c98b;
+
+// Borders
+$color-border: #b88a43;
+
+// Text
+$color-text-primary: #22252c;
+$color-text-secondary: #91633e;
+
+// States
+$color-disabled: #aab5c2;
+
+// Feedback
+$color-success: #5b6b1e;
+$color-success-bg: #eef0dc;
+$color-error: #8b1e3f;
+$color-error-bg: #f6e4e7;
+$color-info: #4a3f8c;
+$color-info-bg: #e9e6f5;
+
+// Echoes: names follow the backend codes (DOMINION, WISDOM, DECEPTION, OBLIVION).
+$color-dominion: #b93428;
+$color-wisdom: #1765b5;
+$color-deception: #237a43;
+$color-oblivion: #000000;
+
+// Pure black would hide the card frame texture.
+$color-oblivion-card: #2a2a2a;

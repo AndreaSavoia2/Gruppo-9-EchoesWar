@@ -1,0 +1,5 @@
+# 404 pages aren't blocked here: crawlers must be able to read their noindex meta.
+User-agent: *
+Allow: /
+
+Sitemap: https://echoeswar.it/sitemap.xml

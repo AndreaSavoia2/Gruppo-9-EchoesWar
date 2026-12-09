@@ -1,0 +1,15 @@
+# robots.txt of the Echoes' War game (React app)
+# Only the access pages are public: everything else needs the login,
+# so a search engine would only see the login page again.
+# The files of the app (JS, CSS, images) stay allowed: the search engine needs them to draw the login page.
+# Address: the game is not online. If it goes online, change app.echoeswar.it here and in sitemap.xml.
+User-agent: *
+Allow: /login
+Allow: /register
+Allow: /assets/
+Allow: /images/
+Allow: /icons/
+Allow: /favicon.ico
+Disallow: /
+
+Sitemap: https://app.echoeswar.it/sitemap.xml
