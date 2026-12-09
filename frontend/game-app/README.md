@@ -354,6 +354,24 @@ Gli screenshot sono in `docs/screenshots/`, in formato WebP: uno per **mobile** 
 
 Fatti l'8 dicembre 2026 sulla build di produzione, con il backend in locale, in italiano e con dati di prova (account di test, partite e scambi creati per l'occasione).
 
+### Rifarli in automatico (script `genera-docs`)
+
+Lo script `scripts/genera-docs.mjs` (stesso script del sito, adattato alla game-app) apre tutte le pagine e salva:
+
+- screenshot **desktop** (1440 × 900) e **mobile** (375 × 812), in italiano e in inglese, in `docs/screenshots/desktop/` e `docs/screenshots/mobile/` (`<pagina>-<lingua>.png`);
+- report **Lighthouse** desktop e mobile in `docs/lighthouse/` (`<pagina>-<lingua>-<dispositivo>.html`).
+
+Per le pagine dopo il login fa l'accesso con un account di prova, poi usa la stessa sessione sia per gli screenshot sia per Lighthouse. Le pagine con un id (carta, mazzo, partita, scambio) prendono il primo elemento dalla pagina elenco: se non c'è (ad esempio nessuno scambio), la pagina viene saltata.
+
+```bash
+npm install
+npx playwright install chromium
+npm run dev
+npm run docs -- --email nome@esempio.it --password la-tua-password
+```
+
+Opzioni: `--pagine home,collezione` (solo alcune pagine), `--solo-screenshot` (salta Lighthouse), `--url` (altro indirizzo, ad esempio `npm run preview` su 4173). I file creati pesano circa 200 MB e sono in `.gitignore`.
+
 | Pagina | URL | Mobile | Desktop |
 |---|---|---|---|
 | Accesso | `/login` | [mobile](docs/screenshots/accesso-mobile.webp) | [desktop](docs/screenshots/accesso-desktop.webp) |

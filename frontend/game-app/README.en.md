@@ -354,6 +354,24 @@ The screenshots are in `docs/screenshots/`, in WebP format: one for **mobile** (
 
 Taken on 8 December 2026 on the production build, with the backend running locally, in Italian and with test data (test accounts, matches and trades created for the occasion). The file names are in Italian, like the page names in the Italian README.
 
+### Taking them again automatically (`genera-docs` script)
+
+The script `scripts/genera-docs.mjs` (the same script as the website, adapted to the game-app) opens all the pages and saves:
+
+- **desktop** (1440 × 900) and **mobile** (375 × 812) screenshots, in Italian and English, in `docs/screenshots/desktop/` and `docs/screenshots/mobile/` (`<page>-<language>.png`);
+- **Lighthouse** reports, desktop and mobile, in `docs/lighthouse/` (`<page>-<language>-<device>.html`).
+
+For the pages after login it logs in with a test account, then uses the same session for both screenshots and Lighthouse. The pages with an id (card, deck, match, trade) take the first item from the list page: if there is none (for example no trade), the page is skipped.
+
+```bash
+npm install
+npx playwright install chromium
+npm run dev
+npm run docs -- --email name@example.com --password your-password
+```
+
+Options: `--pagine home,collezione` (only some pages), `--solo-screenshot` (skips Lighthouse), `--url` (another address, for example `npm run preview` on 4173). The generated files weigh about 200 MB and are in `.gitignore`.
+
 | Page | URL | Mobile | Desktop |
 |---|---|---|---|
 | Log in | `/login` | [mobile](docs/screenshots/accesso-mobile.webp) | [desktop](docs/screenshots/accesso-desktop.webp) |
