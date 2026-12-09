@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Source: glossary.js</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Source: glossary.js</h1>
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>// Glossary search (IT and EN): case and accent insensitive, matches term names (&lt;dt>) only.
+
+import { getLanguage } from './language.js';
+
+const COUNT_TEXT = {
+  it: { one: '1 risultato', many: '{count} risultati' },
+  en: { one: '1 result', many: '{count} results' }
+};
+
+/**
+ * Lowercases and strips accents for comparison, e.g. "Rarità" becomes "rarita".
+ * NFD splits accented letters so the combining marks can be removed.
+ * @param {string} text
+ * @returns {string}
+ */
+function normalize(text) {
+  return text
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase();
+}
+
+/**
+ * A glossary term.
+ * @typedef {Object} Term
+ * @property {HTMLElement} element - term box (&lt;div> inside the &lt;dl>)
+ * @property {string} text - normalized term name
+ */
+
+/**
+ * Collects the terms of the page.
+ * @param {HTMLElement} terms - &lt;section id="terms">
+ * @returns {Term[]}
+ */
+function collectTerms(terms) {
+  const result = [];
+  for (const element of terms.querySelectorAll('dl > div')) {
+    result.push({ element: element, text: normalize(element.querySelector('dt').textContent) });
+  }
+  return result;
+}
+
+/**
+ * Shows only the terms whose name contains every searched word, hides empty letter sections
+ * and updates the result count and the no-results message.
+ * @param {string} query
+ * @param {Term[]} items
+ * @param {HTMLElement} terms - &lt;section id="terms">
+ * @param {HTMLElement} noResults - .no-results message
+ * @param {HTMLElement} count - #results-count, a role="status" element
+ */
+function filterTerms(query, items, terms, noResults, count) {
+  const words = normalize(query).split(/\s+/).filter(Boolean);
+  let visibleCount = 0;
+
+  for (const item of items) {
+    const matches = words.every((word) => item.text.includes(word));
+    item.element.hidden = !matches;
+    if (matches) {
+      visibleCount++;
+    }
+  }
+
+  for (const letter of terms.querySelectorAll(':scope > section')) {
+    letter.hidden = letter.querySelector('dl > div:not([hidden])') === null;
+  }
+
+  noResults.hidden = visibleCount > 0;
+
+  // No count when there are no results: .no-results already announces it.
+  const text = COUNT_TEXT[getLanguage()];
+  if (words.length === 0 || visibleCount === 0) {
+    count.textContent = '';
+  } else if (visibleCount === 1) {
+    count.textContent = text.one;
+  } else {
+    count.textContent = text.many.replace('{count}', visibleCount);
+  }
+  // Otherwise the section heading would be left on its own.
+  terms.hidden = visibleCount === 0;
+}
+
+/**
+ * Wires up the search field and form, if the page has all the elements.
+ */
+function init() {
+  const form = document.getElementById('search-form');
+  const input = document.getElementById('search');
+  const terms = document.getElementById('terms');
+  const noResults = document.querySelector('.no-results');
+  const count = document.getElementById('results-count');
+  if (!form || !input || !terms || !noResults || !count) {
+    return;
+  }
+
+  const items = collectTerms(terms);
+
+  input.addEventListener('input', () => {
+    filterTerms(input.value, items, terms, noResults, count);
+  });
+
+  // Without preventDefault, Enter or the button would reload the page with ?search=...
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    filterTerms(input.value, items, terms, noResults, count);
+  });
+}
+
+init();
+</code></pre>
+        </article>
+    </section>
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Global</h3><ul><li><a href="global.html#addRow">addRow</a></li><li><a href="global.html#collectOptions">collectOptions</a></li><li><a href="global.html#collectTerms">collectTerms</a></li><li><a href="global.html#countLines">countLines</a></li><li><a href="global.html#createBody">createBody</a></li><li><a href="global.html#createCard">createCard</a></li><li><a href="global.html#createElement">createElement</a></li><li><a href="global.html#createImage">createImage</a></li><li><a href="global.html#createLabel">createLabel</a></li><li><a href="global.html#createOption">createOption</a></li><li><a href="global.html#fetchAllCards">fetchAllCards</a></li><li><a href="global.html#fetchPage">fetchPage</a></li><li><a href="global.html#fillOptions">fillOptions</a></li><li><a href="global.html#fillPanel">fillPanel</a></li><li><a href="global.html#filterTerms">filterTerms</a></li><li><a href="global.html#fitCardTexts">fitCardTexts</a></li><li><a href="global.html#fitCards">fitCards</a></li><li><a href="global.html#fitNearCards">fitNearCards</a></li><li><a href="global.html#getCode">getCode</a></li><li><a href="global.html#getLanguage">getLanguage</a></li><li><a href="global.html#init">init</a></li><li><a href="global.html#isNearViewport">isNearViewport</a></li><li><a href="global.html#loadCardFonts">loadCardFonts</a></li><li><a href="global.html#loadCards">loadCards</a></li><li><a href="global.html#markCurrentPage">markCurrentPage</a></li><li><a href="global.html#needsFit">needsFit</a></li><li><a href="global.html#normalize">normalize</a></li><li><a href="global.html#normalizePath">normalizePath</a></li><li><a href="global.html#onFontsChange">onFontsChange</a></li><li><a href="global.html#overflows">overflows</a></li><li><a href="global.html#pickText">pickText</a></li><li><a href="global.html#requestFit">requestFit</a></li><li><a href="global.html#setSize">setSize</a></li><li><a href="global.html#setupDetail">setupDetail</a></li><li><a href="global.html#setupFilters">setupFilters</a></li><li><a href="global.html#setupMenu">setupMenu</a></li><li><a href="global.html#setupPagination">setupPagination</a></li><li><a href="global.html#setupScrollUp">setupScrollUp</a></li><li><a href="global.html#showCards">showCards</a></li><li><a href="global.html#showMessage">showMessage</a></li><li><a href="global.html#showSkeleton">showSkeleton</a></li><li><a href="global.html#sortByName">sortByName</a></li><li><a href="global.html#startJobs">startJobs</a></li><li><a href="global.html#startWatching">startWatching</a></li><li><a href="global.html#toClassName">toClassName</a></li><li><a href="global.html#update">update</a></li><li><a href="global.html#warnTooLong">warnTooLong</a></li><li><a href="global.html#watchCardTexts">watchCardTexts</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Wed Dec 09 2026 17:06:41 GMT+0100 (Ora standard dell’Europa centrale)
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
+</html>
