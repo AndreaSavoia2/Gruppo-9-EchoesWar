@@ -273,6 +273,8 @@ export default {
   'packOpening.seeSummary': 'Vedi il resoconto',
   'packOpening.skip': 'Salta al resoconto',
   'packOpening.summaryTitle': 'Hai trovato {count} carte',
+  'packOpening.tapToEnlarge': 'Tocca una carta per vederla in grande',
+  'packOpening.enlargeCard': 'Ingrandisci la carta {name}',
   'packOpening.backToPacks': 'Torna alle buste',
   'packOpening.packOf': 'Busta {value} di {total}',
   'packOpening.nextPack': 'Busta successiva',
