@@ -277,7 +277,10 @@
   .opening-new { font-size: 0.75rem; padding: 1px 8px; }
 }
 @media (min-width: bp.$bp-desktop) {
-  .opening-card { --opening-width: 140px; }
+  /* Cards grow with the screen: 5 in a row fit the width, and the buttons below stay on screen */
+  .opening-card { --opening-width: min(17vw, 40dvh, 20rem); }
+  .opening-hand { max-width: 100%; }
+  .opening-hand.opening-fan .opening-card { margin-inline: -12px; }
   .opening-pack { width: 230px; }
 }
 
@@ -322,7 +325,7 @@
 
 /* Desktop (after more packs): 5 cards per row */
 @media (min-width: bp.$bp-desktop) {
-  .opening-summary-grid { grid-template-columns: repeat(5, 1fr); width: min(100%, 50rem); }
+  .opening-summary-grid { grid-template-columns: repeat(5, 1fr); width: min(100%, 64rem); }
 }
 
 /* Short screens (small phones, phone turned sideways): less space, smaller cards */
