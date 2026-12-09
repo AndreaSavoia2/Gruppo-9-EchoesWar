@@ -1039,7 +1039,7 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO factions (id, code, name_it, name_en, color_hex) VALUES
     (1, 'DOMINION', 'Dominio', 'Dominion', '#B93428'),
     (2, 'WISDOM', 'Sapienza', 'Wisdom', '#1765B5'),
-    (3, 'OBLIVION', 'Oblio', 'Oblivion', '#000000'),
+    (3, 'OBLIVION', 'Oblio', 'Oblivion', '#2A2A2A'),
     (4, 'DECEPTION', 'Inganno', 'Deception', '#237A43')
 ON CONFLICT (id) DO UPDATE SET
     code = EXCLUDED.code,
