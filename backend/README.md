@@ -505,10 +505,17 @@ JWT signing keys, database passwords and S3 credentials are supplied via the env
 
 ### 10.1 Requirements and startup
 
-The repository's supported local setup uses Docker with Docker Compose and PowerShell. No host installation of Java, Maven, PostgreSQL or keytool is necessary for this route. From the repository's `backend` directory, run:
+The repository's supported local setup uses Docker with Docker Compose, plus PowerShell on Windows or Bash and OpenSSL on Ubuntu. No host installation of Java, Maven, PostgreSQL or keytool is necessary for this route. From the repository's `backend` directory, run:
 
 ```powershell
 .\setup-docker.ps1
+docker compose up --build
+```
+
+On Ubuntu Server, from the same directory, run:
+
+```bash
+bash ./setup-docker.sh
 docker compose up --build
 ```
 
