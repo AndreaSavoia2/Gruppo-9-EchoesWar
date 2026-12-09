@@ -113,7 +113,12 @@ public class MatchReplayAdapter {
         }
     }
 
-    /** The transformed replay and its unique, complete card definitions. */
+    /**
+     * The transformed replay and its unique, complete card definitions.
+     *
+     * @param replay transformed replay, or {@code null} when no replay is available
+     * @param cardDefinitions one card definition per card code used by the replay
+     */
     public record MatchReplayContent(JsonNode replay, List<CardResponse> cardDefinitions) {
     }
 }

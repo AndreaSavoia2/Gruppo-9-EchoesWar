@@ -52,6 +52,7 @@ import lombok.Builder;
  * @param effectNameEn        effect name in English, when the card has an effect
  * @param effectDescriptionIt effect description in Italian, up to 200 characters including spaces, when available
  * @param effectDescriptionEn effect description in English, up to 200 characters including spaces, when available
+ * @param quantity number of copies in the collection or deck, or {@code null} when no quantity applies
  */
 @Builder(toBuilder = true)
 @Schema(

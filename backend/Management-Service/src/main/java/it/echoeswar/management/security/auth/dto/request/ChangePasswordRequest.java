@@ -5,6 +5,9 @@ import jakarta.validation.constraints.NotBlank;
 
 /**
  * Contains the current credential and the replacement password for an authenticated user.
+ *
+ * @param currentPassword the user's current password
+ * @param newPassword the replacement password
  */
 @Schema(
         name = "ChangePasswordRequest",

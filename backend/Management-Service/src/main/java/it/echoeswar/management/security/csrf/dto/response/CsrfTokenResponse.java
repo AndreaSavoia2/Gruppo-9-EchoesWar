@@ -2,7 +2,12 @@ package it.echoeswar.management.security.csrf.dto.response;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
-/** CSRF token and the request header that must carry it. */
+/**
+ * CSRF token and the request header that must carry it.
+ *
+ * @param token the CSRF token value to send with a refresh request
+ * @param headerName the name of the HTTP request header that carries the token
+ */
 @Schema(
         name = "CsrfTokenResponse",
         description = "CSRF token information required by the refresh-token endpoint."

@@ -10,6 +10,14 @@ import java.util.List;
 
 /**
  * Result of a package opening with the drawn cards.
+ *
+ * @param openingId identifier of the recorded opening
+ * @param packagePurchaseId identifier of the purchase that was opened
+ * @param openingNumber sequence number of the opening for the account
+ * @param cyclePosition position of the opening in the cycle for the purchased version
+ * @param legendaryGuaranteed whether a variable slot was guaranteed to contain a legendary card
+ * @param openedAt date and time of the opening
+ * @param cards drawn cards in slot order, including duplicates
  */
 @Schema(
         name = "PackageOpeningResponse",

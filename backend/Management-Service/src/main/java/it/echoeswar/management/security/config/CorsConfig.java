@@ -29,6 +29,9 @@ public class CorsConfig {
 
     /**
      * Allows only configured origins to send credentialed requests to API endpoints.
+     *
+     * @param corsProperties configured allowed origins
+     * @return CORS configuration source for API requests
      */
     @Bean
     public CorsConfigurationSource corsConfigurationSource(

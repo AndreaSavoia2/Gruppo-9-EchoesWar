@@ -7,6 +7,13 @@ import java.time.LocalDateTime;
 
 /**
  * A package purchase that has not yet been opened by its owner.
+ *
+ * @param purchaseId unique purchase identifier
+ * @param gamePackage catalog package that was purchased
+ * @param packageVersionId identifier of the purchased package version
+ * @param versionNumber version number of the purchased package
+ * @param pricePaidCredits credits paid for the purchase
+ * @param purchasedAt date and time of purchase
  */
 @Schema(
         name = "UnopenedPackagePurchaseResponse",

@@ -46,6 +46,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import java.time.LocalDateTime;
 import java.util.List;
 
+/** Handles registration, sign-in, session management, and account endpoints. */
 @RequiredArgsConstructor
 @RestController
 @RequestMapping("/api/v1/auth")
@@ -62,6 +63,13 @@ public class AuthenticationController {
     private final RefreshTokenCookieFactory refreshTokenCookieFactory;
     private final AuthenticationSessionService authenticationSessionService;
 
+    /**
+     * Lists the authenticated user's active sessions.
+     *
+     * @param user authenticated principal
+     * @param authentication current authentication carrying the session identifier
+     * @return active sessions with the current one identified
+     */
     @Operation(
             summary = "List active sessions",
             description = "Returns active login sessions for the authenticated user. "
@@ -109,6 +117,12 @@ public class AuthenticationController {
         );
     }
 
+    /**
+     * Registers a new account pending email verification.
+     *
+     * @param request registration details
+     * @return registration result
+     */
     @Operation(
             summary = "Register a user",
             description = "Creates a pending account and emails a verification link. The user can sign in only after confirmation."
@@ -256,6 +270,14 @@ public class AuthenticationController {
         return buildLogoutResponse("Password reset successfully. Please sign in again.");
     }
 
+    /**
+     * Authenticates credentials and returns an access token with a refresh-token cookie.
+     *
+     * @param request submitted credentials
+     * @param servletRequest request used to obtain the client IP address
+     * @param userAgent optional client User-Agent
+     * @return issued access token and response headers
+     */
     @Operation(
             summary = "Sign in",
             description = "Authenticates email and password credentials, returns a short-lived access token, "
@@ -319,6 +341,12 @@ public class AuthenticationController {
         );
     }
 
+    /**
+     * Rotates a refresh token and issues a new access token.
+     *
+     * @param rawRefreshToken refresh token supplied in a cookie
+     * @return new access token and refresh-token cookie
+     */
     @Operation(
             summary = "Refresh an access token",
             description = "Consumes the current refresh token once and issues a replacement refresh-token cookie "
@@ -392,6 +420,13 @@ public class AuthenticationController {
         );
     }
 
+    /**
+     * Changes the authenticated user's password and ends existing sessions.
+     *
+     * @param user authenticated principal
+     * @param request current and replacement passwords
+     * @return confirmation response
+     */
     @Operation(
             summary = "Change the current password",
             description = "Replaces the authenticated user's password, revokes every active session, "
@@ -441,6 +476,13 @@ public class AuthenticationController {
         );
     }
 
+    /**
+     * Revokes the authenticated user's current session.
+     *
+     * @param user authenticated principal
+     * @param authentication current authentication carrying the session identifier
+     * @return confirmation response
+     */
     @Operation(
             summary = "Sign out from the current session",
             description = "Revokes only the session represented by the bearer token and clears the refresh-token cookie."
@@ -500,6 +542,12 @@ public class AuthenticationController {
         );
     }
 
+    /**
+     * Revokes all active sessions of the authenticated user.
+     *
+     * @param user authenticated principal
+     * @return confirmation response
+     */
     @Operation(
             summary = "Sign out from all sessions",
             description = "Revokes every active session for the authenticated user and clears the refresh-token cookie."
@@ -539,6 +587,12 @@ public class AuthenticationController {
         );
     }
 
+    /**
+     * Retrieves account details for the authenticated user.
+     *
+     * @param user authenticated principal
+     * @return account details
+     */
     @Operation(
             summary = "Retrieve the current user",
             description = "Returns the account details associated with the bearer token."

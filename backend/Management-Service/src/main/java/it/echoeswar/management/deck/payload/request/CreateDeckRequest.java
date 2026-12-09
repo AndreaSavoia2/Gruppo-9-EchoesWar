@@ -6,7 +6,13 @@ import jakarta.validation.constraints.*;
 
 import java.util.List;
 
-/** Data supplied by an authenticated user to create a complete deck. */
+/**
+ * Data supplied by an authenticated user to create a complete deck.
+ *
+ * @param name deck name, unique for the authenticated user
+ * @param factionIds identifiers of the distinct factions selected for the deck
+ * @param cards distinct cards from the selected factions and their requested quantities
+ */
 @Schema(
         name = "CreateDeckRequest",
         description = "Data used to create a deck under an active deck rule and explicitly selected factions."

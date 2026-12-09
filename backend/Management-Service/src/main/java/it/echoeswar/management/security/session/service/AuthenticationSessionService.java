@@ -39,6 +39,15 @@ public class AuthenticationSessionService {
     private final RefreshTokenProperties refreshTokenProperties;
     private final UserRepository userRepository;
 
+    /**
+     * Creates the service with repositories and refresh-token configuration.
+     *
+     * @param authenticationSessionRepository session persistence
+     * @param refreshTokenRepository refresh-token persistence
+     * @param refreshTokenGenerator generator for new refresh tokens
+     * @param refreshTokenProperties refresh-token lifetime configuration
+     * @param userRepository user persistence
+     */
     public AuthenticationSessionService(
             AuthenticationSessionRepository authenticationSessionRepository,
             RefreshTokenRepository refreshTokenRepository,
@@ -58,6 +67,11 @@ public class AuthenticationSessionService {
      *
      * <p>The raw refresh token is returned exactly once in the result; only its hash is stored in
      * the database. The returned expiration is shared by the session and its first token.</p>
+     *
+     * @param userId owner of the new session
+     * @param ipAddress client IP address, if available
+     * @param userAgent client User-Agent, if available
+     * @return newly issued refresh token and session metadata
      */
     @Transactional
     public IssuedRefreshToken createSession(
@@ -109,6 +123,10 @@ public class AuthenticationSessionService {
      *
      * <p>The session is locked before it is changed. A missing, expired, or already revoked
      * session is treated as a successful no-op so callers can safely repeat logout requests.</p>
+     *
+     * @param userId owner of the session
+     * @param sessionId session to revoke
+     * @param revocationReason reason for revocation
      */
     @Transactional
     public void revokeSession(
@@ -162,6 +180,9 @@ public class AuthenticationSessionService {
      *
      * <p>Active sessions are locked before the bulk update. If none remain, the operation is a
      * no-op.</p>
+     *
+     * @param userId owner of the sessions
+     * @param revocationReason reason for revocation
      */
     @Transactional
     public void revokeAllSessions(
@@ -219,6 +240,10 @@ public class AuthenticationSessionService {
      *
      * <p>This is used while converting a bearer token so an otherwise valid JWT cannot outlive a
      * server-side logout or session expiration.</p>
+     *
+     * @param userId expected session owner
+     * @param sessionId session to check
+     * @return whether the session is active
      */
     @Transactional(readOnly = true)
     public boolean isSessionActive(
@@ -242,6 +267,9 @@ public class AuthenticationSessionService {
      * to the newly persisted replacement. Reusing an already consumed token revokes the whole
      * session and its token family. {@link InvalidRefreshTokenException} intentionally does not
      * trigger rollback, preserving that defensive revocation.</p>
+     *
+     * @param rawRefreshToken presented refresh token
+     * @return replacement refresh token and rotation metadata
      */
     @Transactional(noRollbackFor = InvalidRefreshTokenException.class)
     public RefreshTokenRotationResult rotateRefreshToken(
@@ -350,6 +378,10 @@ public class AuthenticationSessionService {
 
     /**
      * Returns the user's currently active sessions and marks the caller's session in each DTO.
+     *
+     * @param userId owner of the sessions
+     * @param currentSessionId session used for the current request
+     * @return active sessions with the current one identified
      */
     @Transactional(readOnly = true)
     public List<ActiveSessionResponse> getActiveSessions(

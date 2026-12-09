@@ -10,6 +10,8 @@ import java.util.List;
  *
  * <p>An empty value denies cross-origin browser requests. Origins must be explicit because
  * the API accepts credentialed requests for refresh-token cookies.</p>
+ *
+ * @param allowedOrigins the comma-separated list of explicit browser origins
  */
 @ConfigurationProperties(prefix = "security.cors")
 public record CorsProperties(String allowedOrigins) {

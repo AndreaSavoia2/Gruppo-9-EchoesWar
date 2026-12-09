@@ -17,6 +17,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/**
+ * Persistence entity representing a card in the Echoes'War catalog.
+ */
 @Entity
 @Table(name = "cards")
 @Getter
@@ -24,9 +27,6 @@ import lombok.Setter;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-/**
- * Persistence entity representing a card in the Echoes'War catalog.
- */
 public class Card extends AuditableEntity {
 
     @Id

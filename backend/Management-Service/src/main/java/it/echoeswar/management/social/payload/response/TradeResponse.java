@@ -12,6 +12,20 @@ import java.util.UUID;
 
 /**
  * Safe representation of a card-trade proposal visible only to its two participants.
+ *
+ * @param id trade proposal identifier
+ * @param senderUserId identifier of the user who sent the proposal
+ * @param senderUsername public username of the sender
+ * @param recipientUserId identifier of the intended recipient
+ * @param recipientUsername public username of the recipient
+ * @param offeredCardId identifier of the card offered by the sender
+ * @param requestedCardId identifier of the card requested from the recipient, when present
+ * @param rarity rarity shared by the cards in the proposal
+ * @param status current proposal status
+ * @param createdAt time when the proposal was created
+ * @param expiresAt time when the pending proposal expires
+ * @param completedAt time when the card transfer completed, or {@code null} if it has not completed
+ * @param updatedAt time of the latest proposal update
  */
 @Schema(
         name = "TradeResponse",
@@ -63,6 +77,7 @@ public record TradeResponse(
     /**
      * Creates a public response from the persisted entity.
      *
+     * @param trade persisted trade proposal
      * @return mapped public response
      */
     public static TradeResponse from(Trade trade) {

@@ -4,7 +4,12 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 
-/** One catalog-card quantity selected for a deck. */
+/**
+ * One catalog-card quantity selected for a deck.
+ *
+ * @param cardId identifier of a catalog card owned by the authenticated user
+ * @param quantity number of copies to include in the deck
+ */
 @Schema(
         name = "DeckCardRequest",
         description = "A catalog card and the number of copies to include in the deck."

@@ -8,6 +8,8 @@ import java.time.Duration;
 
 /**
  * Contains configuration used by refresh-token management.
+ *
+ * @param ttl the lifetime of a refresh token
  */
 @Validated
 @ConfigurationProperties(prefix = "security.refresh-token")

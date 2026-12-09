@@ -9,6 +9,15 @@ import java.util.List;
 
 /**
  * One official starter-deck template available before the player makes their irreversible choice.
+ *
+ * @param code stable starter deck code
+ * @param name starter deck display name
+ * @param deckRuleId identifier of the applied deck rule
+ * @param deckRuleCode code of the applied deck rule
+ * @param totalCards total number of card copies in the starter deck
+ * @param totalCost sum of the play costs of all card copies in the starter deck
+ * @param factions factions explicitly associated with the starter deck
+ * @param cards distinct catalog cards with their quantities in the starter deck
  */
 @Builder
 @Schema(

@@ -43,9 +43,6 @@ import java.time.LocalDateTime;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-/**
- * Challenge component.
- */
 public class Challenge extends CreatedAtEntity {
 
     /** Database identifier used to correlate the challenge and its match. */
@@ -117,6 +114,8 @@ public class Challenge extends CreatedAtEntity {
 
     /**
      * Returns a snapshot copy to prevent accidental modifications to the persisted JSON.
+     *
+     * @return a copy of the input snapshot, or {@code null} if none has been set
      */
     public JsonNode getInputSnapshot() {
         return inputSnapshot == null ? null : inputSnapshot.deepCopy();
@@ -124,6 +123,8 @@ public class Challenge extends CreatedAtEntity {
 
     /**
      * Initializes the snapshot exactly once after the challenge identifier is assigned.
+     *
+     * @param inputSnapshot match input to store as an independent copy
      */
     public void initializeInputSnapshot(JsonNode inputSnapshot) {
         if (inputSnapshot == null) {

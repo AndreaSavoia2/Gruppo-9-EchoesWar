@@ -5,6 +5,9 @@ import java.util.Objects;
 
 /**
  * Represents a signed access token that is ready to be delivered to a client.
+ *
+ * @param accessToken the signed JWT value
+ * @param expiresAt the instant at which the access token expires
  */
 public record IssuedAccessToken(
         String accessToken,

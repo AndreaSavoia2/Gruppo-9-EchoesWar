@@ -12,15 +12,30 @@ import java.util.UUID;
 
 /**
  * Public result of a match accessible to one of its participants.
- * Card definitions are listed once; card instances and replay events refer to their codes.
+ * Card definitions are listed once and referenced by code from card instances and replay events.
+ *
+ * @param id match identifier
+ * @param challengeId identifier of the challenge associated with the match
+ * @param status current match status
+ * @param result match result, or {@code null} before a result is available
+ * @param winnerUserId winner identifier, or {@code null} for a draw or when no result is available
+ * @param playerOneFinalLife final life total of the first player, when available
+ * @param playerTwoFinalLife final life total of the second player, when available
+ * @param totalRounds number of rounds played, when available
+ * @param engineVersion version of the engine that produced the result, when available
+ * @param failureReason reported reason for a failed execution, when available
+ * @param replay replay state and events, or {@code null} when no replay is available
+ * @param startedAt time at which execution started, when available
+ * @param endedAt time at which execution ended, when available
+ * @param createdAt match creation time
+ * @param challengerDeckName name of the challenger's deck, when available
+ * @param challengedDeckName name of the invited player's deck, when available
+ * @param cardDefinitions one card definition per replay card code, empty before a replay is available
  */
 @Schema(
         name = "MatchResponse",
         description = "Status, result, deduplicated card definitions, and replay of a match."
 )
-/**
- * MatchResponse component.
- */
 public record MatchResponse(
 
         @Schema(description = "Match identifier.", example = "101")
@@ -79,7 +94,26 @@ public record MatchResponse(
         List<CardResponse> cardDefinitions
 ) {
 
-    /** Preserves callers that construct a match detail before replay card definitions are loaded. */
+    /**
+     * Creates a match detail with an empty list of replay card definitions.
+     *
+     * @param id match identifier
+     * @param challengeId identifier of the challenge associated with the match
+     * @param status current match status
+     * @param result match result, when available
+     * @param winnerUserId winner identifier, when available
+     * @param playerOneFinalLife final life total of the first player, when available
+     * @param playerTwoFinalLife final life total of the second player, when available
+     * @param totalRounds number of rounds played, when available
+     * @param engineVersion version of the engine that produced the result, when available
+     * @param failureReason reported reason for a failed execution, when available
+     * @param replay replay state and events, when available
+     * @param startedAt time at which execution started, when available
+     * @param endedAt time at which execution ended, when available
+     * @param createdAt match creation time
+     * @param challengerDeckName name of the challenger's deck, when available
+     * @param challengedDeckName name of the invited player's deck, when available
+     */
     public MatchResponse(
             long id,
             long challengeId,
@@ -104,7 +138,22 @@ public record MatchResponse(
     }
 
     /**
-     * Preserves the previous constructor used by callers that do not load deck details.
+     * Creates a match detail with null deck names and an empty list of replay card definitions.
+     *
+     * @param id match identifier
+     * @param challengeId identifier of the challenge associated with the match
+     * @param status current match status
+     * @param result match result, when available
+     * @param winnerUserId winner identifier, when available
+     * @param playerOneFinalLife final life total of the first player, when available
+     * @param playerTwoFinalLife final life total of the second player, when available
+     * @param totalRounds number of rounds played, when available
+     * @param engineVersion version of the engine that produced the result, when available
+     * @param failureReason reported reason for a failed execution, when available
+     * @param replay replay state and events, when available
+     * @param startedAt time at which execution started, when available
+     * @param endedAt time at which execution ended, when available
+     * @param createdAt match creation time
      */
     public MatchResponse(
             long id,

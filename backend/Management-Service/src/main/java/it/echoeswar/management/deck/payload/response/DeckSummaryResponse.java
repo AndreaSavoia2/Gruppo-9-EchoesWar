@@ -13,6 +13,13 @@ import java.util.List;
  * Compact deck representation used by list endpoints.
  *
  * <p>It intentionally excludes the cards associated with the deck.</p>
+ *
+ * @param id deck identifier
+ * @param name deck name
+ * @param status deck lifecycle state
+ * @param deckType whether the deck is custom-built or a selected starter deck
+ * @param starterCode official starter deck code, or {@code null} for a custom deck
+ * @param factions factions explicitly associated with the deck, with localized names
  */
 @Schema(
         name = "DeckSummaryResponse",
@@ -49,6 +56,10 @@ public record DeckSummaryResponse(
 
     /**
      * Preserves backward compatibility for existing calls that build a summary without factions.
+     *
+     * @param id deck identifier
+     * @param name deck name
+     * @param status deck lifecycle state
      */
     public DeckSummaryResponse(
             long id,
@@ -60,6 +71,11 @@ public record DeckSummaryResponse(
 
     /**
      * Preserves backward compatibility for existing callers that supply loaded factions.
+     *
+     * @param id deck identifier
+     * @param name deck name
+     * @param status deck lifecycle state
+     * @param factions factions already loaded and associated with the deck
      */
     public DeckSummaryResponse(
             long id,
@@ -93,6 +109,9 @@ public record DeckSummaryResponse(
 
     /**
      * Version used when factions have not been loaded by the caller.
+     *
+     * @param deck deck entity to map
+     * @return deck summary with an empty faction list
      */
     public static DeckSummaryResponse from(Deck deck) {
         return from(deck, List.of());

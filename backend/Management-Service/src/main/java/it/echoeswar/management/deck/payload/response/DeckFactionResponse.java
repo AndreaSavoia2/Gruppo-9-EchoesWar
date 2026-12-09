@@ -6,6 +6,10 @@ import it.echoeswar.management.common.utils.FormatterString;
 
 /**
  * Represents one of the factions explicitly associated with a deck.
+ *
+ * @param id faction identifier
+ * @param nameIt faction name in Italian
+ * @param nameEn faction name in English
  */
 @Schema(
         name = "DeckFactionResponse",
@@ -25,6 +29,9 @@ public record DeckFactionResponse(
 
     /**
      * Converts the catalog entity into the format exposed by deck responses.
+     *
+     * @param faction catalog faction to map
+     * @return deck faction with its identifier and localized names
      */
     public static DeckFactionResponse from(Faction faction) {
         return new DeckFactionResponse(

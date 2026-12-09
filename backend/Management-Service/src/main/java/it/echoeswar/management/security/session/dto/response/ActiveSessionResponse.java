@@ -7,6 +7,17 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
 
+/**
+ * Metadata for an active authentication session of the current user.
+ *
+ * @param sessionId unique session identifier
+ * @param createdAt UTC instant when the session was created
+ * @param lastUsedAt UTC instant when the session was last used
+ * @param expiresAt UTC instant when the session expires
+ * @param ipAddress client IP address, if available
+ * @param userAgent client User-Agent, if available
+ * @param currentSession whether this session is used for the current request
+ */
 @Schema(
         name = "ActiveSessionResponse",
         description = "Metadata for one active authentication session of the current user."
