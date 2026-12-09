@@ -23,7 +23,9 @@ async function request(method, path, { body, retry = true } = {}) {
     throw new Error('Manca VITE_API_URL nel file .env')
   }
 
-  const token = readToken()
+  // Public requests (login, register, catalogue...) never send the token: an old token
+  // (e.g. signed by a backend whose keys changed) would make them fail with 401
+  const token = isPublicPath(path) ? null : readToken()
   let response
   try {
     response = await fetch(`${API_URL}${path}`, {
@@ -111,6 +113,28 @@ const AUTH_PATHS = [
   '/auth/reset-password',
 ]
 
+// Requests that work without being logged in
+const PUBLIC_PATHS = [
+  '/auth/login',
+  '/auth/register',
+  '/auth/refresh',
+  '/auth/csrf',
+  '/auth/verify-email',
+  '/auth/resend-verification',
+  '/auth/password-reset/request',
+  '/auth/password-reset/confirm',
+]
+
+/**
+ * True if the request does not need the token.
+ * @param {string} path - e.g. "/auth/register", "/auth/verify-email?token=..." or "/public/cards"
+ * @returns {boolean}
+ */
+function isPublicPath(path) {
+  const withoutQuery = path.split('?')[0]
+  return PUBLIC_PATHS.includes(withoutQuery) || withoutQuery.startsWith('/public/')
+}
+
 // ---------- Token refresh ----------
 // At login the backend stores a "refresh token" in a hidden cookie (valid for 7 days).
 // With it we ask for a new token, protected by a CSRF code:
@@ -123,7 +147,7 @@ let refreshInProgress = null
  * Asks the backend for a new token using the refresh cookie.
  * @returns {Promise<boolean>} true if the token was refreshed
  */
-function refreshToken() {
+export function refreshToken() {
   if (!refreshInProgress) {
     refreshInProgress = (async () => {
       try {
