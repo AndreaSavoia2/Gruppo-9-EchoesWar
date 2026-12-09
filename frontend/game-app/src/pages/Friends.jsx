@@ -14,6 +14,7 @@ import { addFriend, removeFriend, getFriendList } from '../api/friends'
 import { getRequests } from '../api/requests'
 import { useLanguage } from '../i18n/LanguageContext'
 import { useAutoRefresh } from '../hooks/useAutoRefresh'
+import { useNewRequests } from '../hooks/useNewRequests'
 import './Friends.scss'
 
 /**
@@ -60,7 +61,9 @@ export default function Friends() {
     loadRequests()
   }, [])
 
-  // Then again every 20 seconds while the page is open (new friend requests)
+  // A new friend request: the list updates straight away (WebSocket)
+  useNewRequests(loadRequests, ['FRIENDSHIP_REQUEST'])
+  // And again every 20 seconds while the page is open (safety net)
   useAutoRefresh(loadRequests, 20)
   const friendRequests = requests?.filter((r) => r.kind === 'friendship') ?? []
 

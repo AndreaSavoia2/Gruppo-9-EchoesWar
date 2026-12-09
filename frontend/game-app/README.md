@@ -162,6 +162,7 @@ Il percorso completo di una richiesta, dal clic al server, è spiegato in [`docs
 - **Endpoint usati:** l'elenco completo, pagina per pagina, è in [`docs/api-status.md`](docs/api-status.md). Tutti i percorsi iniziano con `/api/v1`. La documentazione Swagger del backend è su `http://localhost:8080/swagger-ui.html` quando il backend è avviato.
 - **Pubblici:** `/auth/login`, `/auth/register`, `/auth/verify-email`, `/auth/resend-verification`, `/auth/password-reset/*`, `/auth/csrf`, `/auth/refresh`, `/public/catalogs`.
 - **Con login:** tutti gli altri. La app manda il token JWT nell'intestazione `Authorization: Bearer ...`.
+- **Tempo reale:** WebSocket `/private/notifications/ws` per le nuove richieste di amicizia, sfide e proposte di scambio (`src/api/notifications.js`): pallino del menu e liste si aggiornano subito. Dettagli in [`docs/come-funziona.md`](docs/come-funziona.md).
 - **Token:** dura 15 minuti. Quando scade, la app ne chiede uno nuovo da sola con il cookie di refresh e ripete la richiesta. Se non si può rinnovare, torna al login con il messaggio "sessione scaduta". Dettagli in [`docs/login.md`](docs/login.md).
 - **Dove sono le chiamate:** `src/api/*.js`. Il backend risponde `{ timestamp, httpStatus, message, data }`: `client.js` passa alle pagine solo `data`, `backend.js` traduce i dati (es. le carte) nel formato usato dalle pagine.
 - **Caricamento:** le liste mostrano uno "scheletro" grigio (`Skeleton`) mentre i dati arrivano. Le liste a pagine del backend (10 elementi per pagina) scaricano la prima pagina, poi tutte le altre insieme.

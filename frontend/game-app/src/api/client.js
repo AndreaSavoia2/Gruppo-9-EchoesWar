@@ -123,7 +123,7 @@ let refreshInProgress = null
  * Asks the backend for a new token using the refresh cookie.
  * @returns {Promise<boolean>} true if the token was refreshed
  */
-function refreshToken() {
+export function refreshToken() {
   if (!refreshInProgress) {
     refreshInProgress = (async () => {
       try {

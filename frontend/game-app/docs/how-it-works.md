@@ -44,7 +44,8 @@ index.html
   - `GET /private/credits/balance` → credits;
   - `GET /private/decks` → no decks means **first log in**.
 - It also counts the notifications (requests and trade proposals waiting) for the purple dot in the menu.
-- It repeats both checks **every 30 seconds**, but only while the browser tab is visible (`useAutoRefresh`).
+- It opens the **notification WebSocket** (`api/notifications.js`): as soon as a new friend request, challenge or trade proposal arrives, it checks the notifications again straight away and tells the open pages (`useNewRequests`).
+- It still repeats both checks **every 30 seconds**, but only while the browser tab is visible (`useAutoRefresh`).
 - Any component reads this data with `useUser()`, without passing it by hand from component to component.
 
 ### 4. `AppGuard`: the checks before every page
@@ -115,7 +116,21 @@ Details about log in, sign up and email confirmation: [`login.md`](login.md).
 7. If after 15 minutes the token has expired, step 4 gets 401: `client.js` renews the token and repeats, and the user notices nothing.
 
 ### Data that changes by itself
-The backend cannot tell the app when something happens (there are no WebSockets). So the app asks for the data again by itself:
+**New requests: in real time (WebSocket).** When someone sends a friend request, a challenge or a trade proposal, the backend tells the app straight away on the WebSocket `/private/notifications/ws`.
+
+| Message (`type`) | What updates straight away |
+|---|---|
+| `FRIENDSHIP_REQUEST` | menu dot, Requests, Friends, Home |
+| `CHALLENGE_REQUEST` | menu dot, Requests, Home |
+| `TRADE_REQUEST` | menu dot, Trades, Home |
+
+How it works:
+- the token travels in the list of protocols (`echoeswars.notifications.v1` + `bearer.<token>`), because the browser cannot add the `Authorization` header to a WebSocket;
+- the app never writes on the socket: the backend would close it;
+- the backend closes the socket when the token expires (15 minutes): the app renews the token and opens it again by itself, waiting longer and longer if it keeps failing (2, 5, 10, 30, 60 seconds);
+- after opening it again the app checks the notifications, so it does not miss what arrived in the meantime.
+
+**Everything else: the app asks for the data again by itself.** The WebSocket only says "new request", not "accepted" or "cancelled". This is why the timed checks stay, also as a safety net if the WebSocket cannot be reached:
 
 | Where | How often | What |
 |---|---|---|

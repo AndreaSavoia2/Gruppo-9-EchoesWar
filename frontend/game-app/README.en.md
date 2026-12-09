@@ -162,6 +162,7 @@ The full path of a request, from the click to the server, is explained in [`docs
 - **Endpoints used:** the full list, page by page, is in [`docs/api-status.md`](docs/api-status.md). All the paths start with `/api/v1`. The backend Swagger documentation is at `http://localhost:8080/swagger-ui.html` while the backend is running.
 - **Public:** `/auth/login`, `/auth/register`, `/auth/verify-email`, `/auth/resend-verification`, `/auth/password-reset/*`, `/auth/csrf`, `/auth/refresh`, `/public/catalogs`.
 - **With log in:** all the others. The app sends the JWT token in the `Authorization: Bearer ...` header.
+- **Real time:** WebSocket `/private/notifications/ws` for new friend requests, challenges and trade proposals (`src/api/notifications.js`): the menu dot and the lists update straight away. Details in [`docs/how-it-works.md`](docs/how-it-works.md).
 - **Token:** it lasts 15 minutes. When it expires, the app asks for a new one by itself with the refresh cookie and repeats the request. If it cannot be renewed, it goes back to the log in page with the "session expired" message. Details in [`docs/login.md`](docs/login.md).
 - **Where the calls are:** `src/api/*.js`. The backend answers `{ timestamp, httpStatus, message, data }`: `client.js` gives the pages only `data`, `backend.js` translates the data (e.g. the cards) into the format used by the pages.
 - **Loading:** the lists show a grey "skeleton" (`Skeleton`) while the data arrives. The paged lists of the backend (10 items per page) download the first page, then all the others together.

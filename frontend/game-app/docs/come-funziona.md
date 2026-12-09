@@ -44,7 +44,8 @@ index.html
   - `GET /private/credits/balance` → crediti;
   - `GET /private/decks` → se non ci sono mazzi, è il **primo accesso**.
 - Conta anche le notifiche (richieste e proposte di scambio in attesa) per il pallino viola nel menu.
-- Ripete i due controlli **ogni 30 secondi**, ma solo se la scheda del browser è visibile (`useAutoRefresh`).
+- Apre il **WebSocket delle notifiche** (`api/notifications.js`): appena arriva una nuova richiesta di amicizia, sfida o proposta di scambio, ricontrolla subito le notifiche e avvisa le pagine aperte (`useNewRequests`).
+- Ripete comunque i due controlli **ogni 30 secondi**, ma solo se la scheda del browser è visibile (`useAutoRefresh`).
 - Qualsiasi componente legge questi dati con `useUser()`, senza passarli a mano da un componente all'altro.
 
 ### 4. `AppGuard`: i controlli prima di ogni pagina
@@ -115,7 +116,21 @@ Dettagli su accesso, registrazione e conferma email: [`login.md`](login.md).
 7. Se dopo 15 minuti il token è scaduto, il punto 4 riceve 401: `client.js` rinnova il token e ripete, e l'utente non si accorge di niente.
 
 ### Dati che cambiano da soli
-Il backend non può avvisare la app quando succede qualcosa (non ci sono WebSocket). Quindi la app richiede i dati da sola:
+**Nuove richieste: in tempo reale (WebSocket).** Quando qualcuno manda una richiesta di amicizia, una sfida o una proposta di scambio, il backend lo dice subito alla app sul WebSocket `/private/notifications/ws`.
+
+| Messaggio (`type`) | Cosa si aggiorna subito |
+|---|---|
+| `FRIENDSHIP_REQUEST` | pallino del menu, Richieste, Amici, Home |
+| `CHALLENGE_REQUEST` | pallino del menu, Richieste, Home |
+| `TRADE_REQUEST` | pallino del menu, Scambi, Home |
+
+Come funziona:
+- il token viaggia nell'elenco dei protocolli (`echoeswars.notifications.v1` + `bearer.<token>`), perché il browser non può aggiungere l'intestazione `Authorization` a un WebSocket;
+- la app non scrive mai sul socket: il backend lo chiuderebbe;
+- il backend chiude il socket quando il token scade (15 minuti): la app rinnova il token e lo riapre da sola, aspettando sempre di più se continua a fallire (2, 5, 10, 30, 60 secondi);
+- dopo una riapertura la app ricontrolla le notifiche, per non perdere quello che è arrivato nel frattempo.
+
+**Tutto il resto: la app richiede i dati da sola.** Il WebSocket dice solo "nuova richiesta", non "accettata" o "annullata". Per questo i controlli a tempo restano, anche come rete di sicurezza se il WebSocket non è raggiungibile:
 
 | Dove | Ogni quanto | Cosa |
 |---|---|---|
