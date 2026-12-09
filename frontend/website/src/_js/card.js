@@ -5,8 +5,6 @@
 
 import { getLanguage } from './language.js';
 
-/** @typedef {import('./api.js').Card} Card */
-
 // Reference card size, declared as width and height of the images.
 const CARD_WIDTH = 750;
 const CARD_HEIGHT = 1050;

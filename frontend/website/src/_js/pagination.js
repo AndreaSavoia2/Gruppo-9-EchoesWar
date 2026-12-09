@@ -16,10 +16,10 @@ const STATUS_TEXT = {
  * Wires up the pagination buttons. Cards outside the current page stay in the DOM, hidden.
  * Nothing is rendered until update() is called.
  * @param {HTMLElement} nav - <nav id="pagination">: previous button, status, next button
- * @param {import('./filters.js').CardItem[]} items
+ * @param {CardItem[]} items
  * @param {HTMLElement} noResults - .no-results message
  * @param {HTMLElement} list - #card-list, used to scroll back up on page change
- * @returns {{update: function(import('./filters.js').CardItem[]): void}}
+ * @returns {{update: function(CardItem[]): void}}
  */
 export function setupPagination(nav, items, noResults, list) {
   const lang = getLanguage();
@@ -86,7 +86,7 @@ export function setupPagination(nav, items, noResults, list) {
   return {
     /**
      * Shows the given cards, starting from page 1.
-     * @param {import('./filters.js').CardItem[]} newItems - all cards or the filtered ones
+     * @param {CardItem[]} newItems - all cards or the filtered ones
      */
     update(newItems) {
       shownItems = newItems;
