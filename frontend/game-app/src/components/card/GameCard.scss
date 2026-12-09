@@ -83,13 +83,15 @@ $card-color-band: #f3e5c2;                          // text on the type band
 
 .game-card__row {
   position: absolute;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: block;
+  overflow: hidden;
   text-align: center;
   font-family: t.$font-card-name;
-  line-height: 1.05;
+  // line-height = height of the zone: the single line stays vertically centered
+  line-height: calc(62 * var(--u));
   font-weight: t.$font-weight-bold;
+  white-space: nowrap;
+  text-overflow: ellipsis; // names still too long at the minimum size end with "…"
 }
 
 .game-card__row-2 {
@@ -104,6 +106,15 @@ $card-color-band: #f3e5c2;                          // text on the type band
   width: 100%;
   text-align: center;
   line-height: 1.18;
+}
+
+// Set by shrinkTexts() with --lines when the text doesn't fit even at its minimum size
+.game-card__row-2--clamped .game-card__clamp {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--lines);
+  line-clamp: var(--lines);
 }
 
 .game-card__b {

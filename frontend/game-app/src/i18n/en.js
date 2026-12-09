@@ -273,6 +273,8 @@ export default {
   'packOpening.seeSummary': 'See the summary',
   'packOpening.skip': 'Skip to the summary',
   'packOpening.summaryTitle': 'You found {count} cards',
+  'packOpening.tapToEnlarge': 'Tap a card to see it big',
+  'packOpening.enlargeCard': 'Enlarge the card {name}',
   'packOpening.backToPacks': 'Back to the packs',
   'packOpening.packOf': 'Pack {value} of {total}',
   'packOpening.nextPack': 'Next pack',
