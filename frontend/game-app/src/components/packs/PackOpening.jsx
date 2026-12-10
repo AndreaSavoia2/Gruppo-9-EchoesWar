@@ -50,7 +50,7 @@ function useIsMobile() {
  * The style is in pack-opening.scss ("opening-" classes).
  *
  * @param {object} props - the component props
- * @param {{ cardList: object[], summary: string }[]} props.packs - one item for every pack opened:
+ * @param {Array.<{ cardList: Array.<object>, summary: string }>} props.packs - one item for every pack opened:
  *   its cards (rarity: "Comune" | "Rara" | "Leggendaria"; isNew: true if you did not have it)
  *   and its sentence like "3 comuni, 1 rara e 1 leggendaria."
  * @param {string} props.summary - the same sentence for all the packs together

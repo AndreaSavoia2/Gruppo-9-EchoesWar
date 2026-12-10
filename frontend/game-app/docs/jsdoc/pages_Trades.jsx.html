@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Source: pages/Trades.jsx</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Source: pages/Trades.jsx</h1>
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>import { useEffect, useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router'
+import AppLayout from '../components/AppLayout'
+import PageHeader from '../components/PageHeader'
+import Tabs from '../components/Tabs'
+import Notice from '../components/Notice'
+import Modal from '../components/Modal'
+import Button, { LinkButton } from '../components/Button'
+import Skeleton from '../components/Skeleton'
+import ErrorMessage from '../components/ErrorMessage'
+import CardPair from '../components/trades/CardPair'
+import { cancelProposal, getTrades, declineTrade } from '../api/trades'
+import { TRADE_RULES } from '../data/rules'
+import { timeLeft } from '../utils/text'
+import { useAutoRefresh } from '../hooks/useAutoRefresh'
+import { useNewRequests } from '../hooks/useNewRequests'
+import { useLanguage } from '../i18n/LanguageContext'
+import { useUser } from '../context/UserContext'
+import './Trades.scss'
+
+const statusLabels = { accepted: 'trades.statusAccepted', declined: 'trades.statusDeclined', expired: 'trades.statusExpired', cancelled: 'trades.statusCancelled' }
+
+/**
+ * /trades?tab=received|sent|history
+ *
+ * @returns {JSX.Element}
+ */
+export default function Trades() {
+  const { t } = useLanguage()
+  const { reloadNotifications } = useUser()
+  const [params] = useSearchParams()
+  const tab = params.get('tab') ?? 'received'
+  const [data, setData] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+
+  /** Downloads the trades. It is called again after declining or cancelling a proposal. */
+  async function load() {
+    try {
+      setData(await getTrades())
+      setError(null)
+    } catch (err) {
+      setError(err)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  // [] = only once, when the page opens
+  useEffect(() => {
+    load()
+  }, [])
+
+  // A new trade proposal: the list updates straight away (WebSocket)
+  useNewRequests(load, ['TRADE_REQUEST'])
+  // And again every 30 seconds while the page is open (e.g. a proposal accepted by the friend)
+  useAutoRefresh(load, 30)
+  const [toCancel, setToCancel] = useState(null)
+  // Request in progress: the id of the proposal being declined or cancelled (null = none).
+  // While it is set the buttons are disabled, so a double click sends only one request.
+  const [sending, setSending] = useState(null)
+  const [actionError, setActionError] = useState(null) // the last decline / cancel that failed
+  const closeCancel = () => {
+    setToCancel(null)
+    setActionError(null)
+  }
+
+  /**
+   * Declines a received proposal.
+   * @param {number|string} id - the proposal
+   * @returns {Promise&lt;void>}
+   */
+  async function decline(id) {
+    if (sending) return
+    setSending(id)
+    setActionError(null)
+    try {
+      await declineTrade(id)
+      load()
+      reloadNotifications()
+    } catch {
+      setActionError(t('trades.declineFailed'))
+    } finally {
+      setSending(null)
+    }
+  }
+
+  /**
+   * Cancels the proposal chosen in the confirmation window.
+   * @returns {Promise&lt;void>}
+   */
+  async function cancel() {
+    if (sending) return
+    setSending(toCancel.id)
+    setActionError(null)
+    try {
+      await cancelProposal(toCancel.id)
+      setToCancel(null)
+      load()
+    } catch {
+      setActionError(t('trades.cancelFailed')) // shown in the window, which stays open
+    } finally {
+      setSending(null)
+    }
+  }
+
+  // 10a · Echo Market still locked
+  if (data?.isLocked) {
+    return (
+      &lt;AppLayout activePage="trades">
+        &lt;div className="trades__column">
+          &lt;PageHeader title={t('trades.trades')} subtitle={t('trades.tradeCardsWithYour')} />
+          &lt;MarketLocked {...data.isLocked} />
+        &lt;/div>
+      &lt;/AppLayout>
+    )
+  }
+
+  const isPaused = Boolean(data?.paused)
+  const tabs = [
+    { id: 'received', label: t('trades.tabReceived') + (data ? ` (${data.received.length})` : ''), path: '/trades' },
+    { id: 'sent', label: t('trades.tabSent') + (data ? ` (${data.sent.length})` : ''), path: '/trades?tab=sent' },
+    { id: 'history', label: t('trades.tabHistory'), path: '/trades?tab=history' },
+  ]
+  const itemList = data?.[tab] ?? []
+
+  // No new proposal while paused, or if the backend says no (e.g. you already have an open proposal)
+  const blocked = isPaused || data?.canPropose === false
+  const newButton = (
+    &lt;LinkButton
+      to="/trades/new"
+      variant="secondary"
+      aria-disabled={blocked}
+      onClick={(event) => blocked &amp;&amp; event.preventDefault()}
+      className={`trades__button ${blocked ? 'trades__button--blocked' : ''}`}
+    >{t('trades.newProposal')}&lt;/LinkButton>
+  )
+
+  return (
+    &lt;AppLayout activePage="trades">
+      &lt;div className="trades__column-2">
+        &lt;PageHeader title={t('trades.trades')} subtitle={t('trades.oneCardForAnother')} />
+
+        &lt;div className="trades__row">
+          &lt;Tabs tabs={tabs} active={tab} label={t('trades.tradeProposals')} />
+          &lt;div className="trades__box">{newButton}&lt;/div>
+        &lt;/div>
+
+        &lt;div className="trades__column-3">
+          &lt;div className="trades__column-4">
+            {isPaused ? (
+              &lt;Notice kind="error" icon="⏸️" withBar>{t('trades.tradesPausedForHours', { pauseHours: TRADE_RULES.pauseHours, withFriend: data.paused.withFriend, value: timeLeft(data.paused.endsOn, true) })}&lt;/Notice>
+            ) : (
+              tab === 'received' &amp;&amp; (
+                &lt;Notice kind="info" withBar>{t('trades.aProposalExpiresAfter', { proposalHours: TRADE_RULES.proposalHours, pauseHours: TRADE_RULES.pauseHours })}&lt;/Notice>
+              )
+            )}
+
+            {loading &amp;&amp; &lt;Skeleton className="trades__skeleton" />}
+            {error &amp;&amp; &lt;ErrorMessage />}
+            {actionError &amp;&amp; !toCancel &amp;&amp; &lt;Notice kind="error">{actionError}&lt;/Notice>}
+            {data &amp;&amp; itemList.length === 0 &amp;&amp; &lt;p>{t(emptyText[tab])}&lt;/p>}
+
+            {itemList.length > 0 &amp;&amp; (
+              &lt;ul className="trades__list">
+                {itemList.map((proposal) => (
+                  &lt;li key={proposal.id}>
+                    {tab === 'received' &amp;&amp; (
+                      &lt;ReceivedProposal proposal={proposal} isPaused={isPaused} declining={sending === proposal.id} onDecline={() => decline(proposal.id)} />
+                    )}
+                    {tab === 'sent' &amp;&amp; &lt;SentProposal proposal={proposal} onCancel={() => setToCancel(proposal)} />}
+                    {tab === 'history' &amp;&amp; &lt;PastProposal proposal={proposal} />}
+                  &lt;/li>
+                ))}
+              &lt;/ul>
+            )}
+
+            &lt;div className="trades__box-2">{newButton}&lt;/div>
+          &lt;/div>
+
+          {/* Desktop: the rules on the right */}
+          &lt;aside className="trades__aside">
+            &lt;h2 className="trades__heading">{t('trades.howTradesWork')}&lt;/h2>
+            &lt;ul className="trades__list-2">
+              &lt;li>{t('trades.youTradeCardsOnly')}&lt;/li>
+              &lt;li>{t('trades.1CardFor1')}&lt;/li>
+              &lt;li>{t('trades.aProposalLastsHours', { proposalHours: TRADE_RULES.proposalHours })}&lt;/li>
+              &lt;li>{t('trades.afterAnAcceptedTrade', { pauseHours: TRADE_RULES.pauseHours })}&lt;/li>
+              &lt;li>{t('trades.theEchoMarketUnlocks', { matchesToUnlock: TRADE_RULES.matchesToUnlock })}&lt;/li>
+            &lt;/ul>
+          &lt;/aside>
+        &lt;/div>
+      &lt;/div>
+
+      {toCancel &amp;&amp; (
+        &lt;Modal title={t('trades.cancelTheProposal')} onClose={closeCancel}>
+          &lt;p className="trades__text">{t('trades.theProposalToWill', { name: toCancel.friend.name, name2: toCancel.offered.name })}&lt;/p>
+          {actionError &amp;&amp; &lt;Notice kind="error">{actionError}&lt;/Notice>}
+          &lt;Button variant="destructive" onClick={cancel} disabled={sending !== null}>
+            {sending !== null ? t('trades.cancelling') : t('trades.cancelProposal')}
+          &lt;/Button>
+          &lt;Button variant="secondary" onClick={closeCancel}>{t('trades.keepTheProposal')}&lt;/Button>
+        &lt;/Modal>
+      )}
+    &lt;/AppLayout>
+  )
+}
+
+const emptyText = {
+  received: 'trades.emptyReceived',
+  sent: 'trades.emptySent',
+  history: 'trades.emptyHistory',
+}
+
+const panel = 'trades__panel'
+
+/**
+ * Proposal you received: "Ti offre" (offers you) ⇄ "Vuole" (wants)
+ *
+ * @param {object} props - the component props
+ * @param {object} props.proposal
+ * @param {boolean} props.isPaused - true while the 48-hour pause is active
+ * @param {boolean} props.declining - true while the decline request is being sent
+ * @param {Function} props.onDecline
+ * @returns {JSX.Element}
+ */
+function ReceivedProposal({ proposal, isPaused, declining, onDecline }) {
+  const { t } = useLanguage()
+  const navigate = useNavigate()
+  return (
+    &lt;article className={panel}>
+      &lt;div className="trades__received-proposal-row">
+        &lt;h3 className="trades__received-proposal-subheading">{proposal.friend.name}&lt;/h3>
+        &lt;p className="trades__received-proposal-caption">{t('trades.expiresIn', { value: timeLeft(proposal.expiresOn) })}&lt;/p>
+      &lt;/div>
+      &lt;CardPair
+        left={{ label: t('trades.offersYou'), card: proposal.offered }}
+        right={{ label: t('trades.wants'), card: proposal.request }}
+        showName={false}
+      />
+      &lt;div className="trades__received-proposal-row-2">
+        &lt;Button onClick={() => navigate(`/trades/${proposal.id}`)} disabled={isPaused} className="trades__received-proposal-button">{t('trades.accept')}&lt;/Button>
+        &lt;Button variant="secondary" onClick={onDecline} disabled={declining} className="trades__received-proposal-button-2">
+          {declining ? t('trades.declining') : t('trades.decline')}
+        &lt;/Button>
+      &lt;/div>
+    &lt;/article>
+  )
+}
+
+/**
+ * Proposal you sent: "Offri" (you offer) ⇄ "Chiedi" (you ask)
+ *
+ * @param {object} props - the component props
+ * @param {object} props.proposal
+ * @param {Function} props.onCancel
+ * @returns {JSX.Element}
+ */
+function SentProposal({ proposal, onCancel }) {
+  const { t } = useLanguage()
+  return (
+    &lt;article className="trades__sent-proposal">
+      &lt;div className="trades__sent-proposal-row">
+        &lt;h3 className="trades__sent-proposal-subheading">A {proposal.friend.name}&lt;/h3>
+        &lt;p className="trades__sent-proposal-caption">{t('trades.waitingExpiresIn', { value: timeLeft(proposal.expiresOn) })}&lt;/p>
+      &lt;/div>
+      &lt;div className={panel}>
+        &lt;CardPair left={{ label: t('trades.youOffer'), card: proposal.offered }} right={{ label: t('trades.youAsk'), card: proposal.request }} />
+      &lt;/div>
+      &lt;Button variant="destructive" onClick={onCancel}>{t('trades.cancelProposal')}&lt;/Button>
+    &lt;/article>
+  )
+}
+
+/**
+ * A proposal already finished, in the trade history.
+ *
+ * @param {object} props - the component props
+ * @param {object} props.proposal
+ * @returns {JSX.Element}
+ */
+function PastProposal({ proposal }) {
+  const { t } = useLanguage()
+  return (
+    &lt;article className={panel}>
+      &lt;div className="trades__past-proposal-row">
+        &lt;h3 className="trades__past-proposal-subheading">{proposal.friend.name}&lt;/h3>
+        &lt;p className={`trades__past-proposal-caption ${proposal.status === 'accepted' ? 'trades__past-proposal-caption--accepted' : 'trades__past-proposal-caption--not-accepted'}`}>
+          {statusLabels[proposal.status] ? t(statusLabels[proposal.status]) : proposal.status}
+        &lt;/p>
+      &lt;/div>
+      &lt;CardPair left={{ label: t('trades.offered'), card: proposal.offered }} right={{ label: t('trades.requested'), card: proposal.request }} />
+    &lt;/article>
+  )
+}
+
+/**
+ * The market unlocks after N matches
+ *
+ * @param {object} props - the component props
+ * @param {number} props.matches - matches played
+ * @param {number} props.requests - matches required
+ * @returns {JSX.Element}
+ */
+function MarketLocked({ matches, requests }) {
+  const { t } = useLanguage()
+  const notches = Array.from({ length: requests }, (_, i) => i)
+  return (
+    &lt;>
+      &lt;section className="trades__market-locked">
+        &lt;span aria-hidden="true" className="trades__market-locked-label">🔒&lt;/span>
+        &lt;h2 className="trades__market-locked-heading">{t('trades.theEchoMarketUnlocks2', { requests })}&lt;/h2>
+        &lt;div className="trades__market-locked-row" aria-hidden="true">
+          {notches.map((i) => (
+            &lt;span key={i} className={`trades__market-locked-label-2 ${i &lt; matches ? 'trades__market-locked-label-2--on' : 'trades__market-locked-label-2--off'}`} />
+          ))}
+        &lt;/div>
+        &lt;p className="trades__market-locked-text">
+          {t('trades.ofMatchesPlayedLeft', { matches, requests, value: requests - matches })}&lt;/p>
+      &lt;/section>
+      &lt;LinkButton to="/play">{t('trades.playAMatch')}&lt;/LinkButton>
+    &lt;/>
+  )
+}
+</code></pre>
+        </article>
+    </section>
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Global</h3><ul><li><a href="global.html#Avatar">Avatar</a></li><li><a href="global.html#Band">Band</a></li><li><a href="global.html#Bar">Bar</a></li><li><a href="global.html#CardGrid">CardGrid</a></li><li><a href="global.html#ChallengeAccepted">ChallengeAccepted</a></li><li><a href="global.html#ChallengeEnded">ChallengeEnded</a></li><li><a href="global.html#ChooseStarter">ChooseStarter</a></li><li><a href="global.html#Clash">Clash</a></li><li><a href="global.html#Content">Content</a></li><li><a href="global.html#Counters">Counters</a></li><li><a href="global.html#CreditInfo">CreditInfo</a></li><li><a href="global.html#Damage">Damage</a></li><li><a href="global.html#DataColumn">DataColumn</a></li><li><a href="global.html#DeckCard">DeckCard</a></li><li><a href="global.html#DeckStatus">DeckStatus</a></li><li><a href="global.html#ECHO_IDS">ECHO_IDS</a></li><li><a href="global.html#ECHO_NAMES">ECHO_NAMES</a></li><li><a href="global.html#Editor">Editor</a></li><li><a href="global.html#FriendStep">FriendStep</a></li><li><a href="global.html#LANGUAGES">LANGUAGES</a></li><li><a href="global.html#LanguageProvider">LanguageProvider</a></li><li><a href="global.html#LinkButton">LinkButton</a></li><li><a href="global.html#LoadingColumn">LoadingColumn</a></li><li><a href="global.html#LoggedApp">LoggedApp</a></li><li><a href="global.html#MarketLocked">MarketLocked</a></li><li><a href="global.html#MyCardStep">MyCardStep</a></li><li><a href="global.html#NoDeck">NoDeck</a></li><li><a href="global.html#NoResults">NoResults</a></li><li><a href="global.html#Notice">Notice</a></li><li><a href="global.html#PAGE_SIZE">PAGE_SIZE</a></li><li><a href="global.html#PASSWORD_RULES">PASSWORD_RULES</a></li><li><a href="global.html#PROTOCOL">PROTOCOL</a></li><li><a href="global.html#PastProposal">PastProposal</a></li><li><a href="global.html#Pile">Pile</a></li><li><a href="global.html#Player">Player</a></li><li><a href="global.html#PointsNotice">PointsNotice</a></li><li><a href="global.html#Progress">Progress</a></li><li><a href="global.html#RARITY_BY_LEVEL">RARITY_BY_LEVEL</a></li><li><a href="global.html#ReceivedProposal">ReceivedProposal</a></li><li><a href="global.html#SecondsLeft">SecondsLeft</a></li><li><a href="global.html#SentProposal">SentProposal</a></li><li><a href="global.html#Sparkles">Sparkles</a></li><li><a href="global.html#StarterDeck">StarterDeck</a></li><li><a href="global.html#StatValue">StatValue</a></li><li><a href="global.html#Stats">Stats</a></li><li><a href="global.html#Tag">Tag</a></li><li><a href="global.html#TheirCardStep">TheirCardStep</a></li><li><a href="global.html#Tray">Tray</a></li><li><a href="global.html#UserProvider">UserProvider</a></li><li><a href="global.html#acceptChallenge">acceptChallenge</a></li><li><a href="global.html#acceptFriendRequest">acceptFriendRequest</a></li><li><a href="global.html#acceptTrade">acceptTrade</a></li><li><a href="global.html#addFriend">addFriend</a></li><li><a href="global.html#apiDelete">apiDelete</a></li><li><a href="global.html#apiGet">apiGet</a></li><li><a href="global.html#apiPost">apiPost</a></li><li><a href="global.html#apiPut">apiPut</a></li><li><a href="global.html#applyLanguage">applyLanguage</a></li><li><a href="global.html#authErrorText">authErrorText</a></li><li><a href="global.html#backendReason">backendReason</a></li><li><a href="global.html#buy">buy</a></li><li><a href="global.html#bytes">bytes</a></li><li><a href="global.html#cancelChallenge">cancelChallenge</a></li><li><a href="global.html#cancelProposal">cancelProposal</a></li><li><a href="global.html#cancelSearch">cancelSearch</a></li><li><a href="global.html#capitalize">capitalize</a></li><li><a href="global.html#cardFromBackend">cardFromBackend</a></li><li><a href="global.html#changePassword">changePassword</a></li><li><a href="global.html#characters">characters</a></li><li><a href="global.html#chooseStarterDeck">chooseStarterDeck</a></li><li><a href="global.html#chosenLanguage">chosenLanguage</a></li><li><a href="global.html#clearToken">clearToken</a></li><li><a href="global.html#collectionData">collectionData</a></li><li><a href="global.html#convertCopies">convertCopies</a></li><li><a href="global.html#countFilters">countFilters</a></li><li><a href="global.html#countIncomingTrades">countIncomingTrades</a></li><li><a href="global.html#currentLocale">currentLocale</a></li><li><a href="global.html#deckFromBackend">deckFromBackend</a></li><li><a href="global.html#declineFriendRequest">declineFriendRequest</a></li><li><a href="global.html#declineTrade">declineTrade</a></li><li><a href="global.html#deleteDeck">deleteDeck</a></li><li><a href="global.html#deviceName">deviceName</a></li><li><a href="global.html#errorMessage">errorMessage</a></li><li><a href="global.html#exit">exit</a></li><li><a href="global.html#exitEverywhere">exitEverywhere</a></li><li><a href="global.html#expiresSoon">expiresSoon</a></li><li><a href="global.html#filterCards">filterCards</a></li><li><a href="global.html#find">find</a></li><li><a href="global.html#findEcho">findEcho</a></li><li><a href="global.html#forgetCollection">forgetCollection</a></li><li><a href="global.html#getAccount">getAccount</a></li><li><a href="global.html#getAllCards">getAllCards</a></li><li><a href="global.html#getAvailableCards">getAvailableCards</a></li><li><a href="global.html#getCard">getCard</a></li><li><a href="global.html#getCardsToAsk">getCardsToAsk</a></li><li><a href="global.html#getCatalog">getCatalog</a></li><li><a href="global.html#getChallenge">getChallenge</a></li><li><a href="global.html#getCollection">getCollection</a></li><li><a href="global.html#getCollectionFilters">getCollectionFilters</a></li><li><a href="global.html#getCurrentSearch">getCurrentSearch</a></li><li><a href="global.html#getDashboard">getDashboard</a></li><li><a href="global.html#getDeck">getDeck</a></li><li><a href="global.html#getDeckFilters">getDeckFilters</a></li><li><a href="global.html#getDecks">getDecks</a></li><li><a href="global.html#getDetail">getDetail</a></li><li><a href="global.html#getFriendList">getFriendList</a></li><li><a href="global.html#getMatch">getMatch</a></li><li><a href="global.html#getMatchHistory">getMatchHistory</a></li><li><a href="global.html#getMyTradeCards">getMyTradeCards</a></li><li><a href="global.html#getPacks">getPacks</a></li><li><a href="global.html#getProfile">getProfile</a></li><li><a href="global.html#getReceivedChallenges">getReceivedChallenges</a></li><li><a href="global.html#getReplay">getReplay</a></li><li><a href="global.html#getRequests">getRequests</a></li><li><a href="global.html#getSearch">getSearch</a></li><li><a href="global.html#getSessions">getSessions</a></li><li><a href="global.html#getShop">getShop</a></li><li><a href="global.html#getStarterDecks">getStarterDecks</a></li><li><a href="global.html#getTrade">getTrade</a></li><li><a href="global.html#getTrades">getTrades</a></li><li><a href="global.html#getTrials">getTrials</a></li><li><a href="global.html#getUser">getUser</a></li><li><a href="global.html#goToLogin">goToLogin</a></li><li><a href="global.html#howLongAgo">howLongAgo</a></li><li><a href="global.html#initials">initials</a></li><li><a href="global.html#isPasswordValid">isPasswordValid</a></li><li><a href="global.html#isPublicPath">isPublicPath</a></li><li><a href="global.html#listenToNotifications">listenToNotifications</a></li><li><a href="global.html#loadMatch">loadMatch</a></li><li><a href="global.html#localized">localized</a></li><li><a href="global.html#login">login</a></li><li><a href="global.html#makeError">makeError</a></li><li><a href="global.html#mySide">mySide</a></li><li><a href="global.html#normalizeCard">normalizeCard</a></li><li><a href="global.html#openPacks">openPacks</a></li><li><a href="global.html#outcomeText">outcomeText</a></li><li><a href="global.html#proposalFromBackend">proposalFromBackend</a></li><li><a href="global.html#readJson">readJson</a></li><li><a href="global.html#readToken">readToken</a></li><li><a href="global.html#readableDate">readableDate</a></li><li><a href="global.html#reducedMotion">reducedMotion</a></li><li><a href="global.html#refreshToken">refreshToken</a></li><li><a href="global.html#register">register</a></li><li><a href="global.html#rejectChallenge">rejectChallenge</a></li><li><a href="global.html#remember">remember</a></li><li><a href="global.html#removeFriend">removeFriend</a></li><li><a href="global.html#replayFromEngine">replayFromEngine</a></li><li><a href="global.html#request">request</a></li><li><a href="global.html#requestPasswordReset">requestPasswordReset</a></li><li><a href="global.html#resendVerification">resendVerification</a></li><li><a href="global.html#resetPassword">resetPassword</a></li><li><a href="global.html#saveDeck">saveDeck</a></li><li><a href="global.html#saveLanguage">saveLanguage</a></li><li><a href="global.html#saveToken">saveToken</a></li><li><a href="global.html#screenReaderText">screenReaderText</a></li><li><a href="global.html#secondsTo">secondsTo</a></li><li><a href="global.html#sendChallenge">sendChallenge</a></li><li><a href="global.html#sendProposal">sendProposal</a></li><li><a href="global.html#shrinkTexts">shrinkTexts</a></li><li><a href="global.html#siteLink">siteLink</a></li><li><a href="global.html#socketUrl">socketUrl</a></li><li><a href="global.html#startLanguage">startLanguage</a></li><li><a href="global.html#startRandomMatch">startRandomMatch</a></li><li><a href="global.html#summary">summary</a></li><li><a href="global.html#timeAgo">timeAgo</a></li><li><a href="global.html#timeLeft">timeLeft</a></li><li><a href="global.html#translate">translate</a></li><li><a href="global.html#translateValue">translateValue</a></li><li><a href="global.html#u">u</a></li><li><a href="global.html#unwrapEnvelope">unwrapEnvelope</a></li><li><a href="global.html#useAutoRefresh">useAutoRefresh</a></li><li><a href="global.html#useCountDown">useCountDown</a></li><li><a href="global.html#useIsMobile">useIsMobile</a></li><li><a href="global.html#useLanguage">useLanguage</a></li><li><a href="global.html#useNewRequests">useNewRequests</a></li><li><a href="global.html#useOnline">useOnline</a></li><li><a href="global.html#useRequestAction">useRequestAction</a></li><li><a href="global.html#useUser">useUser</a></li><li><a href="global.html#verifyEmail">verifyEmail</a></li><li><a href="global.html#zone">zone</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.4</a> on Wed Dec 09 2026 19:52:09 GMT+0000 (Coordinated Universal Time)
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
+</html>

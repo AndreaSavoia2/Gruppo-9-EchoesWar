@@ -21,7 +21,7 @@ import './DeckPicker.scss'
  *
  * @param {object} props - the component props
  * @param {string} props.subtitle
- * @param {{ path: string, text: string, mobileText?: string }} props.back
+ * @param {{ path: string, text: string, mobileText: (string|undefined)}} props.back
  * @param {string} [props.mobileNotice]
  * @param {string} props.buttonText
  * @param {Function} props.onConfirm

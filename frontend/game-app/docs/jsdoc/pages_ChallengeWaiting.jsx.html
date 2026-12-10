@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Source: pages/ChallengeWaiting.jsx</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Source: pages/ChallengeWaiting.jsx</h1>
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>import { useEffect, useState } from 'react'
+import { useNavigate, useParams } from 'react-router'
+import AppLayout from '../components/AppLayout'
+import Matchup from '../components/match/Matchup'
+import Button, { LinkButton } from '../components/Button'
+import Skeleton from '../components/Skeleton'
+import ErrorMessage from '../components/ErrorMessage'
+import { cancelChallenge, getChallenge } from '../api/challenges'
+import { useLanguage } from '../i18n/LanguageContext'
+import { initials } from '../utils/text'
+import './ChallengeWaiting.scss'
+
+const WAIT_MS = 2000 // how often to ask whether the friend has answered
+const COUNTDOWN = 3 // seconds before starting the match
+
+/**
+ * /challenge/:id — waits for the friend's answer
+ *
+ * @returns {JSX.Element}
+ */
+export default function ChallengeWaiting() {
+  const { t } = useLanguage()
+  const { id } = useParams()
+  const navigate = useNavigate()
+  const [challenge, setChallenge] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+
+  /** Downloads the challenge status */
+  async function load() {
+    try {
+      setChallenge(await getChallenge(id))
+      setError(null)
+    } catch (err) {
+      setError(err)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  // [id] = again every time id changes
+  useEffect(() => {
+    load()
+  }, [id])
+  const [cancelling, setCancelling] = useState(false)
+
+  const pending = challenge?.status === 'pending'
+  const accepted = challenge?.status === 'accepted'
+
+  // While it is pending, ask every 2 seconds whether the friend has answered.
+  // After a network error it tries again too (error is a new object every time, so the effect runs again).
+  useEffect(() => {
+    if (!pending) return
+    const timer = setTimeout(load, WAIT_MS)
+    return () => clearTimeout(timer) // stops the timer if the page closes
+  }, [challenge, pending, error])
+
+  /** Cancels the challenge and goes back to the friend list. */
+  async function cancel() {
+    setCancelling(true)
+    try {
+      await cancelChallenge(id)
+      navigate('/play/friend')
+    } catch {
+      setCancelling(false)
+    }
+  }
+
+  return (
+    &lt;AppLayout activePage="play" mobileBackground="/images/play-background.webp" hideMobileMenu>
+      {loading &amp;&amp; &lt;Skeleton className="challenge-waiting__skeleton" />}
+      {error &amp;&amp; &lt;ErrorMessage text={t('challengeWaiting.cannotLoadTheChallenge')} />}
+
+      {pending &amp;&amp; (
+        &lt;div className="challenge-waiting__column" aria-live="polite">
+          &lt;div className="challenge-waiting__column-2">
+            &lt;h1 className="challenge-waiting__title">{t('challengeWaiting.requestSent')}&lt;/h1>
+            &lt;p>{t('challengeWaiting.waitingForSAnswer', { name: challenge.friend.name })}&lt;/p>
+            {/* The backend may not give an expiry: then we do not show the countdown */}
+            {challenge.expiresOn &amp;&amp; (
+              &lt;p className="challenge-waiting__caption">{t('challengeWaiting.theRequestExpiresIn')}{' '}&lt;SecondsLeft expiresOn={challenge.expiresOn} />{t('challengeWaiting.seconds')}&lt;/p>
+            )}
+          &lt;/div>
+
+          &lt;div className="challenge-waiting__box">
+            &lt;Matchup opponentInitials={initials(challenge.friend.name)} />
+          &lt;/div>
+
+          &lt;Button variant="secondary" onClick={cancel} disabled={cancelling} className="challenge-waiting__button">{t('challengeWaiting.cancelRequest')}&lt;/Button>
+        &lt;/div>
+      )}
+
+      {accepted &amp;&amp; &lt;ChallengeAccepted challenge={challenge} />}
+
+      {/* Declined or expired */}
+      {challenge &amp;&amp; !pending &amp;&amp; !accepted &amp;&amp; &lt;ChallengeEnded challenge={challenge} />}
+    &lt;/AppLayout>
+  )
+}
+
+/**
+ * Shows the seconds left before the expiry and updates itself every second
+ *
+ * @param {object} props - the component props
+ * @param {string} props.expiresOn - ISO date of the expiry
+ * @returns {JSX.Element}
+ */
+function SecondsLeft({ expiresOn }) {
+  const [seconds, setSeconds] = useState(() => secondsTo(expiresOn))
+
+  useEffect(() => {
+    const timer = setInterval(() => setSeconds(secondsTo(expiresOn)), 1000)
+    return () => clearInterval(timer)
+  }, [expiresOn])
+
+  return seconds
+}
+
+/**
+ * How many seconds are left until a certain date (never below zero)
+ *
+ * @param {string} isoDate
+ * @returns {number}
+ */
+function secondsTo(isoDate) {
+  return Math.max(0, Math.ceil((new Date(isoDate) - Date.now()) / 1000))
+}
+
+/**
+ * "@friend ha accettato!" + countdown, then the match starts
+ *
+ * @param {object} props - the component props
+ * @param {object} props.challenge
+ * @returns {JSX.Element}
+ */
+function ChallengeAccepted({ challenge }) {
+  const { t } = useLanguage()
+  const navigate = useNavigate()
+  const [seconds, setSeconds] = useState(COUNTDOWN)
+
+  useEffect(() => {
+    if (seconds === 0) {
+      navigate(`/match/${challenge.matchId}`, { state: { isNew: true } })
+      return
+    }
+    const timer = setTimeout(() => setSeconds(seconds - 1), 1000)
+    return () => clearTimeout(timer)
+  }, [seconds, navigate, challenge.matchId])
+
+  return (
+    &lt;div className="challenge-waiting__challenge-accepted" aria-live="polite">
+      &lt;div className="challenge-waiting__challenge-accepted-box">
+        &lt;h1 className="challenge-waiting__challenge-accepted-title">{t('challengeWaiting.accepted', { name: challenge.friend.name })}&lt;/h1>
+        &lt;p className="challenge-waiting__challenge-accepted-text">{t('challengeWaiting.theSimulationStartsIn', { seconds })}&lt;/p>
+      &lt;/div>
+
+      &lt;div className="challenge-waiting__challenge-accepted-box-2">
+        &lt;Matchup opponentInitials={initials(challenge.friend.name)} middle={t('challengeWaiting.vs')} withWaves={false} opponentFaded={false} />
+      &lt;/div>
+
+      &lt;div className="challenge-waiting__challenge-accepted-column">
+        &lt;p className="challenge-waiting__challenge-accepted-text-2">{t('challengeWaiting.theSimulationStartsIn', { seconds })}&lt;/p>
+      &lt;/div>
+    &lt;/div>
+  )
+}
+
+/**
+ * 2i "Sfida rifiutata" (challenge declined) · 2j "Nessuna risposta" (no answer)
+ *
+ * @param {object} props - the component props
+ * @param {object} props.challenge
+ * @returns {JSX.Element}
+ */
+function ChallengeEnded({ challenge }) {
+  const { t } = useLanguage()
+  const navigate = useNavigate()
+  const declined = challenge.status === 'declined'
+
+  /** Sends a new challenge to the same friend: back to the deck choice. */
+  const sendAgain = () => navigate(`/play/friend/${challenge.friend.id}?name=${encodeURIComponent(challenge.friend.name)}`)
+
+  return (
+    &lt;div className="challenge-waiting__challenge-ended" aria-live="polite">
+      &lt;div className="challenge-waiting__challenge-ended-column">
+        &lt;h1 className="challenge-waiting__challenge-ended-title">{declined ? t('challengeWaiting.challengeDeclined') : t('challengeWaiting.noAnswer')}&lt;/h1>
+        &lt;p>
+          {declined
+            ? t('challengeWaiting.cannotPlayNowTry', { name: challenge.friend.name })
+            : t('challengeWaiting.didNotAnswerIn', { name: challenge.friend.name })}
+        &lt;/p>
+      &lt;/div>
+      &lt;span
+        aria-hidden="true"
+        className={`challenge-waiting__challenge-ended-label ${
+          declined ? 'challenge-waiting__challenge-ended-label--declined' : 'challenge-waiting__challenge-ended-label--not-declined'
+        }`}
+      >
+        {declined ? '✕' : '⏱'}
+      &lt;/span>
+      &lt;div className="challenge-waiting__challenge-ended-column-2">
+        {declined ? (
+          &lt;LinkButton to="/play/friend" className="challenge-waiting__challenge-ended-button">{t('challengeWaiting.challengeAnotherFriend')}&lt;/LinkButton>
+        ) : (
+          &lt;Button onClick={sendAgain} className="challenge-waiting__challenge-ended-button-2">{t('challengeWaiting.sendAgain')}&lt;/Button>
+        )}
+        &lt;LinkButton to="/" variant="secondary" className="challenge-waiting__challenge-ended-button-3">{t('challengeWaiting.backToHome')}&lt;/LinkButton>
+      &lt;/div>
+    &lt;/div>
+  )
+}
+</code></pre>
+        </article>
+    </section>
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Global</h3><ul><li><a href="global.html#Avatar">Avatar</a></li><li><a href="global.html#Band">Band</a></li><li><a href="global.html#Bar">Bar</a></li><li><a href="global.html#CardGrid">CardGrid</a></li><li><a href="global.html#ChallengeAccepted">ChallengeAccepted</a></li><li><a href="global.html#ChallengeEnded">ChallengeEnded</a></li><li><a href="global.html#ChooseStarter">ChooseStarter</a></li><li><a href="global.html#Clash">Clash</a></li><li><a href="global.html#Content">Content</a></li><li><a href="global.html#Counters">Counters</a></li><li><a href="global.html#CreditInfo">CreditInfo</a></li><li><a href="global.html#Damage">Damage</a></li><li><a href="global.html#DataColumn">DataColumn</a></li><li><a href="global.html#DeckCard">DeckCard</a></li><li><a href="global.html#DeckStatus">DeckStatus</a></li><li><a href="global.html#ECHO_IDS">ECHO_IDS</a></li><li><a href="global.html#ECHO_NAMES">ECHO_NAMES</a></li><li><a href="global.html#Editor">Editor</a></li><li><a href="global.html#FriendStep">FriendStep</a></li><li><a href="global.html#LANGUAGES">LANGUAGES</a></li><li><a href="global.html#LanguageProvider">LanguageProvider</a></li><li><a href="global.html#LinkButton">LinkButton</a></li><li><a href="global.html#LoadingColumn">LoadingColumn</a></li><li><a href="global.html#LoggedApp">LoggedApp</a></li><li><a href="global.html#MarketLocked">MarketLocked</a></li><li><a href="global.html#MyCardStep">MyCardStep</a></li><li><a href="global.html#NoDeck">NoDeck</a></li><li><a href="global.html#NoResults">NoResults</a></li><li><a href="global.html#Notice">Notice</a></li><li><a href="global.html#PAGE_SIZE">PAGE_SIZE</a></li><li><a href="global.html#PASSWORD_RULES">PASSWORD_RULES</a></li><li><a href="global.html#PROTOCOL">PROTOCOL</a></li><li><a href="global.html#PastProposal">PastProposal</a></li><li><a href="global.html#Pile">Pile</a></li><li><a href="global.html#Player">Player</a></li><li><a href="global.html#PointsNotice">PointsNotice</a></li><li><a href="global.html#Progress">Progress</a></li><li><a href="global.html#RARITY_BY_LEVEL">RARITY_BY_LEVEL</a></li><li><a href="global.html#ReceivedProposal">ReceivedProposal</a></li><li><a href="global.html#SecondsLeft">SecondsLeft</a></li><li><a href="global.html#SentProposal">SentProposal</a></li><li><a href="global.html#Sparkles">Sparkles</a></li><li><a href="global.html#StarterDeck">StarterDeck</a></li><li><a href="global.html#StatValue">StatValue</a></li><li><a href="global.html#Stats">Stats</a></li><li><a href="global.html#Tag">Tag</a></li><li><a href="global.html#TheirCardStep">TheirCardStep</a></li><li><a href="global.html#Tray">Tray</a></li><li><a href="global.html#UserProvider">UserProvider</a></li><li><a href="global.html#acceptChallenge">acceptChallenge</a></li><li><a href="global.html#acceptFriendRequest">acceptFriendRequest</a></li><li><a href="global.html#acceptTrade">acceptTrade</a></li><li><a href="global.html#addFriend">addFriend</a></li><li><a href="global.html#apiDelete">apiDelete</a></li><li><a href="global.html#apiGet">apiGet</a></li><li><a href="global.html#apiPost">apiPost</a></li><li><a href="global.html#apiPut">apiPut</a></li><li><a href="global.html#applyLanguage">applyLanguage</a></li><li><a href="global.html#authErrorText">authErrorText</a></li><li><a href="global.html#backendReason">backendReason</a></li><li><a href="global.html#buy">buy</a></li><li><a href="global.html#bytes">bytes</a></li><li><a href="global.html#cancelChallenge">cancelChallenge</a></li><li><a href="global.html#cancelProposal">cancelProposal</a></li><li><a href="global.html#cancelSearch">cancelSearch</a></li><li><a href="global.html#capitalize">capitalize</a></li><li><a href="global.html#cardFromBackend">cardFromBackend</a></li><li><a href="global.html#changePassword">changePassword</a></li><li><a href="global.html#characters">characters</a></li><li><a href="global.html#chooseStarterDeck">chooseStarterDeck</a></li><li><a href="global.html#chosenLanguage">chosenLanguage</a></li><li><a href="global.html#clearToken">clearToken</a></li><li><a href="global.html#collectionData">collectionData</a></li><li><a href="global.html#convertCopies">convertCopies</a></li><li><a href="global.html#countFilters">countFilters</a></li><li><a href="global.html#countIncomingTrades">countIncomingTrades</a></li><li><a href="global.html#currentLocale">currentLocale</a></li><li><a href="global.html#deckFromBackend">deckFromBackend</a></li><li><a href="global.html#declineFriendRequest">declineFriendRequest</a></li><li><a href="global.html#declineTrade">declineTrade</a></li><li><a href="global.html#deleteDeck">deleteDeck</a></li><li><a href="global.html#deviceName">deviceName</a></li><li><a href="global.html#errorMessage">errorMessage</a></li><li><a href="global.html#exit">exit</a></li><li><a href="global.html#exitEverywhere">exitEverywhere</a></li><li><a href="global.html#expiresSoon">expiresSoon</a></li><li><a href="global.html#filterCards">filterCards</a></li><li><a href="global.html#find">find</a></li><li><a href="global.html#findEcho">findEcho</a></li><li><a href="global.html#forgetCollection">forgetCollection</a></li><li><a href="global.html#getAccount">getAccount</a></li><li><a href="global.html#getAllCards">getAllCards</a></li><li><a href="global.html#getAvailableCards">getAvailableCards</a></li><li><a href="global.html#getCard">getCard</a></li><li><a href="global.html#getCardsToAsk">getCardsToAsk</a></li><li><a href="global.html#getCatalog">getCatalog</a></li><li><a href="global.html#getChallenge">getChallenge</a></li><li><a href="global.html#getCollection">getCollection</a></li><li><a href="global.html#getCollectionFilters">getCollectionFilters</a></li><li><a href="global.html#getCurrentSearch">getCurrentSearch</a></li><li><a href="global.html#getDashboard">getDashboard</a></li><li><a href="global.html#getDeck">getDeck</a></li><li><a href="global.html#getDeckFilters">getDeckFilters</a></li><li><a href="global.html#getDecks">getDecks</a></li><li><a href="global.html#getDetail">getDetail</a></li><li><a href="global.html#getFriendList">getFriendList</a></li><li><a href="global.html#getMatch">getMatch</a></li><li><a href="global.html#getMatchHistory">getMatchHistory</a></li><li><a href="global.html#getMyTradeCards">getMyTradeCards</a></li><li><a href="global.html#getPacks">getPacks</a></li><li><a href="global.html#getProfile">getProfile</a></li><li><a href="global.html#getReceivedChallenges">getReceivedChallenges</a></li><li><a href="global.html#getReplay">getReplay</a></li><li><a href="global.html#getRequests">getRequests</a></li><li><a href="global.html#getSearch">getSearch</a></li><li><a href="global.html#getSessions">getSessions</a></li><li><a href="global.html#getShop">getShop</a></li><li><a href="global.html#getStarterDecks">getStarterDecks</a></li><li><a href="global.html#getTrade">getTrade</a></li><li><a href="global.html#getTrades">getTrades</a></li><li><a href="global.html#getTrials">getTrials</a></li><li><a href="global.html#getUser">getUser</a></li><li><a href="global.html#goToLogin">goToLogin</a></li><li><a href="global.html#howLongAgo">howLongAgo</a></li><li><a href="global.html#initials">initials</a></li><li><a href="global.html#isPasswordValid">isPasswordValid</a></li><li><a href="global.html#isPublicPath">isPublicPath</a></li><li><a href="global.html#listenToNotifications">listenToNotifications</a></li><li><a href="global.html#loadMatch">loadMatch</a></li><li><a href="global.html#localized">localized</a></li><li><a href="global.html#login">login</a></li><li><a href="global.html#makeError">makeError</a></li><li><a href="global.html#mySide">mySide</a></li><li><a href="global.html#normalizeCard">normalizeCard</a></li><li><a href="global.html#openPacks">openPacks</a></li><li><a href="global.html#outcomeText">outcomeText</a></li><li><a href="global.html#proposalFromBackend">proposalFromBackend</a></li><li><a href="global.html#readJson">readJson</a></li><li><a href="global.html#readToken">readToken</a></li><li><a href="global.html#readableDate">readableDate</a></li><li><a href="global.html#reducedMotion">reducedMotion</a></li><li><a href="global.html#refreshToken">refreshToken</a></li><li><a href="global.html#register">register</a></li><li><a href="global.html#rejectChallenge">rejectChallenge</a></li><li><a href="global.html#remember">remember</a></li><li><a href="global.html#removeFriend">removeFriend</a></li><li><a href="global.html#replayFromEngine">replayFromEngine</a></li><li><a href="global.html#request">request</a></li><li><a href="global.html#requestPasswordReset">requestPasswordReset</a></li><li><a href="global.html#resendVerification">resendVerification</a></li><li><a href="global.html#resetPassword">resetPassword</a></li><li><a href="global.html#saveDeck">saveDeck</a></li><li><a href="global.html#saveLanguage">saveLanguage</a></li><li><a href="global.html#saveToken">saveToken</a></li><li><a href="global.html#screenReaderText">screenReaderText</a></li><li><a href="global.html#secondsTo">secondsTo</a></li><li><a href="global.html#sendChallenge">sendChallenge</a></li><li><a href="global.html#sendProposal">sendProposal</a></li><li><a href="global.html#shrinkTexts">shrinkTexts</a></li><li><a href="global.html#siteLink">siteLink</a></li><li><a href="global.html#socketUrl">socketUrl</a></li><li><a href="global.html#startLanguage">startLanguage</a></li><li><a href="global.html#startRandomMatch">startRandomMatch</a></li><li><a href="global.html#summary">summary</a></li><li><a href="global.html#timeAgo">timeAgo</a></li><li><a href="global.html#timeLeft">timeLeft</a></li><li><a href="global.html#translate">translate</a></li><li><a href="global.html#translateValue">translateValue</a></li><li><a href="global.html#u">u</a></li><li><a href="global.html#unwrapEnvelope">unwrapEnvelope</a></li><li><a href="global.html#useAutoRefresh">useAutoRefresh</a></li><li><a href="global.html#useCountDown">useCountDown</a></li><li><a href="global.html#useIsMobile">useIsMobile</a></li><li><a href="global.html#useLanguage">useLanguage</a></li><li><a href="global.html#useNewRequests">useNewRequests</a></li><li><a href="global.html#useOnline">useOnline</a></li><li><a href="global.html#useRequestAction">useRequestAction</a></li><li><a href="global.html#useUser">useUser</a></li><li><a href="global.html#verifyEmail">verifyEmail</a></li><li><a href="global.html#zone">zone</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.4</a> on Wed Dec 09 2026 19:52:09 GMT+0000 (Coordinated Universal Time)
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
+</html>

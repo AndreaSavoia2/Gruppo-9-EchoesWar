@@ -51,10 +51,10 @@ function expiresSoon(token) {
  *   stop() // closes it (e.g. on log out)
  *
  * @param {object} handlers
- * @param {(notification: object) => void} handlers.onNotification - a new request has arrived
- * @param {() => void} [handlers.onReconnect] - the socket is open again after a break:
+ * @param {function(object)} handlers.onNotification - a new request has arrived
+ * @param {function()} [handlers.onReconnect] - the socket is open again after a break:
  *   something may have arrived in the meantime, so the counters should be checked again
- * @returns {() => void} the function that closes the socket for good
+ * @returns {function()} the function that closes the socket for good
  */
 export function listenToNotifications({ onNotification, onReconnect }) {
   let socket = null

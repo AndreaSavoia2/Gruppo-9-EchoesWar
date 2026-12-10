@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Source: components/card/GameCard.jsx</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Source: components/card/GameCard.jsx</h1>
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>import { useId, useLayoutEffect, useRef } from 'react'
+import { useLanguage } from '../../i18n/LanguageContext'
+import { CARD_ZONES, normalizeCard } from '../../data/cards'
+import { translate, translateValue } from '../../i18n/translate'
+import './GameCard.scss'
+
+// Text sizes in card points, as on the website card (frontend/website/src/_js/fit-text.js).
+// Starting sizes, then the minimum: below it the text would be too small to read.
+const NAME_START = 40
+const NAME_MIN = 27
+const BAND_START = 26
+const EFFECT_START = 25
+const DESCRIPTION_START = 29
+const TEXT_MIN = 22
+
+/**
+ * A game card, built in LAYERS (all the images come from the backend):
+ *
+ *   layer 1 (bottom): the illustration       → changes for every card        (illustrationUrl)
+ *   layer 2:          the frame              → one per rarity                (frameUrl)
+ *   layer 3:          the Echo colour        → mask painted with the colour  (frameMaskUrl + echoesColor)
+ *   layer 4:          school and Echo icons  → small images in the band      (schoolIconMobileUrl, echoesIconMobileUrl)
+ *   layer 5 (top):    the texts              → cost, name, school, echo, description, ATK, DEF
+ *
+ * Why layers and not a single image? With 3 frames + 1 mask per rarity the backend can make
+ * every Echo colour, and the texts come from the backend: if a number changes there is no need to redraw anything.
+ *
+ * The card adapts to ANY width: all the sizes are in "card points"
+ * (the card is 750 × 1050 points) and 1 point = card width / 750.
+ * Just give the width with className, e.g. &lt;GameCard card={...} className="w-40" />
+ *
+ * Expected data (made by cardFromBackend in src/api/backend.js):
+ * {
+ *   "code": "DOM01", "name": "Cadetto",
+ *   "atk": 5, "def": 4, "cost": 3,
+ *   "echo": "Dominio", "school": "Guerriero", "rarity": "Comune",
+ *   "effect": { "name": "Assalto", "text": "…" },   // or null
+ *   "description": "Giovane recluta…",               // used when there is no effect
+ *   "illustration": "https://…/illustrations/DOM01.webp",   // or null (shows a placeholder)
+ *   "frame": "https://…/frames/COMMON.webp", "frameMask": "https://…/masks/COMMON.webp",
+ *   "echoColor": "#B3261E", "echoIcon": "https://…", "schoolIcon": "https://…"
+ * }
+ * def: if the DEF dropped in battle, pass the current DEF (e.g. { ...card, def: 1 }).
+ *
+ * @param {object} props - the component props
+ * @param {object} props.card
+ * @param {string} [props.className='game-card--full-width']
+ * @param {boolean} [props.eager=false] - true for the big card at the top of a page (card detail):
+ *   its images are downloaded first. Otherwise they are "lazy": a card outside the screen
+ *   (e.g. at the bottom of a long list) downloads its images only when the user gets near it.
+ * @returns {JSX.Element}
+ */
+export default function GameCard({ card: rawCard, className = 'game-card--full-width', eager = false }) {
+  const { t, label } = useLanguage()
+  const card = normalizeCard(rawCard)
+  const z = CARD_ZONES
+  const rootEl = useRef(null)
+  // Unique id for the SVG colour filter (letters and numbers only, so that url(#id) always works)
+  const tintId = 'tint' + useId().replace(/[^a-zA-Z0-9]/g, '')
+  // Attributes of all the &lt;img> of the card (see the eager prop)
+  const loading = { loading: eager ? 'eager' : 'lazy', decoding: 'async' }
+
+  // Position calculations (as in the shared card.html file)
+  const bandY = z.artBottom + (z.text[1] - z.artBottom) * 0.42 // "School · Echo" band
+  const statsY = z.text[3] + 8 // ATK and DEF at the bottom
+
+  // Long texts shrink until they fit in their space
+  useLayoutEffect(() => {
+    const el = rootEl.current
+    if (!el) return
+    const fit = () => shrinkTexts(el)
+    fit()
+    document.fonts?.ready.then(fit) // recalculate when the fonts are loaded
+    // ...and when the card changes size (e.g. it was hidden and now it is visible)
+    const observer = new ResizeObserver(fit)
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [card.name, card.description, card.effect?.name])
+
+  return (
+    &lt;article
+      ref={rootEl}
+      aria-label={screenReaderText(card)}
+      className={`game-card ${card.frame ? 'game-card--frame' : 'game-card--not-frame'} ${className}`}
+      style={{ '--u': 'calc(100cqw / 750)' }}
+    >
+      {/* 0. No frame from the backend: a simple dark card with a gold border, so the white texts stay readable */}
+      {!card.frame &amp;&amp; &lt;div className="game-card__box" />}
+
+      {/* 1. Illustration (or placeholder) */}
+      {card.illustration ? (
+        &lt;img src={card.illustration} alt="" {...loading} className="game-card__image" style={zone(z.art[0], z.art[1] - 6, z.art[2], z.artBottom + 6)} />
+      ) : (
+        &lt;div
+          className="game-card__grid"
+          style={{ ...zone(z.art[0], z.art[1] - 6, z.art[2], z.artBottom + 6), fontSize: u(26) }}
+        >{t('gameCard.illustration')}&lt;/div>
+      )}
+
+      {/* 2. Frame of the rarity */}
+      {card.frame &amp;&amp; &lt;img src={card.frame} alt="" {...loading} fetchPriority={eager ? 'high' : undefined} className="game-card__image-2" />}
+
+      {/* 3. Echo colour: the mask (white shape on transparent) says which parts of the frame to colour.
+             The SVG filter paints the white shape with the Echo colour.
+             multiply = the colour mixes with the frame, so its texture stays visible.
+             Why SVG and not CSS mask-image? mask-image needs CORS headers on the image server, an SVG &lt;image> does not. */}
+      {card.frame &amp;&amp; card.frameMask &amp;&amp; card.echoColor &amp;&amp; (
+        &lt;svg viewBox="0 0 750 1050" className="game-card__icon" aria-hidden="true">
+          &lt;filter id={tintId}>
+            &lt;feFlood floodColor={card.echoColor} />
+            &lt;feComposite in2="SourceAlpha" operator="in" />
+          &lt;/filter>
+          &lt;image href={card.frameMask} width="750" height="1050" preserveAspectRatio="none" filter={`url(#${tintId})`} />
+        &lt;/svg>
+      )}
+
+      {/* 4. Icons of the school and of the Echo, in the band under the illustration */}
+      {card.schoolIcon &amp;&amp; &lt;img src={card.schoolIcon} alt="" {...loading} className="game-card__image-3" style={zone(118, bandY - 28, 174, bandY + 28)} />}
+      {card.echoIcon &amp;&amp; &lt;img src={card.echoIcon} alt="" {...loading} className="game-card__image-4" style={zone(440, bandY - 28, 496, bandY + 28)} />}
+
+      {/* 5. Texts. aria-hidden: the screen reader already reads the aria-label of the card */}
+      &lt;div aria-hidden="true">
+        &lt;StatValue style={zone(56, 50, 136, 130)}>{card.cost}&lt;/StatValue>
+
+        &lt;div
+          data-name
+          className="game-card__row"
+          style={{ ...zone(z.name[0] + 10, z.name[1], z.name[2] - 10, z.name[3]), fontSize: u(NAME_START) }}
+        >
+          {card.name}
+        &lt;/div>
+
+        &lt;Band style={zone(190, bandY - 25, 392, bandY + 25)}>{t('gameCard.school', { school: label(card.school) })}&lt;/Band>
+        &lt;Band style={zone(515, bandY - 25, 695, bandY + 25)}>{t('gameCard.echo', { echo: label(card.echo) })}&lt;/Band>
+
+        {/* Parchment: effect (if any) or description in italics */}
+        &lt;div
+          data-fit={card.effect ? EFFECT_START : DESCRIPTION_START}
+          className="game-card__row-2"
+          style={zone(z.text[0] + 26, z.text[1] + 16, z.text[2] - 26, z.text[3] - 64)}
+        >
+          &lt;div className="game-card__box-2">
+            {card.effect ? (
+              &lt;>
+                &lt;b className="game-card__b">{t('gameCard.effect', { name: card.effect.name })}&lt;/b>
+                {card.effect.text &amp;&amp; &lt;p className="game-card__clamp">{card.effect.text}&lt;/p>}
+              &lt;/>
+            ) : (
+              &lt;i className="game-card__i game-card__clamp">{card.description}&lt;/i>
+            )}
+          &lt;/div>
+        &lt;/div>
+
+        &lt;StatValue style={zone(135, statsY - 45, 235, statsY + 45)}>{card.atk}&lt;/StatValue>
+        &lt;StatValue style={zone(515, statsY - 45, 615, statsY + 45)}>{card.def}&lt;/StatValue>
+      &lt;/div>
+    &lt;/article>
+  )
+}
+
+/**
+ * The sentence the screen reader reads for the card, all together and in order.
+ * Example: "Cadetto, Common card. Dominion Echo, Warrior school. Cost 3, ATK 5, DEF 4. No effect. …"
+ * (the sentence is in the chosen language because it is read to the user)
+ * @param {object} card - card already normalized
+ * @returns {string}
+ */
+export function screenReaderText(card) {
+  const parts = [
+    card.rarity ? translate('card.nameRarity', { name: card.name, rarity: translateValue(card.rarity) }) : `${card.name}.`,
+    [card.echo &amp;&amp; translate('card.echo', { echo: translateValue(card.echo) }), card.school &amp;&amp; translate('card.school', { school: translateValue(card.school) })]
+      .filter(Boolean)
+      .join(', ') + '.',
+    translate('card.values', { cost: card.cost, atk: card.atk, def: card.def }),
+    card.effect ? translate('card.effect', { name: card.effect.name, text: card.effect.text ? `: ${card.effect.text}` : '.' }) : translate('card.noEffect'),
+    !card.effect &amp;&amp; card.description ? card.description : '',
+  ]
+  // Removes the empty parts (e.g. ". " if Echo and school are missing)
+  return parts.filter((part) => part &amp;&amp; part !== '.').join(' ')
+}
+
+/**
+ * n card points → CSS size
+ *
+ * @param {number} n
+ * @returns {string}
+ */
+const u = (n) => `calc(${n} * var(--u))`
+
+/**
+ * Rectangle from (x0, y0) to (x1, y1) in card points → CSS style
+ *
+ * @param {number} x0
+ * @param {number} y0
+ * @param {number} x1
+ * @param {number} y1
+ * @returns {object}
+ */
+const zone = (x0, y0, x1, y1) => ({ left: u(x0), top: u(y0), width: u(x1 - x0), height: u(y1 - y0) })
+
+/**
+ * Big white numbers: cost, ATK, DEF
+ *
+ * @param {object} props - the component props
+ * @param {object} props.style
+ * @param {React.ReactNode} props.children
+ * @returns {JSX.Element}
+ */
+function StatValue({ style, children }) {
+  return (
+    &lt;div
+      className="game-card__stat-value"
+      style={{ ...style, fontSize: u(88), textShadow: `0 ${u(3)} ${u(6)} #000a` }}
+    >
+      {children}
+    &lt;/div>
+  )
+}
+
+/**
+ * Texts in the coloured band: "Scuola: …" and "Eco: …"
+ *
+ * @param {object} props - the component props
+ * @param {object} props.style
+ * @param {React.ReactNode} props.children
+ * @returns {JSX.Element}
+ */
+function Band({ style, children }) {
+  return (
+    &lt;div
+      data-band
+      className="game-card__band"
+      style={{ ...style, fontSize: u(BAND_START) }}
+    >
+      {children}
+    &lt;/div>
+  )
+}
+
+/**
+ * Gives each text the largest size that fits, never below its minimum (same rules as the website card).
+ * The effect or description that still doesn't fit is cut with "…" after the last line that fits.
+ *
+ * @param {HTMLElement} card - the card element that contains the texts
+ * @returns {void}
+ */
+function shrinkTexts(card) {
+  if (!card.clientWidth) return // card hidden: we will try again when it is visible
+  // One-line texts: name and the "School · Echo" bands
+  const oneLine = [
+    ...[...card.querySelectorAll('[data-name]')].map((el) => [el, NAME_START, NAME_MIN]),
+    ...[...card.querySelectorAll('[data-band]')].map((el) => [el, BAND_START, TEXT_MIN]),
+  ]
+  oneLine.forEach(([el, start, min]) => {
+    let size = start
+    el.style.fontSize = u(size)
+    while (el.scrollWidth > el.clientWidth + 1 &amp;&amp; size > min) el.style.fontSize = u(--size)
+  })
+  // Parchment: effect or description
+  card.querySelectorAll('[data-fit]').forEach((el) => {
+    const inner = el.firstChild
+    const text = inner.lastElementChild
+    el.classList.remove('game-card__row-2--clamped') // measure the full text, not a cut one
+    let size = Number(el.dataset.fit)
+    el.style.fontSize = u(size)
+    while (inner.offsetHeight > el.clientHeight + 1 &amp;&amp; size > TEXT_MIN) el.style.fontSize = u(--size)
+    if (inner.offsetHeight > el.clientHeight + 1 &amp;&amp; text) {
+      // Still too long at the minimum size: show only the lines that fit
+      const used = text.getBoundingClientRect().top - inner.getBoundingClientRect().top
+      const lineHeight = parseFloat(getComputedStyle(text).lineHeight)
+      text.style.setProperty('--lines', Math.max(1, Math.floor((el.clientHeight - used) / lineHeight)))
+      el.classList.add('game-card__row-2--clamped')
+    }
+  })
+}
+</code></pre>
+        </article>
+    </section>
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Global</h3><ul><li><a href="global.html#Avatar">Avatar</a></li><li><a href="global.html#Band">Band</a></li><li><a href="global.html#Bar">Bar</a></li><li><a href="global.html#CardGrid">CardGrid</a></li><li><a href="global.html#ChallengeAccepted">ChallengeAccepted</a></li><li><a href="global.html#ChallengeEnded">ChallengeEnded</a></li><li><a href="global.html#ChooseStarter">ChooseStarter</a></li><li><a href="global.html#Clash">Clash</a></li><li><a href="global.html#Content">Content</a></li><li><a href="global.html#Counters">Counters</a></li><li><a href="global.html#CreditInfo">CreditInfo</a></li><li><a href="global.html#Damage">Damage</a></li><li><a href="global.html#DataColumn">DataColumn</a></li><li><a href="global.html#DeckCard">DeckCard</a></li><li><a href="global.html#DeckStatus">DeckStatus</a></li><li><a href="global.html#ECHO_IDS">ECHO_IDS</a></li><li><a href="global.html#ECHO_NAMES">ECHO_NAMES</a></li><li><a href="global.html#Editor">Editor</a></li><li><a href="global.html#FriendStep">FriendStep</a></li><li><a href="global.html#LANGUAGES">LANGUAGES</a></li><li><a href="global.html#LanguageProvider">LanguageProvider</a></li><li><a href="global.html#LinkButton">LinkButton</a></li><li><a href="global.html#LoadingColumn">LoadingColumn</a></li><li><a href="global.html#LoggedApp">LoggedApp</a></li><li><a href="global.html#MarketLocked">MarketLocked</a></li><li><a href="global.html#MyCardStep">MyCardStep</a></li><li><a href="global.html#NoDeck">NoDeck</a></li><li><a href="global.html#NoResults">NoResults</a></li><li><a href="global.html#Notice">Notice</a></li><li><a href="global.html#PAGE_SIZE">PAGE_SIZE</a></li><li><a href="global.html#PASSWORD_RULES">PASSWORD_RULES</a></li><li><a href="global.html#PROTOCOL">PROTOCOL</a></li><li><a href="global.html#PastProposal">PastProposal</a></li><li><a href="global.html#Pile">Pile</a></li><li><a href="global.html#Player">Player</a></li><li><a href="global.html#PointsNotice">PointsNotice</a></li><li><a href="global.html#Progress">Progress</a></li><li><a href="global.html#RARITY_BY_LEVEL">RARITY_BY_LEVEL</a></li><li><a href="global.html#ReceivedProposal">ReceivedProposal</a></li><li><a href="global.html#SecondsLeft">SecondsLeft</a></li><li><a href="global.html#SentProposal">SentProposal</a></li><li><a href="global.html#Sparkles">Sparkles</a></li><li><a href="global.html#StarterDeck">StarterDeck</a></li><li><a href="global.html#StatValue">StatValue</a></li><li><a href="global.html#Stats">Stats</a></li><li><a href="global.html#Tag">Tag</a></li><li><a href="global.html#TheirCardStep">TheirCardStep</a></li><li><a href="global.html#Tray">Tray</a></li><li><a href="global.html#UserProvider">UserProvider</a></li><li><a href="global.html#acceptChallenge">acceptChallenge</a></li><li><a href="global.html#acceptFriendRequest">acceptFriendRequest</a></li><li><a href="global.html#acceptTrade">acceptTrade</a></li><li><a href="global.html#addFriend">addFriend</a></li><li><a href="global.html#apiDelete">apiDelete</a></li><li><a href="global.html#apiGet">apiGet</a></li><li><a href="global.html#apiPost">apiPost</a></li><li><a href="global.html#apiPut">apiPut</a></li><li><a href="global.html#applyLanguage">applyLanguage</a></li><li><a href="global.html#authErrorText">authErrorText</a></li><li><a href="global.html#backendReason">backendReason</a></li><li><a href="global.html#buy">buy</a></li><li><a href="global.html#bytes">bytes</a></li><li><a href="global.html#cancelChallenge">cancelChallenge</a></li><li><a href="global.html#cancelProposal">cancelProposal</a></li><li><a href="global.html#cancelSearch">cancelSearch</a></li><li><a href="global.html#capitalize">capitalize</a></li><li><a href="global.html#cardFromBackend">cardFromBackend</a></li><li><a href="global.html#changePassword">changePassword</a></li><li><a href="global.html#characters">characters</a></li><li><a href="global.html#chooseStarterDeck">chooseStarterDeck</a></li><li><a href="global.html#chosenLanguage">chosenLanguage</a></li><li><a href="global.html#clearToken">clearToken</a></li><li><a href="global.html#collectionData">collectionData</a></li><li><a href="global.html#convertCopies">convertCopies</a></li><li><a href="global.html#countFilters">countFilters</a></li><li><a href="global.html#countIncomingTrades">countIncomingTrades</a></li><li><a href="global.html#currentLocale">currentLocale</a></li><li><a href="global.html#deckFromBackend">deckFromBackend</a></li><li><a href="global.html#declineFriendRequest">declineFriendRequest</a></li><li><a href="global.html#declineTrade">declineTrade</a></li><li><a href="global.html#deleteDeck">deleteDeck</a></li><li><a href="global.html#deviceName">deviceName</a></li><li><a href="global.html#errorMessage">errorMessage</a></li><li><a href="global.html#exit">exit</a></li><li><a href="global.html#exitEverywhere">exitEverywhere</a></li><li><a href="global.html#expiresSoon">expiresSoon</a></li><li><a href="global.html#filterCards">filterCards</a></li><li><a href="global.html#find">find</a></li><li><a href="global.html#findEcho">findEcho</a></li><li><a href="global.html#forgetCollection">forgetCollection</a></li><li><a href="global.html#getAccount">getAccount</a></li><li><a href="global.html#getAllCards">getAllCards</a></li><li><a href="global.html#getAvailableCards">getAvailableCards</a></li><li><a href="global.html#getCard">getCard</a></li><li><a href="global.html#getCardsToAsk">getCardsToAsk</a></li><li><a href="global.html#getCatalog">getCatalog</a></li><li><a href="global.html#getChallenge">getChallenge</a></li><li><a href="global.html#getCollection">getCollection</a></li><li><a href="global.html#getCollectionFilters">getCollectionFilters</a></li><li><a href="global.html#getCurrentSearch">getCurrentSearch</a></li><li><a href="global.html#getDashboard">getDashboard</a></li><li><a href="global.html#getDeck">getDeck</a></li><li><a href="global.html#getDeckFilters">getDeckFilters</a></li><li><a href="global.html#getDecks">getDecks</a></li><li><a href="global.html#getDetail">getDetail</a></li><li><a href="global.html#getFriendList">getFriendList</a></li><li><a href="global.html#getMatch">getMatch</a></li><li><a href="global.html#getMatchHistory">getMatchHistory</a></li><li><a href="global.html#getMyTradeCards">getMyTradeCards</a></li><li><a href="global.html#getPacks">getPacks</a></li><li><a href="global.html#getProfile">getProfile</a></li><li><a href="global.html#getReceivedChallenges">getReceivedChallenges</a></li><li><a href="global.html#getReplay">getReplay</a></li><li><a href="global.html#getRequests">getRequests</a></li><li><a href="global.html#getSearch">getSearch</a></li><li><a href="global.html#getSessions">getSessions</a></li><li><a href="global.html#getShop">getShop</a></li><li><a href="global.html#getStarterDecks">getStarterDecks</a></li><li><a href="global.html#getTrade">getTrade</a></li><li><a href="global.html#getTrades">getTrades</a></li><li><a href="global.html#getTrials">getTrials</a></li><li><a href="global.html#getUser">getUser</a></li><li><a href="global.html#goToLogin">goToLogin</a></li><li><a href="global.html#howLongAgo">howLongAgo</a></li><li><a href="global.html#initials">initials</a></li><li><a href="global.html#isPasswordValid">isPasswordValid</a></li><li><a href="global.html#isPublicPath">isPublicPath</a></li><li><a href="global.html#listenToNotifications">listenToNotifications</a></li><li><a href="global.html#loadMatch">loadMatch</a></li><li><a href="global.html#localized">localized</a></li><li><a href="global.html#login">login</a></li><li><a href="global.html#makeError">makeError</a></li><li><a href="global.html#mySide">mySide</a></li><li><a href="global.html#normalizeCard">normalizeCard</a></li><li><a href="global.html#openPacks">openPacks</a></li><li><a href="global.html#outcomeText">outcomeText</a></li><li><a href="global.html#proposalFromBackend">proposalFromBackend</a></li><li><a href="global.html#readJson">readJson</a></li><li><a href="global.html#readToken">readToken</a></li><li><a href="global.html#readableDate">readableDate</a></li><li><a href="global.html#reducedMotion">reducedMotion</a></li><li><a href="global.html#refreshToken">refreshToken</a></li><li><a href="global.html#register">register</a></li><li><a href="global.html#rejectChallenge">rejectChallenge</a></li><li><a href="global.html#remember">remember</a></li><li><a href="global.html#removeFriend">removeFriend</a></li><li><a href="global.html#replayFromEngine">replayFromEngine</a></li><li><a href="global.html#request">request</a></li><li><a href="global.html#requestPasswordReset">requestPasswordReset</a></li><li><a href="global.html#resendVerification">resendVerification</a></li><li><a href="global.html#resetPassword">resetPassword</a></li><li><a href="global.html#saveDeck">saveDeck</a></li><li><a href="global.html#saveLanguage">saveLanguage</a></li><li><a href="global.html#saveToken">saveToken</a></li><li><a href="global.html#screenReaderText">screenReaderText</a></li><li><a href="global.html#secondsTo">secondsTo</a></li><li><a href="global.html#sendChallenge">sendChallenge</a></li><li><a href="global.html#sendProposal">sendProposal</a></li><li><a href="global.html#shrinkTexts">shrinkTexts</a></li><li><a href="global.html#siteLink">siteLink</a></li><li><a href="global.html#socketUrl">socketUrl</a></li><li><a href="global.html#startLanguage">startLanguage</a></li><li><a href="global.html#startRandomMatch">startRandomMatch</a></li><li><a href="global.html#summary">summary</a></li><li><a href="global.html#timeAgo">timeAgo</a></li><li><a href="global.html#timeLeft">timeLeft</a></li><li><a href="global.html#translate">translate</a></li><li><a href="global.html#translateValue">translateValue</a></li><li><a href="global.html#u">u</a></li><li><a href="global.html#unwrapEnvelope">unwrapEnvelope</a></li><li><a href="global.html#useAutoRefresh">useAutoRefresh</a></li><li><a href="global.html#useCountDown">useCountDown</a></li><li><a href="global.html#useIsMobile">useIsMobile</a></li><li><a href="global.html#useLanguage">useLanguage</a></li><li><a href="global.html#useNewRequests">useNewRequests</a></li><li><a href="global.html#useOnline">useOnline</a></li><li><a href="global.html#useRequestAction">useRequestAction</a></li><li><a href="global.html#useUser">useUser</a></li><li><a href="global.html#verifyEmail">verifyEmail</a></li><li><a href="global.html#zone">zone</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.4</a> on Wed Dec 09 2026 19:52:09 GMT+0000 (Coordinated Universal Time)
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
+</html>

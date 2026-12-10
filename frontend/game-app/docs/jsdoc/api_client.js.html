@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Source: api/client.js</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Source: api/client.js</h1>
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>import { clearToken, readToken, saveToken, goToLogin } from './token'
+
+// Backend address, taken from the .env file (see .env.example)
+// Example: http://localhost:8080/api/v1  → paths look like "/auth/me", "/private/decks"
+const API_URL = import.meta.env.VITE_API_URL
+
+/**
+ * Base function for ALL the requests to the backend.
+ * - adds the token (Authorization: Bearer ...)
+ * - sends the cookies (credentials: 'include'): they are needed to refresh the token
+ * - if the token has expired (401) it tries to refresh it ONCE and repeats the request
+ * - "unwraps the envelope": the backend answers { timestamp, httpStatus, message, data }
+ *   and the pages only get "data"
+ * @param {string} method - 'GET', 'POST', 'PUT', 'DELETE'
+ * @param {string} path - e.g. "/private/decks"
+ * @param {object} [options]
+ * @param {object} [options.body] - data to send as JSON
+ * @param {boolean} [options.retry=true] - false after a token refresh, to avoid loops
+ * @returns {Promise&lt;any>} the response data
+ */
+async function request(method, path, { body, retry = true } = {}) {
+  if (!API_URL) {
+    throw new Error('Manca VITE_API_URL nel file .env')
+  }
+
+  // Public requests (login, register, catalogue...) never send the token: an old token
+  // (e.g. signed by a backend whose keys changed) would make them fail with 401
+  const token = isPublicPath(path) ? null : readToken()
+  let response
+  try {
+    response = await fetch(`${API_URL}${path}`, {
+      method: method,
+      credentials: 'include',
+      headers: {
+        Accept: 'application/json',
+        ...(body &amp;&amp; { 'Content-Type': 'application/json' }),
+        // The "wristband": on EVERY request we tell the backend who we are
+        ...(token &amp;&amp; { Authorization: `Bearer ${token}` }),
+      },
+      body: body ? JSON.stringify(body) : undefined,
+    })
+  } catch {
+    // fetch "blows up" (no response) when the server is off or there is no network.
+    throw makeError(`Server not reachable (${path})`, 'network')
+  }
+
+  // 401 = token missing, fake or expired.
+  // The token only lasts 15 minutes: we try to refresh it and repeat the request.
+  // If that is not possible (e.g. 7 days have passed) → back to the Login page.
+  if (response.status === 401 &amp;&amp; !AUTH_PATHS.includes(path)) {
+    if (retry &amp;&amp; (await refreshToken())) {
+      return request(method, path, { body, retry: false })
+    }
+    clearToken()
+    goToLogin('expired')
+  }
+
+  const json = await readJson(response)
+
+  // ok is false for errors (400, 404, 500...)
+  // 500 and above = server problem → kind 'server'
+  if (!response.ok) {
+    const error = makeError(
+      `Error ${response.status} on ${path}`,
+      response.status >= 500 ? 'server' : 'request',
+      response.status,
+    )
+    // Backend text, e.g. "Deck name already exists." In its own field: error.message
+    // stays the text of the Error (useful in the console), it is never replaced with null
+    error.backendMessage = json?.message ?? null
+    error.fields = json?.errors ?? null // errors per field, e.g. { "name": "must not be blank" }
+    throw error
+  }
+
+  return unwrapEnvelope(json)
+}
+
+/**
+ * Reads the response body as JSON (null if it is empty or not JSON).
+ * @param {Response} response
+ * @returns {Promise&lt;any>}
+ */
+async function readJson(response) {
+  if (response.status === 204) return null
+  try {
+    return await response.json()
+  } catch {
+    return null
+  }
+}
+
+/**
+ * The backend "wraps" the data: { timestamp, httpStatus, message, data }.
+ * If the response has this shape it returns only "data", otherwise it leaves it as it is.
+ * @param {any} json
+ * @returns {any}
+ */
+function unwrapEnvelope(json) {
+  if (json &amp;&amp; typeof json === 'object' &amp;&amp; 'httpStatus' in json &amp;&amp; 'data' in json) return json.data
+  return json
+}
+
+// The login requests themselves: if they answer 401 we do NOT try to refresh the token
+// (change password too: there 401 means "wrong current password", not "token expired")
+const AUTH_PATHS = [
+  '/auth/login',
+  '/auth/register',
+  '/auth/refresh',
+  '/auth/csrf',
+  '/auth/logout',
+  '/auth/change-password',
+  '/auth/forgot-password',
+  '/auth/reset-password',
+]
+
+// Requests that work without being logged in
+const PUBLIC_PATHS = [
+  '/auth/login',
+  '/auth/register',
+  '/auth/refresh',
+  '/auth/csrf',
+  '/auth/verify-email',
+  '/auth/resend-verification',
+  '/auth/password-reset/request',
+  '/auth/password-reset/confirm',
+]
+
+/**
+ * True if the request does not need the token.
+ * @param {string} path - e.g. "/auth/register", "/auth/verify-email?token=..." or "/public/cards"
+ * @returns {boolean}
+ */
+function isPublicPath(path) {
+  const withoutQuery = path.split('?')[0]
+  return PUBLIC_PATHS.includes(withoutQuery) || withoutQuery.startsWith('/public/')
+}
+
+// ---------- Token refresh ----------
+// At login the backend stores a "refresh token" in a hidden cookie (valid for 7 days).
+// With it we ask for a new token, protected by a CSRF code:
+//   1. GET  /auth/csrf     → { token, headerName }
+//   2. POST /auth/refresh  with the X-XSRF-TOKEN header → { accessToken }
+// If several requests expire together, the refresh happens only ONCE (refreshInProgress).
+let refreshInProgress = null
+
+/**
+ * Asks the backend for a new token using the refresh cookie.
+ * @returns {Promise&lt;boolean>} true if the token was refreshed
+ */
+export function refreshToken() {
+  if (!refreshInProgress) {
+    refreshInProgress = (async () => {
+      try {
+        const options = { credentials: 'include', headers: { Accept: 'application/json' } }
+        const csrf = unwrapEnvelope(await readJson(await fetch(`${API_URL}/auth/csrf`, options)))
+        if (!csrf?.token) return false
+        const response = await fetch(`${API_URL}/auth/refresh`, {
+          ...options,
+          method: 'POST',
+          headers: { ...options.headers, [csrf.headerName ?? 'X-XSRF-TOKEN']: csrf.token },
+        })
+        if (!response.ok) return false
+        const data = unwrapEnvelope(await readJson(response))
+        if (!data?.accessToken) return false
+        saveToken(data.accessToken)
+        return true
+      } catch {
+        return false
+      } finally {
+        refreshInProgress = null
+      }
+    })()
+  }
+  return refreshInProgress
+}
+
+/**
+ * Error with two extra pieces of information, useful to decide what to show:
+ *   kind:   'network' (server off / no internet), 'server' (error 500...),
+ *           'request' (error 400, 404...)
+ *   status: the HTTP code (404, 500...)
+ * For 'request' and 'server' errors request() adds two more:
+ *   backendMessage: the text of the backend (in English), e.g. "Deck name already exists."
+ *   fields:         errors per field, e.g. { name: "must not be blank" }
+ * @param {string} message
+ * @param {string} kind
+ * @param {number} [status]
+ * @returns {Error}
+ */
+function makeError(message, kind, status) {
+  const error = new Error(message)
+  error.kind = kind
+  error.status = status
+  return error
+}
+
+/**
+ * Read data: apiGet('/private/decks')
+ * @param {string} path
+ * @returns {Promise&lt;any>}
+ */
+export function apiGet(path) {
+  return request('GET', path)
+}
+
+/**
+ * Send data: apiPost('/private/decks', { name: 'New' })
+ * @param {string} path
+ * @param {object} [body]
+ * @returns {Promise&lt;any>}
+ */
+export function apiPost(path, body) {
+  return request('POST', path, { body })
+}
+
+/**
+ * Change data that already exists: apiPut('/private/decks/4', { name: 'New name' })
+ * @param {string} path
+ * @param {object} [body]
+ * @returns {Promise&lt;any>}
+ */
+export function apiPut(path, body) {
+  return request('PUT', path, { body })
+}
+
+/**
+ * Delete: apiDelete('/private/decks/4')
+ * @param {string} path
+ * @returns {Promise&lt;any>}
+ */
+export function apiDelete(path) {
+  return request('DELETE', path)
+}
+</code></pre>
+        </article>
+    </section>
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Global</h3><ul><li><a href="global.html#Avatar">Avatar</a></li><li><a href="global.html#Band">Band</a></li><li><a href="global.html#Bar">Bar</a></li><li><a href="global.html#CardGrid">CardGrid</a></li><li><a href="global.html#ChallengeAccepted">ChallengeAccepted</a></li><li><a href="global.html#ChallengeEnded">ChallengeEnded</a></li><li><a href="global.html#ChooseStarter">ChooseStarter</a></li><li><a href="global.html#Clash">Clash</a></li><li><a href="global.html#Content">Content</a></li><li><a href="global.html#Counters">Counters</a></li><li><a href="global.html#CreditInfo">CreditInfo</a></li><li><a href="global.html#Damage">Damage</a></li><li><a href="global.html#DataColumn">DataColumn</a></li><li><a href="global.html#DeckCard">DeckCard</a></li><li><a href="global.html#DeckStatus">DeckStatus</a></li><li><a href="global.html#ECHO_IDS">ECHO_IDS</a></li><li><a href="global.html#ECHO_NAMES">ECHO_NAMES</a></li><li><a href="global.html#Editor">Editor</a></li><li><a href="global.html#FriendStep">FriendStep</a></li><li><a href="global.html#LANGUAGES">LANGUAGES</a></li><li><a href="global.html#LanguageProvider">LanguageProvider</a></li><li><a href="global.html#LinkButton">LinkButton</a></li><li><a href="global.html#LoadingColumn">LoadingColumn</a></li><li><a href="global.html#LoggedApp">LoggedApp</a></li><li><a href="global.html#MarketLocked">MarketLocked</a></li><li><a href="global.html#MyCardStep">MyCardStep</a></li><li><a href="global.html#NoDeck">NoDeck</a></li><li><a href="global.html#NoResults">NoResults</a></li><li><a href="global.html#Notice">Notice</a></li><li><a href="global.html#PAGE_SIZE">PAGE_SIZE</a></li><li><a href="global.html#PASSWORD_RULES">PASSWORD_RULES</a></li><li><a href="global.html#PROTOCOL">PROTOCOL</a></li><li><a href="global.html#PastProposal">PastProposal</a></li><li><a href="global.html#Pile">Pile</a></li><li><a href="global.html#Player">Player</a></li><li><a href="global.html#PointsNotice">PointsNotice</a></li><li><a href="global.html#Progress">Progress</a></li><li><a href="global.html#RARITY_BY_LEVEL">RARITY_BY_LEVEL</a></li><li><a href="global.html#ReceivedProposal">ReceivedProposal</a></li><li><a href="global.html#SecondsLeft">SecondsLeft</a></li><li><a href="global.html#SentProposal">SentProposal</a></li><li><a href="global.html#Sparkles">Sparkles</a></li><li><a href="global.html#StarterDeck">StarterDeck</a></li><li><a href="global.html#StatValue">StatValue</a></li><li><a href="global.html#Stats">Stats</a></li><li><a href="global.html#Tag">Tag</a></li><li><a href="global.html#TheirCardStep">TheirCardStep</a></li><li><a href="global.html#Tray">Tray</a></li><li><a href="global.html#UserProvider">UserProvider</a></li><li><a href="global.html#acceptChallenge">acceptChallenge</a></li><li><a href="global.html#acceptFriendRequest">acceptFriendRequest</a></li><li><a href="global.html#acceptTrade">acceptTrade</a></li><li><a href="global.html#addFriend">addFriend</a></li><li><a href="global.html#apiDelete">apiDelete</a></li><li><a href="global.html#apiGet">apiGet</a></li><li><a href="global.html#apiPost">apiPost</a></li><li><a href="global.html#apiPut">apiPut</a></li><li><a href="global.html#applyLanguage">applyLanguage</a></li><li><a href="global.html#authErrorText">authErrorText</a></li><li><a href="global.html#backendReason">backendReason</a></li><li><a href="global.html#buy">buy</a></li><li><a href="global.html#bytes">bytes</a></li><li><a href="global.html#cancelChallenge">cancelChallenge</a></li><li><a href="global.html#cancelProposal">cancelProposal</a></li><li><a href="global.html#cancelSearch">cancelSearch</a></li><li><a href="global.html#capitalize">capitalize</a></li><li><a href="global.html#cardFromBackend">cardFromBackend</a></li><li><a href="global.html#changePassword">changePassword</a></li><li><a href="global.html#characters">characters</a></li><li><a href="global.html#chooseStarterDeck">chooseStarterDeck</a></li><li><a href="global.html#chosenLanguage">chosenLanguage</a></li><li><a href="global.html#clearToken">clearToken</a></li><li><a href="global.html#collectionData">collectionData</a></li><li><a href="global.html#convertCopies">convertCopies</a></li><li><a href="global.html#countFilters">countFilters</a></li><li><a href="global.html#countIncomingTrades">countIncomingTrades</a></li><li><a href="global.html#currentLocale">currentLocale</a></li><li><a href="global.html#deckFromBackend">deckFromBackend</a></li><li><a href="global.html#declineFriendRequest">declineFriendRequest</a></li><li><a href="global.html#declineTrade">declineTrade</a></li><li><a href="global.html#deleteDeck">deleteDeck</a></li><li><a href="global.html#deviceName">deviceName</a></li><li><a href="global.html#errorMessage">errorMessage</a></li><li><a href="global.html#exit">exit</a></li><li><a href="global.html#exitEverywhere">exitEverywhere</a></li><li><a href="global.html#expiresSoon">expiresSoon</a></li><li><a href="global.html#filterCards">filterCards</a></li><li><a href="global.html#find">find</a></li><li><a href="global.html#findEcho">findEcho</a></li><li><a href="global.html#forgetCollection">forgetCollection</a></li><li><a href="global.html#getAccount">getAccount</a></li><li><a href="global.html#getAllCards">getAllCards</a></li><li><a href="global.html#getAvailableCards">getAvailableCards</a></li><li><a href="global.html#getCard">getCard</a></li><li><a href="global.html#getCardsToAsk">getCardsToAsk</a></li><li><a href="global.html#getCatalog">getCatalog</a></li><li><a href="global.html#getChallenge">getChallenge</a></li><li><a href="global.html#getCollection">getCollection</a></li><li><a href="global.html#getCollectionFilters">getCollectionFilters</a></li><li><a href="global.html#getCurrentSearch">getCurrentSearch</a></li><li><a href="global.html#getDashboard">getDashboard</a></li><li><a href="global.html#getDeck">getDeck</a></li><li><a href="global.html#getDeckFilters">getDeckFilters</a></li><li><a href="global.html#getDecks">getDecks</a></li><li><a href="global.html#getDetail">getDetail</a></li><li><a href="global.html#getFriendList">getFriendList</a></li><li><a href="global.html#getMatch">getMatch</a></li><li><a href="global.html#getMatchHistory">getMatchHistory</a></li><li><a href="global.html#getMyTradeCards">getMyTradeCards</a></li><li><a href="global.html#getPacks">getPacks</a></li><li><a href="global.html#getProfile">getProfile</a></li><li><a href="global.html#getReceivedChallenges">getReceivedChallenges</a></li><li><a href="global.html#getReplay">getReplay</a></li><li><a href="global.html#getRequests">getRequests</a></li><li><a href="global.html#getSearch">getSearch</a></li><li><a href="global.html#getSessions">getSessions</a></li><li><a href="global.html#getShop">getShop</a></li><li><a href="global.html#getStarterDecks">getStarterDecks</a></li><li><a href="global.html#getTrade">getTrade</a></li><li><a href="global.html#getTrades">getTrades</a></li><li><a href="global.html#getTrials">getTrials</a></li><li><a href="global.html#getUser">getUser</a></li><li><a href="global.html#goToLogin">goToLogin</a></li><li><a href="global.html#howLongAgo">howLongAgo</a></li><li><a href="global.html#initials">initials</a></li><li><a href="global.html#isPasswordValid">isPasswordValid</a></li><li><a href="global.html#isPublicPath">isPublicPath</a></li><li><a href="global.html#listenToNotifications">listenToNotifications</a></li><li><a href="global.html#loadMatch">loadMatch</a></li><li><a href="global.html#localized">localized</a></li><li><a href="global.html#login">login</a></li><li><a href="global.html#makeError">makeError</a></li><li><a href="global.html#mySide">mySide</a></li><li><a href="global.html#normalizeCard">normalizeCard</a></li><li><a href="global.html#openPacks">openPacks</a></li><li><a href="global.html#outcomeText">outcomeText</a></li><li><a href="global.html#proposalFromBackend">proposalFromBackend</a></li><li><a href="global.html#readJson">readJson</a></li><li><a href="global.html#readToken">readToken</a></li><li><a href="global.html#readableDate">readableDate</a></li><li><a href="global.html#reducedMotion">reducedMotion</a></li><li><a href="global.html#refreshToken">refreshToken</a></li><li><a href="global.html#register">register</a></li><li><a href="global.html#rejectChallenge">rejectChallenge</a></li><li><a href="global.html#remember">remember</a></li><li><a href="global.html#removeFriend">removeFriend</a></li><li><a href="global.html#replayFromEngine">replayFromEngine</a></li><li><a href="global.html#request">request</a></li><li><a href="global.html#requestPasswordReset">requestPasswordReset</a></li><li><a href="global.html#resendVerification">resendVerification</a></li><li><a href="global.html#resetPassword">resetPassword</a></li><li><a href="global.html#saveDeck">saveDeck</a></li><li><a href="global.html#saveLanguage">saveLanguage</a></li><li><a href="global.html#saveToken">saveToken</a></li><li><a href="global.html#screenReaderText">screenReaderText</a></li><li><a href="global.html#secondsTo">secondsTo</a></li><li><a href="global.html#sendChallenge">sendChallenge</a></li><li><a href="global.html#sendProposal">sendProposal</a></li><li><a href="global.html#shrinkTexts">shrinkTexts</a></li><li><a href="global.html#siteLink">siteLink</a></li><li><a href="global.html#socketUrl">socketUrl</a></li><li><a href="global.html#startLanguage">startLanguage</a></li><li><a href="global.html#startRandomMatch">startRandomMatch</a></li><li><a href="global.html#summary">summary</a></li><li><a href="global.html#timeAgo">timeAgo</a></li><li><a href="global.html#timeLeft">timeLeft</a></li><li><a href="global.html#translate">translate</a></li><li><a href="global.html#translateValue">translateValue</a></li><li><a href="global.html#u">u</a></li><li><a href="global.html#unwrapEnvelope">unwrapEnvelope</a></li><li><a href="global.html#useAutoRefresh">useAutoRefresh</a></li><li><a href="global.html#useCountDown">useCountDown</a></li><li><a href="global.html#useIsMobile">useIsMobile</a></li><li><a href="global.html#useLanguage">useLanguage</a></li><li><a href="global.html#useNewRequests">useNewRequests</a></li><li><a href="global.html#useOnline">useOnline</a></li><li><a href="global.html#useRequestAction">useRequestAction</a></li><li><a href="global.html#useUser">useUser</a></li><li><a href="global.html#verifyEmail">verifyEmail</a></li><li><a href="global.html#zone">zone</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.4</a> on Wed Dec 09 2026 19:52:09 GMT+0000 (Coordinated Universal Time)
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
+</html>
