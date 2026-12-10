@@ -23,6 +23,7 @@ Le regole per caricare i file sono in [GIT_RULES.md](GIT_RULES.md).
 | [06-modello-economico](06-modello-economico/) | Crediti, pacchetti, rarità, proiezioni, break-even, costi | 
 | [07-testi-portale](07-testi-portale/) | Regolamento per i giocatori, testi del portale, SEO | 
 | [08-lancio-community](08-lancio-community/) | Strategia di lancio, community | 
+| [09-presentazioni](09-presentazioni) | Presentazioni e materiali |
 
 ## Lavoro in più
 
